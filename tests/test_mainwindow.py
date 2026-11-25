@@ -52,6 +52,28 @@ def test_mainwindow_to_xml(qtbot):
     assert dc.xpath("dataqual/logic")[0].text == "this is a test"
 
 
+def test_menu_shortcuts_are_unique(qtbot):
+    """
+    No two menu actions may share a shortcut: Qt treats a shortcut bound
+    twice as ambiguous and runs neither action.
+    """
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+
+    seen = {}
+    for action in widget.findChildren(MainWindow.QAction):
+        shortcut = action.shortcut().toString()
+        if not shortcut:
+            continue
+        assert shortcut not in seen, "{} is bound to both '{}' and '{}'".format(
+            shortcut, seen[shortcut], action.text()
+        )
+        seen[shortcut] = action.text()
+
+    assert widget.ui.actionSave_as.shortcut().toString() == "Ctrl+Shift+S"
+    assert widget.ui.actionAbout.shortcut().isEmpty()
+
+
 def test_validation(qtbot, mocker, tmp_path):
 
     widget = MainWindow.PyMdWizardMainForm()

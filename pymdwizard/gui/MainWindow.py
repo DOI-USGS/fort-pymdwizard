@@ -57,7 +57,7 @@ try:
         QSize,
         Qt,
     )
-    from PyQt5.QtGui import QMovie, QPainter, QPixmap
+    from PyQt5.QtGui import QKeySequence, QMovie, QPainter, QPixmap
     from PyQt5.QtWidgets import (
         QAction,
         QApplication,
@@ -241,6 +241,14 @@ class PyMdWizardMainForm(QMainWindow):
         # Instantiate and setup the UI.
         self.ui = UI_MainWindow.Ui_MainWindow()
         self.ui.setupUi(self)
+
+        # MainWindow.ui binds Ctrl+A to both Save as and About. Qt treats a
+        # shortcut bound twice as ambiguous and runs neither. Use the usual
+        # Save as shortcut, and leave About without one so Ctrl+A stays
+        # "select all" in text fields. Remove this once MainWindow.ui is
+        # changed and UI_MainWindow.py is regenerated.
+        self.ui.actionSave_as.setShortcut(QKeySequence("Ctrl+Shift+S"))
+        self.ui.actionAbout.setShortcut(QKeySequence())
 
         # Set the main window icon.
         utils.set_window_icon(self, remove_help=False)

@@ -1,6 +1,13 @@
 Changes
 =======
 
+2.3.0 (unreleased)
+-----
+
+Bug fixes
+--------------
+1. Fixed the File > Save as keyboard shortcut. Save as and Help > About were both bound to Ctrl+A, so neither shortcut worked. Save as is now Ctrl+Shift+S, and About no longer has a shortcut, so Ctrl+A selects all text in a field.
+
 2.2.1 (11/10/2026)
 -----
 
