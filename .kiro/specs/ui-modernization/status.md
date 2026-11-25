@@ -8,7 +8,8 @@ Last updated: 2026-11-25.
 
 - **Spec stage:** requirements approved 2026-11-25 (with corrections to 5.5, 5.7, 7.5, 7.6 and 10.1 after reading the code). `design.md` and `tasks.md` drafted, awaiting review. No application code changed.
 - **Baseline (2026-11-25):** full test suite on this branch: 224 passed, 11 skipped, 0 failed (3m38s). pyuic regeneration check: 36 of 69 `UI_*.py` files identical after normalization, 33 differ. Details are in `design.md` section 3.7.
-- **Branch:** `feature/ui-modernization`, created from `main-v2.2` at `a7c09c9` and pushed to GitLab.
+- **`to_xml()` timing (2026-11-25):** about 2 ms (GenericFGDCTemplate), 9 to 15 ms (Onshore Wind Turbines) and 9 to 11 ms (Polar Bears), five runs each. Fast enough for the debounced unsaved-changes check in `design.md` 3.5, so the focus-change fallback isn't needed.
+- **Branch:** `feature/ui-modernization`, created from `main-v2.2` at `a7c09c9` and pushed to GitLab. Phase 0 work is on `feature/ui-preparation`, branched from it.
 - **Commits on the branch:**
   - `767edc4` Track Kiro specs and steering files, keep other .kiro files local
   - the commit that added this file and `requirements.md`

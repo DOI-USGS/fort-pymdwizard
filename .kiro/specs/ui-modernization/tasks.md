@@ -13,13 +13,13 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 
 ## Phase 0: Preparation
 
-- [ ] 0.1 Save the baseline: record the 224 passed / 11 skipped result and the 36-of-69 pyuic comparison in `status.md` (done 2026-11-25).
-- [ ] 0.2 Add a test that loads every record in `tests/data/` that the app can open, and compares `to_xml()` output with a stored snapshot (stored under `tests/data/`). It is the guard for the "XML must not change" rule. [R6.4 intent, design principle 1]
-- [ ] 0.3 Measure `to_xml()` time on the sample records, and record it in `status.md`. It decides how unsaved-changes tracking works in phase 7. [R10.1]
+- [x] 0.1 Save the baseline: record the 224 passed / 11 skipped result and the 36-of-69 pyuic comparison in `status.md` (done 2026-11-25).
+- [x] 0.2 Add a test that loads each full FGDC record in `tests/data/` (three records; the `projections/*.shp.xml` files are not full records) and compares `to_xml()` output with a stored snapshot in `tests/data/to_xml_snapshots/`. It is the guard for the "XML must not change" rule. `test_to_xml_matches_snapshot` in `tests/test_metadataroot.py`; set `UPDATE_XML_SNAPSHOTS=1` to accept an intended change. [R6.4 intent, design principle 1]
+- [x] 0.3 Measure `to_xml()` time on the sample records, and record it in `status.md`. It decides how unsaved-changes tracking works in phase 7. [R10.1]
 - [ ] 0.4 Add `.github/workflows/tests.yml`: Windows and Linux hosted runners, environment built from `environment.yml`, environment cache keyed on `environment.yml`, `pytest tests --no-network -q` with `QT_QPA_PLATFORM=offscreen`. Leave `build-macos-installer.yml` unchanged. First run on Linux may need `QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox`. [R12, R2.4]
 - [ ] 0.5 Compare the package versions in `environment.yml` with the installer environment, and note any mismatch in `status.md`. [R2]
 - [ ] 0.6 Take baseline screenshots of each section with `widget.grab()` at 1300×700, and store them outside the repo (a screenshots folder the user chooses).
-- [ ] 0.7 Fix the shortcut conflict: in `PyMdWizardMainForm.build_ui`, set Save as to Ctrl+Shift+S and remove the About shortcut after `setupUi`. Add a test that no two actions share a shortcut. (The `.ui` file is changed in phase 4.)
+- [x] 0.7 Fix the shortcut conflict: in `PyMdWizardMainForm.build_ui`, set Save as to Ctrl+Shift+S and remove the About shortcut after `setupUi`. Add a test that no two actions share a shortcut. (The `.ui` file is changed in phase 4.)
 
 ## Phase 1: Prototype (throwaway, not merged)
 
