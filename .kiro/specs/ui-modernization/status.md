@@ -4,15 +4,27 @@ Read this file first when resuming. It records decisions made while planning, th
 
 Last updated: 2026-11-25.
 
-## Where things stand
+## Where things stand (end of 2026-11-25)
 
-- **Spec stage:** requirements approved 2026-11-25 (with corrections to 5.5, 5.7, 7.5, 7.6 and 10.1 after reading the code). `design.md` and `tasks.md` drafted, awaiting review. No application code changed.
-- **Baseline (2026-11-25):** full test suite on this branch: 224 passed, 11 skipped, 0 failed (3m38s). pyuic regeneration check: 36 of 69 `UI_*.py` files identical after normalization, 33 differ. Details are in `design.md` section 3.7.
+- **Spec:** `requirements.md`, `design.md` and `tasks.md` approved. All design decisions are settled (see "Open questions" below).
+- **Phase 0:** tasks 0.1, 0.2, 0.3 and 0.7 done and committed. 0.4 (CI workflow) is written and committed but has never run. 0.5 and 0.6 not started. See `tasks.md`.
+- **Blocked on:** a GitLab runner (see "CI" below). The phase 0 branch isn't pushed or merged until that is decided.
+- **Baseline (2026-11-25):** full test suite before phase 0 changes: 224 passed, 11 skipped, 0 failed (3m38s). The full suite has **not** been run since the phase 0 commits (skipped by choice); only the new tests were run, and they pass. pyuic regeneration check: 36 of 69 `UI_*.py` files identical after normalization, 33 differ. Details are in `design.md` section 3.7.
 - **`to_xml()` timing (2026-11-25):** about 2 ms (GenericFGDCTemplate), 9 to 15 ms (Onshore Wind Turbines) and 9 to 11 ms (Polar Bears), five runs each. Fast enough for the debounced unsaved-changes check in `design.md` 3.5, so the focus-change fallback isn't needed.
-- **Branch:** `feature/ui-modernization`, created from `main-v2.2` at `a7c09c9` and pushed to GitLab. Phase 0 work is on `feature/ui-preparation`, branched from it.
-- **Commits on the branch:**
-  - `767edc4` Track Kiro specs and steering files, keep other .kiro files local
-  - the commit that added this file and `requirements.md`
+- **Mockup:** a concept image of the target layout (sidebar, toolbar, cards, jump bar, inline error, Problems panel, status bar, with a numbered legend) was made 2026-11-25 for sharing with colleagues. It isn't in the repo; the user keeps a copy.
+
+### Branches and commits
+
+| Branch | Local commits | On GitLab |
+|---|---|---|
+| `feature/ui-modernization` (from `main-v2.2` at `a7c09c9`) | `767edc4` track Kiro specs; `e8fcea3` requirements and status; `64af73c` design, tasks, requirement corrections | up to `e8fcea3` only. `64af73c` **not pushed** |
+| `feature/ui-preparation` (phase 0, from `64af73c`) | `e250b82` Ctrl+A shortcut fix; `207ca42` XML snapshot test; `feb12d6` phase 0 progress; `33e9417` GitHub Actions workflow | **not pushed** |
+
+Planned merge request: `feature/ui-preparation` → `feature/ui-modernization`, title "UI modernization phase 0: CI workflow, XML snapshot test, shortcut fix". The description drafted on 2026-11-25 lists the four commits and says the full suite wasn't run locally.
+
+### Files that exist only on this machine
+- `.kiro/steering/*.md` (the project steering rules) are **untracked**, although the decision below says they're committed. Commit them or back them up.
+- `.kiro/specs/gnis-place-keywords/` is untracked. It's a separate piece of work, not part of this spec.
 
 ## Decisions
 
@@ -31,7 +43,11 @@ Last updated: 2026-11-25.
 ### CI
 - GitHub Actions on the mirror. GitLab has no group or instance runners (checked 2026-11-20).
 - Run pytest on Windows and Linux hosted runners, building the environment from `environment.yml`, with `QT_QPA_PLATFORM=offscreen`. Cache the environment keyed on `environment.yml`.
-- Keep it separate from the existing `build-macos-installer.yml` workflow, which already runs successfully on GitHub.
+- Keep it separate from the existing `build-macos-installer.yml` workflow, which already runs successfully on GitHub. That workflow exists only on the `macos-build` branch.
+- **Gap found 2026-11-25:** merges happen in GitLab, but the tests run on GitHub, so GitLab can't show or require the result. Also unknown: whether the GitLab push mirror includes feature branches or only protected ones (check Settings → Repository → Mirroring repositories). If only protected branches, the tests run only after a merge.
+- **Decision 2026-11-25:** the user will set up a **GitLab project runner**, so GitLab CI can run the tests and gate merges itself. Not done yet. When it exists, add a `.gitlab-ci.yml` (task 0.8 in `tasks.md`) and decide whether to keep the GitHub workflow as a second, Linux check.
+- Other options considered: a manual gate (check the GitHub run before merging), or the GitHub workflow posting its result to the GitLab commit through the API (needs a GitLab token stored as a GitHub secret in the DOI-USGS organization).
+- The workflow decides pass or fail from pytest's JUnit report, not from the exit code. Qt WebEngine can crash while Python shuts down after a passing run (seen locally: exit code `-1073741819`).
 
 ### Layout
 - **Sidebar** entries map one to one to the current section tabs. There is **no "classic layout"** setting.
@@ -92,6 +108,20 @@ Resolved (2026-11-25):
 - Inline messages for fields with no room below them appear at the top of the card.
 - Ctrl+A conflict: Save as becomes Ctrl+Shift+S and About loses its shortcut, fixed in an early merge request.
 
-## Next step
+## Next steps
 
-`tasks.md` is drafted. Review it, then start phase 0. Phase 0 items still to do: the GitHub Actions workflow, baseline screenshots, a timing of `to_xml()` on the sample records, and a comparison of the CI environment with the installer environment.
+1. Set up the GitLab project runner, then add `.gitlab-ci.yml` (task 0.8).
+2. Check whether the GitLab mirror includes feature branches.
+3. Run the full suite on `feature/ui-preparation`, locally or in CI.
+4. Push `feature/ui-modernization` (fast-forward `e8fcea3` → `64af73c`) and `feature/ui-preparation` (new branch), then open the phase 0 merge request.
+5. Finish phase 0: 0.5 (compare `environment.yml` with the installer environment) and 0.6 (baseline screenshots, stored outside the repo). Then phase 1, the prototype.
+
+Pushing (step 4) only copies the branches to GitLab and doesn't merge anything, so it can be done before the runner exists, as an off-machine backup.
+
+## Working notes for this machine
+
+- Check out the phase 0 branch: `git switch feature/ui-preparation`.
+- Interpreter: `..\pymdwizard\python.exe`. Run `conda deactivate` once per terminal first (see the `python-env` steering file).
+- Tests: `$env:QT_QPA_PLATFORM = "offscreen"; ..\pymdwizard\python.exe -m pytest tests -q`. Judge the run by pytest's summary line; the exit code can be a WebEngine shutdown crash even when every test passed.
+- Commit messages: Windows PowerShell's `Set-Content -Encoding utf8` writes a byte-order mark, which ends up at the start of the commit subject. Write message files without one, for example `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`, then `git commit -F $path`.
+- On resuming, `git status` should show nothing modified, and only `.kiro/specs/gnis-place-keywords/` and `.kiro/steering/` as untracked.
