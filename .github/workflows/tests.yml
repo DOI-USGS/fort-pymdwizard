@@ -1,0 +1,125 @@
+name: Tests
+# Runs the pytest suite on Windows and Linux for every push to the GitHub
+# mirror, and for pull requests opened on GitHub.
+#
+# The test environment is built from environment.yml exactly as committed, so
+# an import of a package that environment.yml doesn't list fails here. That
+# matters because installed copies get updates through `git merge` only, with
+# no package install step.
+#
+# This workflow is separate from build-macos-installer.yml and doesn't change
+# it.
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - ".kiro/**"
+      - "**.md"
+      - "CHANGES.txt"
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      # Let both platforms finish, so a failure on one doesn't hide the other.
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        # Login shell, so the conda environment activated below is on PATH.
+        # Git Bash on Windows.
+        shell: bash -el {0}
+    env:
+      # No display on the runners.
+      QT_QPA_PLATFORM: offscreen
+      # Chromium's sandbox (used by Qt WebEngine for the map and preview)
+      # can't start on the hosted Linux runners. Ignored on Windows.
+      QTWEBENGINE_CHROMIUM_FLAGS: --no-sandbox
+      QTWEBENGINE_DISABLE_SANDBOX: "1"
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v6
+
+      # Qt from conda-forge expects the system OpenGL/EGL libraries on Linux.
+      - name: Install system libraries for Qt (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libegl1 libxkbcommon0 libdbus-1-3
+
+      # Install Miniforge and create an empty pymdwizard environment. The
+      # packages come from the cache, or from environment.yml below.
+      - name: Set up Miniforge
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          activate-environment: pymdwizard
+
+      # The cache key is the contents of environment.yml, so any change to it
+      # builds a fresh environment. Unpinned packages are only re-resolved
+      # when the key changes; increase CACHE_NUMBER to force a fresh build.
+      - name: Cache conda environment
+        id: cache
+        uses: actions/cache@v5
+        env:
+          CACHE_NUMBER: 0
+        with:
+          path: ${{ env.CONDA }}/envs
+          key: conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yml') }}-${{ env.CACHE_NUMBER }}
+
+      - name: Build environment from environment.yml
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: conda env update -n pymdwizard -f environment.yml
+
+      - name: Show environment
+        run: |
+          conda info
+          conda list
+
+      # Qt WebEngine can crash while the interpreter shuts down, after every
+      # test has finished (see tests/conftest.py). The exit code then says
+      # "failed" for a passing run, so the result is read from the JUnit
+      # report in the next step instead. A crash during the run means no
+      # report is written, and that next step fails.
+      - name: Run tests
+        run: |
+          pytest tests --no-network -q -ra --junitxml=pytest-results.xml \
+            || echo "pytest exited with code $?; result is checked in the next step"
+
+      - name: Check test results
+        run: |
+          python - <<'EOF'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          fname = "pytest-results.xml"
+          if not os.path.exists(fname):
+              sys.exit("No test report: pytest stopped before the run finished.")
+
+          root = ET.parse(fname).getroot()
+          suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+          totals = {
+              key: sum(int(s.get(key, 0)) for s in suites)
+              for key in ("tests", "failures", "errors", "skipped")
+          }
+          print("tests={tests} failures={failures} errors={errors} "
+                "skipped={skipped}".format(**totals))
+
+          if totals["tests"] == 0:
+              sys.exit("No tests ran.")
+          if totals["failures"] or totals["errors"]:
+              sys.exit("Tests failed.")
+          EOF
