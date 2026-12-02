@@ -198,6 +198,12 @@ class SpRef(WizardWidget):
         # Hide content.
         self.spref_used_change(False)
 
+        # Show the fields that match the checked radio buttons. The
+        # toggled/buttonClicked signals do not fire when a button is
+        # already checked, so sync the stacked widgets explicitly.
+        self.system_def_changed()
+        self.planar_changed()
+
     def spref_used_change(self, b):
         """
         Description:
@@ -263,8 +269,6 @@ class SpRef(WizardWidget):
         Notes:
             Index 0: Geographic, Index 1: Planar, Index 2: Local.
         """
-
-        self.sender().objectName()
 
         if self.ui.btn_geographic.isChecked():
             # Show Geographic fields.
