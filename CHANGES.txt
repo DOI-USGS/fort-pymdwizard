@@ -1,6 +1,13 @@
 Changes
 =======
 
+2.2.2 (unreleased)
+-----
+
+Bug fixes
+--------------
+1. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
+
 2.2.1 (11/10/2026)
 -----
 

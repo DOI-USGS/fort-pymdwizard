@@ -353,9 +353,9 @@ class Ui_fgdc_spref(object):
         self.verticalLayout_6.addWidget(self.fgdc_horizsys)
 
         self.retranslateUi(fgdc_spref)
-        self.stack_definition.setCurrentIndex(1)
+        self.stack_definition.setCurrentIndex(0)
         self.fgdc_geogunit.setCurrentIndex(0)
-        self.stack_planar.setCurrentIndex(1)
+        self.stack_planar.setCurrentIndex(0)
         self.fgdc_ellips.setCurrentIndex(2)
         self.fgdc_horizdn.setCurrentIndex(2)
         QtCore.QMetaObject.connectSlotsByName(fgdc_spref)
