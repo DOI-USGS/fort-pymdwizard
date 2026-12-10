@@ -20,7 +20,8 @@ None
 # Non-standard python libraries.
 try:
     from PyQt5.QtGui import QFont
-    from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel)
+    from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel,
+                                 QPushButton, QSizePolicy, QVBoxLayout)
     from PyQt5 import QtCore
     from PyQt5.QtCore import Qt
 except ImportError as err:
@@ -33,6 +34,31 @@ try:
     from pymdwizard.gui.ui_files.spellinghighlighter import Highlighter
 except ImportError as err:
     raise ImportError(err, __file__)
+
+
+# Compact add/remove buttons ("+" and "-") shown beside the rows when a
+# RepeatingElement is created with compact=True. A thin light outline and grey
+# text that darkens on hover; the font (and so the Font Size setting) is left
+# to the theme.
+COMPACT_BUTTON_STYLE = """
+QPushButton {
+    border: 1px solid rgb(190, 190, 190);
+    border-radius: 2px;
+    background: transparent;
+    padding: 0px;
+    color: rgb(110, 110, 110);
+}
+QPushButton:hover {
+    border-color: rgb(120, 120, 120);
+    color: rgb(50, 50, 50);
+}
+"""
+
+# Size of each compact button. The width matches the spot at the right end of
+# a field row where required fields show their asterisk, so rows with and
+# without the buttons line up.
+COMPACT_BUTTON_WIDTH = 15
+COMPACT_BUTTON_HEIGHT = 20
 
 
 class DefaultWidget(QWidget):
@@ -278,6 +304,11 @@ class RepeatingElement(QWidget):
         add_another (function): Custom function to call for adding a
                                 widget (overrides default).
         parent (QWidget): The parent widget.
+        compact (bool): If True, replace the large Add/Remove buttons with
+                        small "+" and "-" buttons at the right end of the
+                        rows. Only applies to the "vertical" layout.
+        add_tooltip (str): Tooltip for the "+" button (compact only).
+        remove_tooltip (str): Tooltip for the "-" button (compact only).
 
     Returned objects:
         None
@@ -290,6 +321,11 @@ class RepeatingElement(QWidget):
     Notes:
         Inherits from "QWidget". Requires "UI_repeating_element" and the
         "DefaultWidget" or similar class for "widget".
+
+        In compact mode the "-" button is hidden while there is only one
+        row, and the "+" and "-" buttons call "add_another" and "pop_off",
+        so a custom "add_another" function is used for both buttons.
+        The italic text, if any, is still shown above the rows.
     """
 
     default_params = {
@@ -314,6 +350,9 @@ class RepeatingElement(QWidget):
         show_buttons=True,
         add_another=None,
         parent=None,
+        compact=False,
+        add_tooltip="Add another",
+        remove_tooltip="Remove the last one",
     ):
         """
         Initialize the RepeatingElement container.
@@ -365,6 +404,147 @@ class RepeatingElement(QWidget):
 
         # Set parent context for child widget instantiation.
         self.widget_kwargs["parent"] = self
+
+        # Compact "+" / "-" buttons replace the large buttons (vertical only).
+        self.compact = bool(compact) and which == "vertical"
+        if self.compact:
+            self.build_compact_buttons(
+                add_tooltip, remove_tooltip, show_buttons
+            )
+
+    def build_compact_buttons(self, add_tooltip, remove_tooltip, show_buttons):
+        """
+        Description:
+            Replaces the large Add/Remove buttons with small "+" and "-"
+            buttons placed beside the rows.
+
+        Passed arguments:
+            add_tooltip (str): Tooltip for the "+" button.
+            remove_tooltip (str): Tooltip for the "-" button.
+            show_buttons (bool): False to leave the buttons out entirely.
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. Hides the large buttons (and the whole button row unless
+               there is italic text to keep).
+            2. Zeroes the list's inner margins so rows line up with
+               neighbouring fields.
+            3. Puts the rows and a column of "+" / "-" buttons side by side.
+            4. Fixes the list's height policy to its contents.
+
+        Notes:
+            The column has no stretch spacer and no alignment set on it.
+            Either would let the list absorb spare height in a tall
+            window, leaving the rows floating away from the "+" button;
+            the fixed height policy keeps the list exactly as tall as
+            its rows. Button positions are set by "update_compact_buttons".
+        """
+
+        ui = self.ui
+
+        # Hide the large buttons; keep the row only if it holds italic text.
+        ui.addAnother.hide()
+        ui.popOff.hide()
+        if not ui.italic_label.text():
+            ui.button_widget.hide()
+
+        ui.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
+        ui.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
+
+        # Rows on the left, button column on the right.
+        side_by_side = QHBoxLayout()
+        side_by_side.setContentsMargins(0, 0, 0, 0)
+        side_by_side.setSpacing(0)
+        ui.verticalLayout_2.removeWidget(ui.vertical_widget)
+        side_by_side.addWidget(ui.vertical_widget)
+
+        self.btn_add = self._make_compact_button(
+            "+", add_tooltip, self.add_another
+        )
+        self.btn_remove = self._make_compact_button(
+            "\u2212", remove_tooltip, self.pop_off
+        )
+        self.compact_column = QVBoxLayout()
+        self.compact_column.setContentsMargins(0, 0, 0, 0)
+        self.compact_column.addWidget(self.btn_add)
+        self.compact_column.addWidget(self.btn_remove)
+        side_by_side.addLayout(self.compact_column)
+        ui.verticalLayout_2.addLayout(side_by_side)
+
+        # Keep the list exactly as tall as its rows.
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+
+        if not show_buttons:
+            self.btn_add.hide()
+            self.btn_remove.hide()
+
+        self.update_compact_buttons()
+
+    def _make_compact_button(self, text, tooltip, handler):
+        """
+        Description:
+            Creates one of the small "+" / "-" buttons.
+
+        Passed arguments:
+            text (str): The button's symbol.
+            tooltip (str): Tooltip explaining what the button does.
+            handler (callable): Called when the button is clicked.
+
+        Returned objects:
+            button (QPushButton): The styled, fixed-size button.
+
+        Workflow:
+            Creates the button, fixes its size to the right-end spot of a
+            field row, applies the shared style and connects the click.
+
+        Notes:
+            None
+        """
+
+        button = QPushButton(text, self)
+        button.setToolTip(tooltip)
+        button.setCursor(Qt.PointingHandCursor)
+        button.setFixedSize(COMPACT_BUTTON_WIDTH, COMPACT_BUTTON_HEIGHT)
+        button.setStyleSheet(COMPACT_BUTTON_STYLE)
+        button.clicked.connect(handler)
+        return button
+
+    def update_compact_buttons(self):
+        """
+        Description:
+            Positions the compact buttons beside the rows and shows the
+            "-" button only when there are two or more rows.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            Centres the "+" button on the first row and spaces the "-"
+            button so it sits beside the second row, using the row height.
+            Does nothing when the list is not compact.
+
+        Notes:
+            Called after every add, remove and clear. A host that changes
+            the row height after adding a row (for example by hiding a
+            label) should call it again.
+        """
+
+        if not self.compact:
+            return
+
+        row_height = COMPACT_BUTTON_HEIGHT
+        if self.widgets:
+            row_height = max(row_height, self.widgets[0].sizeHint().height())
+
+        gap = row_height - COMPACT_BUTTON_HEIGHT
+        self.compact_column.setContentsMargins(0, gap // 2, 0, 0)
+        self.compact_column.setSpacing(max(2, gap))
+        self.btn_remove.setVisible(len(self.widgets) > 1)
 
     def build_ui(self):
         """
@@ -456,6 +636,7 @@ class RepeatingElement(QWidget):
             # Handle vertical layout (insert before the last item).
             self.content_layout.insertWidget(len(self.widgets) - 1, widget)
 
+        self.update_compact_buttons()
         return widget
 
     def pop_off(self):
@@ -493,6 +674,8 @@ class RepeatingElement(QWidget):
         elif len(self.widgets) == 1:
             # If only one remains, clear and add a new default.
             self.clear_widgets()
+
+        self.update_compact_buttons()
 
     def get_widgets(self):
         """
@@ -544,6 +727,8 @@ class RepeatingElement(QWidget):
         # Optionally add a new default widget.
         if add_another:
             self.add_another()
+
+        self.update_compact_buttons()
 
 
 if __name__ == "__main__":

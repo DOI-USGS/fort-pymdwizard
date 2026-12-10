@@ -20,10 +20,8 @@ None
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtCore import Qt
     from PyQt5.QtWidgets import (QDialog, QMessageBox, QLineEdit, QComboBox,
-                                 QRadioButton, QSizePolicy, QPushButton,
-                                 QVBoxLayout)
+                                 QRadioButton)
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -37,30 +35,6 @@ try:
                                          UI_USGSContactImporter)
 except ImportError as err:
     raise ImportError(err, __file__)
-
-
-# Style for the small "+" / "-" buttons beside the email boxes: a thin light
-# outline and grey text that darkens on hover. The font (and so the Font Size
-# setting) is left to the theme.
-EMAIL_BUTTON_STYLE = """
-QPushButton {
-    border: 1px solid rgb(190, 190, 190);
-    border-radius: 2px;
-    background: transparent;
-    padding: 0px;
-    color: rgb(110, 110, 110);
-}
-QPushButton:hover {
-    border-color: rgb(120, 120, 120);
-    color: rgb(50, 50, 50);
-}
-"""
-
-# Width of the spot at the right end of each field row (where required
-# fields show their asterisk). The email buttons fill the same spot so the
-# email boxes stay aligned with the other fields.
-EMAIL_BUTTON_WIDTH = 15
-EMAIL_BUTTON_HEIGHT = 20
 
 
 class ContactInfo(WizardWidget):
@@ -106,10 +80,11 @@ class ContactInfo(WizardWidget):
         Workflow:
             1. Runs the base class build (generated UI and drag-drop).
             2. Removes the "fgdc_cntemail" line edit from its layout.
-            3. Inserts a "RepeatingElement" in its place, starting with
-               one empty email box, and hides the list's own button row.
-            4. Adds small "+" and "-" buttons at the right end of the
-               email row.
+            3. Inserts a compact "RepeatingElement" in its place,
+               starting with one empty email box. The list supplies its
+               own small "+" and "-" buttons at the right end of the row.
+            4. Removes the fixed spacer that used to end the row, so the
+               boxes still line up with the other fields.
 
         Notes:
             The FGDC <cntemail> element can occur more than once.
@@ -133,94 +108,32 @@ class ContactInfo(WizardWidget):
         del self.ui.fgdc_cntemail
 
         # Boxes are created through add_email so that every one, including
-        # those made by the Add button, a load or a clear, gets the FGDC
-        # tooltip and drag-drop event filters.
+        # those made by the "+" button, a load or a clear, gets the FGDC
+        # tooltip and drag-drop event filters. compact=True puts small "+"
+        # and "-" buttons at the right end of the rows instead of the large
+        # Add/Remove buttons, since a second email is uncommon.
         self.cntemail_list = RepeatingElement(
-            add_text="Add email address",
-            remove_text="Remove last",
             widget_kwargs={
                 "label": "",
                 "line_name": "fgdc_cntemail",
                 "spellings": False,
             },
             add_another=self.add_email,
+            compact=True,
+            add_tooltip="Add another email address",
+            remove_tooltip="Remove the last email address",
         )
         email_layout.insertWidget(0, self.cntemail_list)
 
-        # Line the list up with the other fields: remove the list's inner
-        # margins and hide its own Add/Remove row. A second email is
-        # uncommon, so small buttons beside the boxes replace that row.
-        list_ui = self.cntemail_list.ui
-        list_ui.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
-        list_ui.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
-        list_ui.button_widget.hide()
-
-        # Swap the fixed spacer at the right end of the email row for a
-        # column holding the "+" and "-" buttons. Both have the spacer's
-        # width, so the boxes keep lining up with the other fields.
+        # The list now holds the "+" and "-" buttons itself, so remove the
+        # fixed spacer that used to reserve that spot at the right end of
+        # the row. The boxes keep lining up with the other fields.
         for index in range(email_layout.count()):
             if email_layout.itemAt(index).spacerItem() is not None:
                 email_layout.takeAt(index)
                 break
 
-        self.btn_email_add = self._make_email_button(
-            "+", "Add another email address", self.add_email
-        )
-        self.btn_email_remove = self._make_email_button(
-            "\u2212", "Remove the last email address", self.remove_email
-        )
-        button_column = QVBoxLayout()
-        button_column.setContentsMargins(0, 1, 0, 0)
-        button_column.setSpacing(4)
-        button_column.addWidget(self.btn_email_add)
-        button_column.addWidget(self.btn_email_remove)
-        email_layout.addLayout(button_column)
-
-        # Note: no stretch spacer and no setAlignment on this row. Either
-        # one removes the row's maximum height, so it would absorb spare
-        # height in a tall window and leave the email box floating away
-        # from the "+" button. With neither, the row is exactly as tall as
-        # the email boxes (the list has a fixed height policy) and the
-        # buttons are fixed size.
-
-        # Every other field in this column has a maximum height, so
-        # without this the list would take all the spare vertical space
-        # and spread the email boxes apart.
-        self.cntemail_list.setSizePolicy(
-            QSizePolicy.Preferred, QSizePolicy.Fixed
-        )
-
         self.cntemail_list.add_another()
-
-    def _make_email_button(self, text, tooltip, handler):
-        """
-        Description:
-            Creates one of the small buttons beside the email boxes.
-
-        Passed arguments:
-            text (str): The button's symbol ("+" or a minus sign).
-            tooltip (str): Tooltip that explains what the button does.
-            handler (callable): Called when the button is clicked.
-
-        Returned objects:
-            button (QPushButton): The styled button.
-
-        Workflow:
-            Creates the button, fixes its size to the spot at the right
-            end of a field row, and applies the shared style.
-
-        Notes:
-            Created in code because the repeating email list is also
-            built in code.
-        """
-
-        button = QPushButton(text, self)
-        button.setToolTip(tooltip)
-        button.setCursor(Qt.PointingHandCursor)
-        button.setFixedSize(EMAIL_BUTTON_WIDTH, EMAIL_BUTTON_HEIGHT)
-        button.setStyleSheet(EMAIL_BUTTON_STYLE)
-        button.clicked.connect(handler)
-        return button
 
     def add_email(self, clicked=None, tab_label=""):
         """
@@ -229,7 +142,7 @@ class ContactInfo(WizardWidget):
             tooltips and drag-drop event filters to it.
 
         Passed arguments:
-            clicked (bool, optional): Ignored; supplied by the Add
+            clicked (bool, optional): Ignored; supplied by the "+"
                 button's clicked signal.
             tab_label (str, optional): Ignored; the list is not tabbed.
 
@@ -238,11 +151,12 @@ class ContactInfo(WizardWidget):
 
         Workflow:
             Calls "RepeatingElement.add_another", hides the box's own
-            label so it lines up with the other fields, then runs
-            "setup_dragdrop" on this widget so the new box is covered.
+            label so it lines up with the other fields, runs
+            "setup_dragdrop" on this widget so the new box is covered,
+            then repositions the list's "+" and "-" buttons.
 
         Notes:
-            Installed as the list's "add_another", which the Add button,
+            Installed as the list's "add_another", which the "+" button,
             "clear_widgets" and "from_xml" all call.
         """
 
@@ -255,58 +169,10 @@ class ContactInfo(WizardWidget):
         widget.layout.setContentsMargins(0, 1, 0, 1)
 
         self.setup_dragdrop(self)
-        self.update_email_buttons()
+
+        # The row height may have changed; refresh the button positions.
+        self.cntemail_list.update_compact_buttons()
         return widget
-
-    def remove_email(self, clicked=None):
-        """
-        Description:
-            Removes the last email box and updates the "-" button.
-
-        Passed arguments:
-            clicked (bool, optional): Ignored; supplied by the button's
-                clicked signal.
-
-        Returned objects:
-            None
-
-        Workflow:
-            Calls "RepeatingElement.pop_off", then
-            "update_email_buttons".
-
-        Notes:
-            The "-" button hides when only one box is left, so the last
-            box cannot be removed (it is cleared by "clear_widget").
-        """
-
-        self.cntemail_list.pop_off()
-        self.update_email_buttons()
-
-    def update_email_buttons(self):
-        """
-        Description:
-            Shows the "-" button only when there are two or more email
-            boxes.
-
-        Passed arguments:
-            None
-
-        Returned objects:
-            None
-
-        Workflow:
-            Counts the boxes in the repeating list and sets the "-"
-            button's visibility.
-
-        Notes:
-            Called after every add and remove, which also covers
-            "clear_widgets" and "from_xml" since they add boxes through
-            "add_email".
-        """
-
-        self.btn_email_remove.setVisible(
-            len(self.cntemail_list.get_widgets()) > 1
-        )
 
     def connect_events(self):
         """
