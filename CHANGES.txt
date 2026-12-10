@@ -7,10 +7,12 @@ Changes
 New features
 --------------
 1. Contacts can now have more than one email address. Use the "+" button at the end of the Email Address field to add another; the "-" button removes the last one. Previously only the first email address was kept when a record with several was opened and saved.
+2. The Distribution tab can now hold more than one file format, each on its own tab with its own links and details. Previously only the first format could be edited.
+3. Added optional Distribution fields (format version, specification, size and access instructions; resource description; technical prerequisites), collapsed unless a record has them. Previously these could not be edited.
 
 Bug fixes
 --------------
-2. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
+4. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
 
 2.2.1 (11/10/2026)
 -----
