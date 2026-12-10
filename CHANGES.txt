@@ -4,9 +4,13 @@ Changes
 2.2.2 (unreleased)
 -----
 
+New features
+--------------
+1. Contacts can now have more than one email address. Use the "+" button at the end of the Email Address field to add another; the "-" button removes the last one. Previously only the first email address was kept when a record with several was opened and saved.
+
 Bug fixes
 --------------
-1. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
+2. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
 
 2.2.1 (11/10/2026)
 -----
