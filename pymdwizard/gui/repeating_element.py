@@ -60,6 +60,29 @@ QPushButton:hover {
 COMPACT_BUTTON_WIDTH = 15
 COMPACT_BUTTON_HEIGHT = 20
 
+# The more visible variant (prominent=True), for lists where a second entry is
+# common, such as the URLs of a file format: a slightly wider button with a
+# darker outline and a bold symbol on white. The symbol has a fixed pixel
+# size because the button itself is a fixed size.
+PROMINENT_BUTTON_STYLE = """
+QPushButton {
+    border: 1px solid rgb(165, 165, 165);
+    border-radius: 2px;
+    background: white;
+    padding: 0px;
+    color: rgb(95, 95, 95);
+    font-weight: bold;
+    font-size: 16px;
+}
+QPushButton:hover {
+    border-color: rgb(110, 110, 110);
+    background: rgb(238, 238, 238);
+    color: rgb(50, 50, 50);
+}
+"""
+PROMINENT_BUTTON_WIDTH = 20
+PROMINENT_BUTTON_HEIGHT = 20
+
 
 class DefaultWidget(QWidget):
     """
@@ -309,6 +332,9 @@ class RepeatingElement(QWidget):
                         rows. Only applies to the "vertical" layout.
         add_tooltip (str): Tooltip for the "+" button (compact only).
         remove_tooltip (str): Tooltip for the "-" button (compact only).
+        prominent (bool): If True, the compact buttons are a little larger
+                          with a darker outline and a bold symbol, for lists
+                          where a second entry is common (compact only).
 
     Returned objects:
         None
@@ -353,6 +379,7 @@ class RepeatingElement(QWidget):
         compact=False,
         add_tooltip="Add another",
         remove_tooltip="Remove the last one",
+        prominent=False,
     ):
         """
         Initialize the RepeatingElement container.
@@ -407,6 +434,15 @@ class RepeatingElement(QWidget):
 
         # Compact "+" / "-" buttons replace the large buttons (vertical only).
         self.compact = bool(compact) and which == "vertical"
+        self.prominent = bool(prominent)
+        if self.prominent:
+            self.button_width = PROMINENT_BUTTON_WIDTH
+            self.button_height = PROMINENT_BUTTON_HEIGHT
+            self.button_style = PROMINENT_BUTTON_STYLE
+        else:
+            self.button_width = COMPACT_BUTTON_WIDTH
+            self.button_height = COMPACT_BUTTON_HEIGHT
+            self.button_style = COMPACT_BUTTON_STYLE
         if self.compact:
             self.build_compact_buttons(
                 add_tooltip, remove_tooltip, show_buttons
@@ -449,6 +485,10 @@ class RepeatingElement(QWidget):
         ui.popOff.hide()
         if not ui.italic_label.text():
             ui.button_widget.hide()
+        else:
+            # Keep the italic text close to the first row it describes.
+            ui.horizontalLayout.setContentsMargins(0, 0, 0, 0)
+            ui.verticalLayout_2.setSpacing(2)
 
         ui.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
         ui.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
@@ -506,8 +546,8 @@ class RepeatingElement(QWidget):
         button = QPushButton(text, self)
         button.setToolTip(tooltip)
         button.setCursor(Qt.PointingHandCursor)
-        button.setFixedSize(COMPACT_BUTTON_WIDTH, COMPACT_BUTTON_HEIGHT)
-        button.setStyleSheet(COMPACT_BUTTON_STYLE)
+        button.setFixedSize(self.button_width, self.button_height)
+        button.setStyleSheet(self.button_style)
         button.clicked.connect(handler)
         return button
 
@@ -537,11 +577,11 @@ class RepeatingElement(QWidget):
         if not self.compact:
             return
 
-        row_height = COMPACT_BUTTON_HEIGHT
+        row_height = self.button_height
         if self.widgets:
             row_height = max(row_height, self.widgets[0].sizeHint().height())
 
-        gap = row_height - COMPACT_BUTTON_HEIGHT
+        gap = row_height - self.button_height
         self.compact_column.setContentsMargins(0, gap // 2, 0, 0)
         self.compact_column.setSpacing(max(2, gap))
         self.btn_remove.setVisible(len(self.widgets) > 1)
