@@ -88,8 +88,9 @@ class ContactInfo(WizardWidget):
 
         Notes:
             The FGDC <cntemail> element can occur more than once.
-            "RepeatingElement" is a custom widget that Qt Designer cannot
-            place, so the swap is done in code instead of in the .ui
+            The list is created in code, like the other repeating lists
+            in the wizard, because its small "+" and "-" buttons are set
+            up by RepeatingElement and are not part of the generated .ui
             file. The email boxes keep the object name "fgdc_cntemail" so
             tooltips and validation highlighting find them as before.
         """
