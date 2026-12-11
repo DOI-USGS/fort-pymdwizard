@@ -108,6 +108,7 @@ class MetaInfo(WizardWidget):
 
         # Initialize child widgets.
         self.contactinfo = ContactInfo(parent=self)
+        self.contactinfo.set_email_hint("USGS authors: add a group email")
         self.metd = FGDCDate(parent=self, fgdc_name="fgdc_metd")
 
         # Add child widgets to the layout containers.

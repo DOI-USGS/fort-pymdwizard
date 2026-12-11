@@ -18,8 +18,12 @@ NOTES
 None
 """
 
+# Standard python libraries.
+from html import escape
+
 # Non-standard python libraries.
 try:
+    from PyQt5.QtCore import Qt
     from PyQt5.QtWidgets import (QDialog, QMessageBox, QLineEdit, QComboBox,
                                  QRadioButton)
 except ImportError as err:
@@ -174,6 +178,38 @@ class ContactInfo(WizardWidget):
         # The row height may have changed; refresh the button positions.
         self.cntemail_list.update_compact_buttons()
         return widget
+
+    def set_email_hint(self, text):
+        """
+        Description:
+            Adds a short hint after the "Email Address" label, in
+            smaller, gray italic text so it does not compete with the
+            label.
+
+        Passed arguments:
+            text (str): The hint text.
+
+        Returned objects:
+            None
+
+        Workflow:
+            Rewrites the label as rich text: the original label text
+            followed by the hint in parentheses.
+
+        Notes:
+            The hint is always visible, so it still shows when the email
+            boxes are filled by an import or a loaded record. It is
+            display text only and is not written to the XML.
+        """
+
+        label = self.ui.label_18
+        label.setTextFormat(Qt.RichText)
+        label.setText(
+            '{} <span style="font-size:small; font-style:italic; '
+            'color:#808080;">({})</span>'.format(
+                escape(label.text()), escape(text)
+            )
+        )
 
     def connect_events(self):
         """
