@@ -19,9 +19,9 @@ def test_contactinfo_from_xml(qtbot):
     assert widget.findChild(QLineEdit, "fgdc_cntper").text() == "Jay Diffendorfer"
     assert widget.findChild(QLineEdit, "fgdc_cntpos").text() == ""
     assert widget.findChild(QLineEdit, "fgdc_cntvoice").text() == "303-236-5369"
-    assert (
-        widget.findChild(QLineEdit, "fgdc_cntemail").text() == "jediffendorfer@usgs.gov"
-    )
+    assert [w.text() for w in widget.cntemail_list.get_widgets()] == [
+        "jediffendorfer@usgs.gov"
+    ]
     assert widget.findChild(QLineEdit, "fgdc_postal").text() == "80225"
 
 
@@ -32,7 +32,7 @@ def test_contactinfo_to_xml(qtbot):
     widget.findChild(QLineEdit, "fgdc_cntper").setText("Jay Diffendorfer")
     widget.findChild(QLineEdit, "fgdc_cntpos").setText("")
     widget.findChild(QLineEdit, "fgdc_cntvoice").setText("303-236-5369")
-    widget.findChild(QLineEdit, "fgdc_cntemail").setText("jediffendorfer@usgs.gov")
+    widget.cntemail_list.get_widgets()[0].setText("jediffendorfer@usgs.gov")
     widget.findChild(QLineEdit, "fgdc_postal").setText("80225")
 
     cntinfo = widget.to_xml()

@@ -30,6 +30,7 @@ try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.core.xml_utils import xml_node
     from pymdwizard.gui.wiz_widget import WizardWidget
+    from pymdwizard.gui.repeating_element import RepeatingElement
     from pymdwizard.gui.ui_files import (UI_ContactInfo,
                                          UI_USGSContactImporter)
 except ImportError as err:
@@ -63,6 +64,116 @@ class ContactInfo(WizardWidget):
     acceptable_tags = ["ptcontac", "cntinfo"]
 
     ui_class = UI_ContactInfo.Ui_USGSContactInfoWidget
+
+    def build_ui(self):
+        """
+        Description:
+            Builds the widget from the generated UI class, then replaces
+            the single email box with a repeating list of email boxes.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. Runs the base class build (generated UI and drag-drop).
+            2. Removes the "fgdc_cntemail" line edit from its layout.
+            3. Inserts a compact "RepeatingElement" in its place,
+               starting with one empty email box. The list supplies its
+               own small "+" and "-" buttons at the right end of the row.
+            4. Removes the fixed spacer that used to end the row, so the
+               boxes still line up with the other fields.
+
+        Notes:
+            The FGDC <cntemail> element can occur more than once.
+            The list is created in code, like the other repeating lists
+            in the wizard, because its small "+" and "-" buttons are set
+            up by RepeatingElement and are not part of the generated .ui
+            file. The email boxes keep the object name "fgdc_cntemail" so
+            tooltips and validation highlighting find them as before.
+        """
+
+        WizardWidget.build_ui(self)
+
+        # Take the generated single-line email box out of its layout.
+        email_layout = self.ui.horizontalLayout_7
+        single_email = self.ui.fgdc_cntemail
+        email_layout.removeWidget(single_email)
+        single_email.setParent(None)
+        single_email.deleteLater()
+
+        # Drop the attribute so utils.populate_widget does not try to
+        # fill a deleted widget; from_xml fills the list explicitly.
+        del self.ui.fgdc_cntemail
+
+        # Boxes are created through add_email so that every one, including
+        # those made by the "+" button, a load or a clear, gets the FGDC
+        # tooltip and drag-drop event filters. compact=True puts small "+"
+        # and "-" buttons at the right end of the rows instead of the large
+        # Add/Remove buttons, since a second email is uncommon.
+        self.cntemail_list = RepeatingElement(
+            widget_kwargs={
+                "label": "",
+                "line_name": "fgdc_cntemail",
+                "spellings": False,
+            },
+            add_another=self.add_email,
+            compact=True,
+            add_tooltip="Add another email address",
+            remove_tooltip="Remove the last email address",
+        )
+        email_layout.insertWidget(0, self.cntemail_list)
+
+        # The list now holds the "+" and "-" buttons itself, so remove the
+        # fixed spacer that used to reserve that spot at the right end of
+        # the row. The boxes keep lining up with the other fields.
+        for index in range(email_layout.count()):
+            if email_layout.itemAt(index).spacerItem() is not None:
+                email_layout.takeAt(index)
+                break
+
+        self.cntemail_list.add_another()
+
+    def add_email(self, clicked=None, tab_label=""):
+        """
+        Description:
+            Adds one email box to the repeating list and applies the
+            tooltips and drag-drop event filters to it.
+
+        Passed arguments:
+            clicked (bool, optional): Ignored; supplied by the "+"
+                button's clicked signal.
+            tab_label (str, optional): Ignored; the list is not tabbed.
+
+        Returned objects:
+            widget (DefaultWidget): The new email box.
+
+        Workflow:
+            Calls "RepeatingElement.add_another", hides the box's own
+            label so it lines up with the other fields, runs
+            "setup_dragdrop" on this widget so the new box is covered,
+            then repositions the list's "+" and "-" buttons.
+
+        Notes:
+            Installed as the list's "add_another", which the "+" button,
+            "clear_widgets" and "from_xml" all call.
+        """
+
+        widget = RepeatingElement.add_another(self.cntemail_list)
+
+        # The section already has an "Email Address" label above the list,
+        # so hide this box's own (empty) label and its margins. Otherwise
+        # the box is indented relative to the other fields.
+        widget.qlbl.hide()
+        widget.layout.setContentsMargins(0, 1, 0, 1)
+
+        self.setup_dragdrop(self)
+
+        # The row height may have changed; refresh the button positions.
+        self.cntemail_list.update_compact_buttons()
+        return widget
 
     def connect_events(self):
         """
@@ -353,8 +464,8 @@ class ContactInfo(WizardWidget):
         if country_str:
             xml_node("country", country_str, cntaddr)
 
-        # Add Voice, Fax, Email.
-        for label in ["cntvoice", "cntfax", "cntemail"]:
+        # Add Voice and Fax.
+        for label in ["cntvoice", "cntfax"]:
             widget_str = self.findChild(QLineEdit,
                                         "fgdc_" + label).text()
             try:
@@ -363,6 +474,12 @@ class ContactInfo(WizardWidget):
                     xml_node(label, widget_str, cntinfo)
             except Exception:
                 pass
+
+        # Add Email (<cntemail> can repeat); skip empty boxes.
+        for email_widget in self.cntemail_list.get_widgets():
+            email_str = email_widget.text().strip()
+            if email_str:
+                xml_node("cntemail", email_str, cntinfo)
 
         # Add Contact Instructions. Optional, and last in the FGDC sequence
         # (after hours, which this form does not edit), so write it only when
@@ -405,6 +522,15 @@ class ContactInfo(WizardWidget):
 
         # Populate simple fields (e.g., position, voice, email).
         utils.populate_widget(self, contact_dict)
+
+        # Manually handle multiple email addresses: node_to_dict keeps
+        # only the last <cntemail>, so fill the repeating list directly.
+        emails = contact_information.xpath(".//cntemail")
+        self.cntemail_list.clear_widgets(add_another=False)
+        for email in emails:
+            self.cntemail_list.add_another().setText(email.text or "")
+        if not emails:
+            self.cntemail_list.add_another()
 
         # Manually handle multiple address lines.
         addresses = xml_utils.search_xpath(
