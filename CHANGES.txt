@@ -13,6 +13,7 @@ New features
 Bug fixes
 --------------
 4. Fixed the Spatial Reference form showing the Planar and Grid System fields when Geographic was selected.
+5. The Taxonomic Keyword Thesaurus is now set to "Integrated Taxonomic Information System (ITIS)" when a taxonomy is built with the ITIS tool, instead of "None".
 
 2.2.1 (11/10/2026)
 -----

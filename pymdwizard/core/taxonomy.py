@@ -656,9 +656,12 @@ def gen_taxonomy_section(keywords, tsns, include_common_names=False):
     taxonomy = xml_utils.xml_node(tag="taxonomy")
     keywtax = xml_utils.xml_node(tag="keywtax")
 
-    # Create a taxonkt node with default text "None".
-    xml_utils.xml_node(tag="taxonkt", text="None",
-                                 parent_node=keywtax)
+    # Create a taxonkt node naming ITIS as the keyword thesaurus.
+    xml_utils.xml_node(
+        tag="taxonkt",
+        text="Integrated Taxonomic Information System (ITIS)",
+        parent_node=keywtax,
+    )
 
     # Add each keyword as a taxonkey node.
     for keyword in keywords:
