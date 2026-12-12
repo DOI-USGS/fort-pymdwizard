@@ -100,11 +100,12 @@ Constraints:
 **Acceptance criteria**
 1. Each widget group that is currently a group box SHALL be shown as a card. A card has a background, a header, and no border nested inside another border.
 2. THE pages SHALL keep their current content and order.
-3. WHEN a page has more than three cards, THE Wizard SHALL show a jump bar listing those cards in page order.
+3. WHEN a page has more than three cards and its content is at least 1.5 times as tall as the visible area, THE Wizard SHALL show a jump bar listing those cards in page order. WHEN the page fits, or nearly fits, in the window, THE jump bar SHALL be hidden. The jump bar's buttons SHALL wrap onto more rows when the window is narrow, and SHALL NOT make the window wider than 1300 px.
 4. WHEN the user activates a jump bar button, THE page SHALL scroll so that the card is at the top. The jump bar SHALL highlight the card currently in view.
 5. Cards whose contents are shown or hidden by a Yes/No choice (Point of Contact, Process Contact, and the other widgets that do this) SHALL keep that behavior unchanged, including the rule that the choice decides whether the element is written to the XML. THE attribute widget's expand and collapse animation SHALL also keep working. No new collapse control is added.
 6. Entity and Attribute is a tab widget with one tab per entity, not a scrolling page of cards. It SHALL keep its tab layout, restyled by the theme, and Requirement 7.3 SHALL NOT apply to it.
 7. THE layout SHALL remain usable at a window size of 1300×700 and at 100% and 150% display scaling, without content clipping.
+8. WHEN the page's content area is at least 1060 px wide, THE Wizard SHALL arrange the cards in two columns. Below that width it SHALL use one column, which includes a window of 1300×700. The cards SHALL stay in page order, filling the left column first and then the right, and the keyboard Tab order SHALL follow page order. Changing the window width SHALL NOT recreate or clear any card.
 
 ### Requirement 8: Inline validation messages and Problems panel
 
@@ -126,6 +127,7 @@ Constraints:
 2. Each toolbar action SHALL trigger the same code as its existing menu item, and SHALL show the menu item's keyboard shortcut in its tooltip.
 3. Toolbar icons SHALL be SVG files recolored at load time from theme tokens, including a disabled state.
 4. THE icon set's license file SHALL be committed next to the icons.
+5. ALL toolbar buttons SHALL look and behave alike. No button is styled as a primary action.
 
 ### Requirement 10: Status bar
 
@@ -151,10 +153,12 @@ Constraints:
 **User story:** As a maintainer, I want tests to run automatically on every push, so that regressions are caught before merge.
 
 **Acceptance criteria**
-1. A GitHub Actions workflow SHALL run the test suite on Windows and Linux hosted runners for every push to the GitHub mirror.
-2. THE workflow SHALL build the environment from `environment.yml` and run pytest with Qt in offscreen mode.
-3. THE workflow SHALL cache the conda environment, keyed on the contents of `environment.yml`.
-4. THE workflow SHALL be independent of the existing macOS installer workflow, and SHALL NOT change that workflow.
+1. A GitLab CI pipeline SHALL run the test suite on a Windows runner for every push and every merge request.
+2. THE pipeline SHALL build the environment from `environment.yml` and run pytest with Qt in offscreen mode.
+3. THE pipeline SHALL keep the built environment between runs, keyed on the contents of `environment.yml`, so it is rebuilt only when that file changes.
+4. THE pipeline SHALL decide pass or fail from pytest's JUnit report, not from its exit code.
+5. THE pipeline SHALL NOT be the only check on macOS and Linux: those platforms are checked by hand (the phase 1 prototype, and screenshots in each visual merge request).
+6. THE repository SHALL NOT contain a GitHub Actions workflow for the test suite. The GitHub mirror is not reachable from the USGS network, so its result could not be seen, and it would duplicate the GitLab pipeline.
 
 ### Requirement 13: Reproducible generated UI code
 
