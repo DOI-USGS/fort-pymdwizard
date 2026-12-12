@@ -5,7 +5,7 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 ## Conventions for every task
 
 - Each numbered phase is one or more merge requests into `feature/ui-modernization`. Branch each from `feature/ui-modernization` with a name such as `feature/ui-<topic>`.
-- Before a merge request: run the full test suite (it must still show 224 passed or more, 0 failed), add tests for new behavior in the existing `tests/test_<module>.py` for that module, update `CHANGES.txt`, and add before and after screenshots to the description for visual changes (Windows, plus macOS where noted).
+- Before a merge request: run the full test suite (it must still show 228 passed or more, 0 failed; 228 passed and 11 skipped is the baseline from the first GitLab pipeline on 2026-12-11), add tests for new behavior in the existing `tests/test_<module>.py` for that module, update `CHANGES.txt`, and add before and after screenshots to the description for visual changes (Windows, plus macOS where noted).
 - The XML a record produces must not change. The invariance test from phase 0 runs in every merge request.
 - Commit messages are shown to the user for approval before committing. Stage files by name.
 - A commit that touches `UI_Taxonomy.py` / `UI_taxonomy.py` follows the two-index-entry procedure in the workspace workflow rule.
@@ -20,7 +20,7 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 - [x] 0.5 Compare the package versions in `environment.yml` with the installer environment, and note any mismatch in `status.md`. [R2] (Done 2026-12-11: one mismatch, `habanero`; see `status.md`.)
 - [x] 0.6 Take baseline screenshots of each section with `widget.grab()` at 1300×700, and store them outside the repo (a screenshots folder the user chooses). (Done 2026-12-11; see `status.md`.)
 - [x] 0.7 Fix the shortcut conflict: in `PyMdWizardMainForm.build_ui`, set Save as to Ctrl+Shift+S and remove the About shortcut after `setupUi`. Add a test that no two actions share a shortcut. (The `.ui` file is changed in phase 4.)
-- [ ] 0.8 Add `.gitlab-ci.yml` that runs the test suite on the Windows project runner (pass or fail from the JUnit report, not the exit code). (Written and pushed 2026-12-11. The first run failed because pip couldn't reach pypi.org; `environment.yml` was changed to install everything from conda-forge. Second run started 2026-12-11; result to be recorded here.) Turning on "Pipelines must succeed" for merge requests is optional, and only makes sense while the runner is kept running. [R12]
+- [x] 0.8 Add `.gitlab-ci.yml` that runs the test suite on the Windows project runner (pass or fail from the JUnit report, not the exit code). (Done 2026-12-11. The first run failed because pip couldn't reach pypi.org; `environment.yml` was changed to install everything from conda-forge. The second run, job 2430919 on `feature/ui-preparation`, succeeded: the environment built from conda-forge and the JUnit check passed. Result: 239 tests, 228 passed, 11 skipped, 0 failures, 0 errors; tests took 4 min 46 s, and the whole job 15 min 11 s including the first environment build.) Turning on "Pipelines must succeed" for merge requests is optional, and only makes sense while the runner is kept running. [R12]
 
 ## Phase 1: Prototype (throwaway, not merged)
 

@@ -7,7 +7,7 @@ Last updated: 2026-11-25.
 ## Where things stand (2026-12-11)
 
 - **Spec:** `requirements.md`, `design.md` and `tasks.md` approved, and updated 2026-12-11 with the decisions from the phase 1 prototype (two columns on wide windows, jump bar visibility, plain toolbar buttons, page title, sidebar header, Problems panel closed until Validate, GitLab-only CI).
-- **Phase 0:** tasks 0.1 to 0.7 done. 0.8 (GitLab pipeline) is pushed; its second run was started 2026-12-11, and the result is not recorded yet. The phase 0 branch is pushed but not merged, and no merge request is open. A draft description is in the conversation history; it needs the pipeline result.
+- **Phase 0:** tasks 0.1 to 0.7 done. 0.8 (GitLab pipeline) is done: job 2430919 (pipeline 879199, commit `99f9ff7`) on `feature/ui-preparation` succeeded on 2026-12-11: 239 tests, 228 passed, 11 skipped, 0 failures, 0 errors. That is 4 more passing tests than the 2026-11-25 baseline (224 passed, 11 skipped), from the phase 0 tests. The tests took 4 min 46 s; the whole job took 15 min 11 s because it built the environment (later runs reuse it). The two later local commits (`c4cda8d` workflow removal, `e50fd60` spec update) are not pushed yet. The phase 0 branch is pushed up to `99f9ff7` but not merged, and no merge request is open. A draft description is in the conversation history; it needs the test counts.
 - **CI runner:** a project runner (shell executor, Windows, PowerShell 7 `pwsh`) is registered on the development machine. It runs only while `gitlab-runner.exe run` is running in a PowerShell window in `C:\Users\tnorkin\GitLab-Runner`; otherwise pipelines wait as "pending". The CI/CD variable `CONDA_ROOT` points to the Miniforge folder.
 - **Baseline (2026-11-25):** full test suite before phase 0 changes: 224 passed, 11 skipped, 0 failed (3m38s). The full suite has **not** been run since the phase 0 commits (skipped by choice); only the new tests were run, and they pass. pyuic regeneration check: 36 of 69 `UI_*.py` files identical after normalization, 33 differ. Details are in `design.md` section 3.7.
 - **`to_xml()` timing (2026-11-25):** about 2 ms (GenericFGDCTemplate), 9 to 15 ms (Onshore Wind Turbines) and 9 to 11 ms (Polar Bears), five runs each. Fast enough for the debounced unsaved-changes check in `design.md` 3.5, so the focus-change fallback isn't needed.
@@ -115,10 +115,9 @@ Resolved (2026-11-25):
 
 ## Next steps
 
-1. Read the result of pipeline job 2430919 on `feature/ui-preparation`, and fix anything it shows. Record the result under task 0.8.
-2. Delete `.github/workflows/tests.yml` (a commit with an approved message), commit the spec edits, and open the phase 0 merge request into `feature/ui-modernization`.
-3. Finish phase 1: the Mac check (1.2), a few regular users (1.4), and the decision on Fusion for macOS (1.5).
-4. Then phase 2 (settings migration) or phase 3a (the `styles/` package).
+1. Push the two local commits (`c4cda8d` removes the GitHub workflow, `e50fd60` updates the spec), and open the phase 0 merge request into `feature/ui-modernization`.
+2. Finish phase 1: the Mac check (1.2), a few regular users (1.4), and the decision on Fusion for macOS (1.5).
+3. Then phase 2 (settings migration) or phase 3a (the `styles/` package).
 
 ## Working notes for this machine
 
