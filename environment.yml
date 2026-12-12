@@ -39,13 +39,16 @@ dependencies:
   - pytest-qt
   - pytest-mock
   - pytest-cov
-  - pip:
-      - sciencebasepy
-      - pip-system-certs
-      - GitPython
-      - python-docx
-      - laspy
-      # Documentation build
-      - sphinx>=7,<8
-      - sphinx-rtd-theme>=2,<4
-      - numpydoc>=1.6
+  # These used to be in a `pip:` section. They are all on conda-forge, so the
+  # environment can be built from conda-forge alone. Building it no longer
+  # needs pypi.org, which is not reachable from some networks (the GitLab CI
+  # runner among them).
+  - sciencebasepy
+  - pip-system-certs
+  - gitpython
+  - python-docx
+  - laspy
+  # Documentation build
+  - sphinx>=7,<8
+  - sphinx_rtd_theme>=2,<4
+  - numpydoc>=1.6
