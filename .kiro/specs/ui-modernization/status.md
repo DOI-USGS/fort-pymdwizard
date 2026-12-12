@@ -4,13 +4,18 @@ Read this file first when resuming. It records decisions made while planning, th
 
 Last updated: 2026-11-25.
 
-## Where things stand (end of 2026-11-25)
+## Where things stand (2026-12-11)
 
-- **Spec:** `requirements.md`, `design.md` and `tasks.md` approved. All design decisions are settled (see "Open questions" below).
-- **Phase 0:** tasks 0.1, 0.2, 0.3 and 0.7 done and committed. 0.4 (CI workflow) is written and committed but has never run. 0.5 and 0.6 not started. See `tasks.md`.
-- **Blocked on:** a GitLab runner (see "CI" below). The phase 0 branch is pushed but not merged; no merge request yet.
+- **Spec:** `requirements.md`, `design.md` and `tasks.md` approved, and updated 2026-12-11 with the decisions from the phase 1 prototype (two columns on wide windows, jump bar visibility, plain toolbar buttons, page title, sidebar header, Problems panel closed until Validate, GitLab-only CI).
+- **Phase 0:** tasks 0.1 to 0.7 done. 0.8 (GitLab pipeline) is pushed; its second run was started 2026-12-11, and the result is not recorded yet. The phase 0 branch is pushed but not merged, and no merge request is open. A draft description is in the conversation history; it needs the pipeline result.
+- **CI runner:** a project runner (shell executor, Windows, PowerShell 7 `pwsh`) is registered on the development machine. It runs only while `gitlab-runner.exe run` is running in a PowerShell window in `C:\Users\tnorkin\GitLab-Runner`; otherwise pipelines wait as "pending". The CI/CD variable `CONDA_ROOT` points to the Miniforge folder.
 - **Baseline (2026-11-25):** full test suite before phase 0 changes: 224 passed, 11 skipped, 0 failed (3m38s). The full suite has **not** been run since the phase 0 commits (skipped by choice); only the new tests were run, and they pass. pyuic regeneration check: 36 of 69 `UI_*.py` files identical after normalization, 33 differ. Details are in `design.md` section 3.7.
 - **`to_xml()` timing (2026-11-25):** about 2 ms (GenericFGDCTemplate), 9 to 15 ms (Onshore Wind Turbines) and 9 to 11 ms (Polar Bears), five runs each. Fast enough for the debounced unsaved-changes check in `design.md` 3.5, so the focus-change fallback isn't needed.
+- **Environment comparison (2026-12-11, task 0.5):** compared `environment.yml` with the environment at `..\pymdwizard` (the interpreter used for development; I did not check it against the environment inside a built installer). Every pinned package matches (Python 3.13.11, PyQt 5.15.11, PyQtWebEngine 5.15.11, GDAL 3.10.3, numpy 2.4.0, pandas 2.3.3, OpenBLAS build of `libblas`) except `habanero`: the file pins 2.4.0, the local environment has 2.3.0. Version 2.4.0 exists on conda-forge, so CI will install it. `pip` packages (`GitPython`, `python-docx`, `laspy`, `pip-system-certs`) are installed through conda-forge locally rather than through pip; that makes no difference to the tests. `matplotlib` is in `environment.yml`, and no code imports it. Impact: a CI-only failure in `doi_utils.py` (the only `habanero` user) is possible, because CI runs a newer `habanero` than the local tests do.
+- **Baseline screenshots (2026-12-11, task 0.6):** taken on Windows from the `feature/ui-preparation` code with the Polar Bears record loaded. They are in `C:\Users\tnorkin\MetadataWizard_2.2.0_development\screenshots-20261211\before_USGS_ASC_PolarBears_FGDC\`, outside the repo: per section, the main window at 1300×700 (`<n>_<section>.png`) and the whole scrolling page (`<n>_<section>_full.png`). The script `take_screenshots.py` in the parent folder produces them, so the "after" images for each merge request can be taken the same way: run it from the repo root with `..\pymdwizard\python.exe <folder>\take_screenshots.py [record.xml] [out_dir]`. Limits: one record only (Polar Bears, so its Taxonomy and Entity and Attribute content show), 100% scaling and the user's own Settings (font) were used, and `4_entity_attribute_full.png` is 14707 px wide because the attribute columns scroll sideways, so use `4_entity_attribute.png` instead. No macOS or 150% scaling images yet (phase 1 needs those).
+- **Phase 1 prototype (2026-12-11, tasks 1.1 and 1.3):** `C:\Users\tnorkin\MetadataWizard_2.2.0_development\ui-prototype\ui_prototype.py`, outside the repo. It uses PyQt5 only (QtCore, QtGui, QtWidgets, QtSvg), the Lucide icons in `icons\` (ISC, license included), and no `QSettings`. Run `..\pymdwizard\python.exe ..\ui-prototype\ui_prototype.py`; options: `--scale 1.5`, `--screenshots DIR`, `--contrast`, `--font-pt`, `--panel` (start with the Problems panel open; it is closed until Validate otherwise), `--size WxH`. To try it on a Mac, copy the whole `ui-prototype` folder and run it with the installed Wizard's Python. Screenshots at 100% and 150% are in `shots_100` and `shots_150`. The new look is a dark slate sidebar, a light page, white cards and a teal accent (`#0A6C80`), with a blue focus ring. The 32 text and control-edge contrast pairs in the script all pass (4.5:1 text, 3:1 control edges), and the token values are the dict `T` at the top of the script.
+  - **Findings so far:** (1) the jump bar needs to wrap onto more rows, or the window gets wider than 1300 px; the prototype uses a flow layout. (2) At 1300×700 the Problems panel, toolbar, page title and a two-row jump bar leave about 330 px for content, so the panel should open on validation and not by default, and the page title and jump bar should stay compact. (3) The sidebar needs about 280 px for "Entity and Attribute" in bold with a badge. (4) West-side tabs (Entity and Attribute) clip their labels when vertical space is short. (5) Combo box arrows with a styled border need an image file (`QComboBox::down-arrow`), so the real work needs a committed arrow icon or a generated one. (6) The card is a plain `QGroupBox` with a stylesheet, as the design says, and works.
+  - **Still to do:** run it on a Mac under Fusion (task 1.2), show it to a few regular users (1.4), then decide on Fusion for macOS and delete the prototype (1.5).
 - **Mockup:** a concept image of the target layout (sidebar, toolbar, cards, jump bar, inline error, Problems panel, status bar, with a numbered legend) was made 2026-11-25 for sharing with colleagues. It isn't in the repo; the user keeps a copy.
 
 ### Branches and commits
@@ -22,10 +27,10 @@ Last updated: 2026-11-25.
 
 Planned merge request: `feature/ui-preparation` → `feature/ui-modernization`, title "UI modernization phase 0: CI workflow, XML snapshot test, shortcut fix". The description drafted on 2026-11-25 lists the phase 0 commits and says the full suite wasn't run locally. Open it once the GitLab runner question is settled.
 
-The GitLab mirror does copy feature branches to GitHub (seen 2026-11-25 for `feature/ui-modernization`). So the GitHub workflow runs on `feature/ui-preparation` once mirrored. Check its first result on the GitHub Actions page; the Linux setup may need adjusting.
+The GitLab mirror does copy feature branches to GitHub (seen 2026-11-25 for `feature/ui-modernization`).
 
 ### Files that exist only on this machine
-- `.kiro/specs/gnis-place-keywords/` is untracked. It's a separate piece of work, not part of this spec.
+- The phase 1 prototype, its two zips (`ui-prototype.zip`, `ui-prototype-windows.zip`) and the baseline screenshots live in `C:\Users\tnorkin\MetadataWizard_2.2.0_development\` (folders `ui-prototype` and `screenshots-20261211`), outside the repo.
 - The steering files in `.kiro/steering/` are tracked as of 2026-11-25. The absolute interpreter path was removed from `python-env.md` before committing; the relative path `../pymdwizard/python.exe` remains.
 
 ## Decisions
@@ -43,19 +48,17 @@ The GitLab mirror does copy feature branches to GitHub (seen 2026-11-25 for `fea
 - Future installers must be built from a `main-v2.2` checkout. The installer copies the local `.git` folder (`installer_compile_v2.2.1_user_install.iss`, line 49), so users follow whatever branch was checked out at build time. `release/v2.2.2` doesn't exist on GitHub, and the update check fails for a branch missing from GitHub.
 
 ### CI
-- GitHub Actions on the mirror. GitLab has no group or instance runners (checked 2026-11-20).
-- Run pytest on Windows and Linux hosted runners, building the environment from `environment.yml`, with `QT_QPA_PLATFORM=offscreen`. Cache the environment keyed on `environment.yml`.
-- Keep it separate from the existing `build-macos-installer.yml` workflow, which already runs successfully on GitHub. That workflow exists only on the `macos-build` branch.
-- **Gap found 2026-11-25:** merges happen in GitLab, but the tests run on GitHub, so GitLab can't show or require the result. The mirror does include feature branches (seen 2026-11-25), so the tests can run on a branch before it is merged, but someone has to check the result by hand.
-- **Decision 2026-11-25:** the user will set up a **GitLab project runner**, so GitLab CI can run the tests and gate merges itself. Not done yet. When it exists, add a `.gitlab-ci.yml` (task 0.8 in `tasks.md`) and decide whether to keep the GitHub workflow as a second, Linux check.
-- Other options considered: a manual gate (check the GitHub run before merging), or the GitHub workflow posting its result to the GitLab commit through the API (needs a GitLab token stored as a GitHub secret in the DOI-USGS organization).
-- The workflow decides pass or fail from pytest's JUnit report, not from the exit code. Qt WebEngine can crash while Python shuts down after a passing run (seen locally: exit code `-1073741819`).
+- **GitLab CI on a Windows project runner** (decided 2026-12-11). GitLab has no group or instance runners (checked 2026-11-20), so the user registered a project runner on the development machine. The job is `pytest-windows` in `.gitlab-ci.yml`. Pass or fail is read from pytest's JUnit report, not the exit code, because Qt WebEngine can crash while Python shuts down after a passing run (seen locally: exit code `-1073741819`).
+- **The GitHub Actions workflow was dropped (2026-12-11).** It duplicated the GitLab pipeline, was never run, and GitHub is blocked from the USGS network, so its results could not be seen. Delete `.github/workflows/tests.yml` (task 0.4, requirement 12.6). Linux and macOS are not covered by any pipeline and are checked by hand.
+- **pypi.org is not reachable from the runner machine** (2026-12-11; GitHub is blocked there too). The first pipeline run failed in the `pip:` step of `conda env create`. All `pip:` packages in `environment.yml` were moved to the conda section, so the environment is built from conda-forge alone. The macOS installer's `packaging/macos/environment-pinned.yml` (on the `macos-build` branch) still has a `pip:` section and a different set of pins, and was not changed.
+- Running the runner costs effort, so the user chose to keep CI small: no Windows service, no dedicated account. The runner is started by hand when a pipeline is wanted.
 
 ### Layout
 - **Sidebar** entries map one to one to the current section tabs. There is **no "classic layout"** setting.
 - Optional sections appear in the sidebar. The Advanced → Optional Sections menu entries stay.
 - **Each section stays one scrolling page of cards.** A **jump bar** at the top scrolls to a card and doesn't hide or move content. This was option (b).
 - **No "Overview" page.** The mockup's pill row and Overview page were new navigation levels, and they're dropped.
+- **Decided 2026-12-11 after comparing the concept image with the prototype:** carry over (1) nothing for the Validate button: a solid primary button and a tinted one were both tried and rejected, and all toolbar buttons are styled alike (requirement 9.5), (2) two columns of cards on wide windows, one column at 1300×700 (requirement 7.8), and (3) sidebar entries for the optional sections, which the spec already has (requirement 5.7). Left for phase 11: the completeness ring, chips, the Ctrl+K search box and the "Not started" sidebar state. Not carried over: Taxonomy and Cross reference toggles in the sidebar (they are part of Identification, not optional sections), card drop shadows (not possible in Qt stylesheets without slow effects) and toggle switches and a segmented control (need custom-painted widgets). The dark sidebar stays, and a light one is a token change.
 - **Identification stays one page for now** (decided 2026-11-25), with cards and a jump bar. The split into two pages is deferred, and the draft grouping is kept under "Deferred" below.
 
 ### Spec files
@@ -67,7 +70,7 @@ Each item is a separate merge request into `feature/ui-modernization`. Infrastru
 
 0. **Preparation**
    - Record a baseline: run the full test suite on the branch and note tests that already fail.
-   - Add the GitHub Actions workflow (Requirement 12).
+   - Add the GitLab pipeline (Requirement 12; the GitHub workflow was dropped).
    - Take baseline screenshots of each section with `widget.grab()`.
    - Diff a fresh pyuic5 regeneration of every `UI_*.py` against the committed files, to find hand edits. This step only reads files. The committed files were generated by pyuic 5.6.
 1. **Prototype (throwaway, not merged).** A standalone script on `feature/ui-prototype` that builds the mockup with real widgets and dummy data. Use it to check rendering on Windows and macOS, settle colors and spacing, and show regular users.
@@ -112,10 +115,10 @@ Resolved (2026-11-25):
 
 ## Next steps
 
-1. Look at the first GitHub Actions run on `feature/ui-preparation`, and fix the workflow's Linux setup if needed.
-2. Set up the GitLab project runner, then add `.gitlab-ci.yml` (task 0.8).
-3. Run the full suite on `feature/ui-preparation`, locally or in CI, then open the phase 0 merge request.
-4. Finish phase 0: 0.5 (compare `environment.yml` with the installer environment) and 0.6 (baseline screenshots, stored outside the repo). Then phase 1, the prototype.
+1. Read the result of pipeline job 2430919 on `feature/ui-preparation`, and fix anything it shows. Record the result under task 0.8.
+2. Delete `.github/workflows/tests.yml` (a commit with an approved message), commit the spec edits, and open the phase 0 merge request into `feature/ui-modernization`.
+3. Finish phase 1: the Mac check (1.2), a few regular users (1.4), and the decision on Fusion for macOS (1.5).
+4. Then phase 2 (settings migration) or phase 3a (the `styles/` package).
 
 ## Working notes for this machine
 
@@ -123,4 +126,5 @@ Resolved (2026-11-25):
 - Interpreter: `..\pymdwizard\python.exe`. Run `conda deactivate` once per terminal first (see the `python-env` steering file).
 - Tests: `$env:QT_QPA_PLATFORM = "offscreen"; ..\pymdwizard\python.exe -m pytest tests -q`. Judge the run by pytest's summary line; the exit code can be a WebEngine shutdown crash even when every test passed.
 - Commit messages: Windows PowerShell's `Set-Content -Encoding utf8` writes a byte-order mark, which ends up at the start of the commit subject. Write message files without one, for example `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`, then `git commit -F $path`.
-- On resuming, `git status` should show nothing modified, and only `.kiro/specs/gnis-place-keywords/` as untracked.
+- On resuming, `git status` should show nothing modified once the spec edits are committed.
+- Start the CI runner when a pipeline is wanted: `cd C:\Users\tnorkin\GitLab-Runner; .\gitlab-runner.exe run`. The terminal in this session has a conda environment active; the interpreter is still called by its path.

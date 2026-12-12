@@ -16,17 +16,17 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 - [x] 0.1 Save the baseline: record the 224 passed / 11 skipped result and the 36-of-69 pyuic comparison in `status.md` (done 2026-11-25).
 - [x] 0.2 Add a test that loads each full FGDC record in `tests/data/` (three records; the `projections/*.shp.xml` files are not full records) and compares `to_xml()` output with a stored snapshot in `tests/data/to_xml_snapshots/`. It is the guard for the "XML must not change" rule. `test_to_xml_matches_snapshot` in `tests/test_metadataroot.py`; set `UPDATE_XML_SNAPSHOTS=1` to accept an intended change. [R6.4 intent, design principle 1]
 - [x] 0.3 Measure `to_xml()` time on the sample records, and record it in `status.md`. It decides how unsaved-changes tracking works in phase 7. [R10.1]
-- [ ] 0.4 (Workflow written 2026-11-25; not yet run on GitHub.) Add `.github/workflows/tests.yml`: Windows and Linux hosted runners, environment built from `environment.yml`, environment cache keyed on `environment.yml`, `pytest tests --no-network -q` with `QT_QPA_PLATFORM=offscreen`. Leave `build-macos-installer.yml` unchanged. First run on Linux may need `QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox`. [R12, R2.4]
-- [ ] 0.5 Compare the package versions in `environment.yml` with the installer environment, and note any mismatch in `status.md`. [R2]
-- [ ] 0.6 Take baseline screenshots of each section with `widget.grab()` at 1300×700, and store them outside the repo (a screenshots folder the user chooses).
+- [x] 0.4 ~~GitHub Actions workflow~~ Dropped 2026-12-11: it duplicates the GitLab pipeline (0.8), and its results can't be seen from the USGS network because GitHub is blocked there. Delete `.github/workflows/tests.yml` (requirement 12.6). Do not touch `build-macos-installer.yml`, which lives on the `macos-build` branch. [R12, R2.4]
+- [x] 0.5 Compare the package versions in `environment.yml` with the installer environment, and note any mismatch in `status.md`. [R2] (Done 2026-12-11: one mismatch, `habanero`; see `status.md`.)
+- [x] 0.6 Take baseline screenshots of each section with `widget.grab()` at 1300×700, and store them outside the repo (a screenshots folder the user chooses). (Done 2026-12-11; see `status.md`.)
 - [x] 0.7 Fix the shortcut conflict: in `PyMdWizardMainForm.build_ui`, set Save as to Ctrl+Shift+S and remove the About shortcut after `setupUi`. Add a test that no two actions share a shortcut. (The `.ui` file is changed in phase 4.)
-- [ ] 0.8 Once the GitLab project runner exists, add `.gitlab-ci.yml` that runs the test suite (same pass/fail rule as the GitHub workflow: read the JUnit report, not the exit code), and turn on "Pipelines must succeed" for merge requests. Decide whether to keep `.github/workflows/tests.yml` as a second check on Linux. [R12]
+- [ ] 0.8 Add `.gitlab-ci.yml` that runs the test suite on the Windows project runner (pass or fail from the JUnit report, not the exit code). (Written and pushed 2026-12-11. The first run failed because pip couldn't reach pypi.org; `environment.yml` was changed to install everything from conda-forge. Second run started 2026-12-11; result to be recorded here.) Turning on "Pipelines must succeed" for merge requests is optional, and only makes sense while the runner is kept running. [R12]
 
 ## Phase 1: Prototype (throwaway, not merged)
 
-- [ ] 1.1 On `feature/ui-prototype`, build a standalone script with real widgets and dummy data: sidebar, card page, jump bar, toolbar, Problems panel, status bar, in the proposed colors.
-- [ ] 1.2 Check rendering on Windows and on a Mac under Fusion, at 100% and 150% scaling.
-- [ ] 1.3 Check that the colors meet the contrast targets, and settle the token values.
+- [x] 1.1 Build a standalone script with real widgets and dummy data: sidebar, card page, jump bar, toolbar, Problems panel, status bar, in the proposed colors. (Done 2026-12-11. Kept outside the repo, in `..\ui-prototype\` next to the screenshots, instead of on `feature/ui-prototype`: it only needs PyQt5, so the folder can be copied to a Mac. See `status.md`.)
+- [ ] 1.2 Check rendering on Windows and on a Mac under Fusion, at 100% and 150% scaling. (Windows at 100% and 150% done 2026-12-11. The Mac is still to do.)
+- [x] 1.3 Check that the colors meet the contrast targets, and settle the token values. (Done 2026-12-11: all 32 pairs in `ui_prototype.py` pass. The token values are in `status.md`.)
 - [ ] 1.4 Show the prototype to a few regular users and record their feedback in `status.md`.
 - [ ] 1.5 Decide go or no-go on Fusion for macOS. Delete the prototype branch afterwards.
 
@@ -89,7 +89,7 @@ Each one removes fixed minimum and maximum sizes that block resizing, then check
 
 ## Phase 5: Sidebar [R5, R6]
 
-- [ ] 5.1 Add `gui/sidebar.py`: a list of six entries in index order, with a badge area for status, arrow-key navigation, and accessible names.
+- [ ] 5.1 Add `gui/sidebar.py`: a list of six entries in index order, each with a Lucide icon, a header with the app name and the metadata standard, a badge area for status (painted by an item delegate), arrow-key navigation, and accessible names.
 - [ ] 5.2 In `MetadataRoot.build_ui`, add the sidebar to the left of the stacked widget, connect `section_requested` to `switch_section`, and make `switch_section` update the selection. Hide the old button frame.
 - [ ] 5.3 Make `use_section` show or hide the matching sidebar entry.
 - [ ] 5.4 Add Ctrl+1 to Ctrl+6 shortcuts.
@@ -100,8 +100,8 @@ Each one removes fixed minimum and maximum sizes that block resizing, then check
 
 ## Phase 6: Cards and jump bar [R7]
 
-- [ ] 6.1 Add card styling to `light.qss` (surface, header from `QGroupBox::title`, no nested borders) and check it on Identification.
-- [ ] 6.2 Add `gui/jump_bar.py` with scrolling and current-card highlighting. Tests for threshold (more than three visible entries), scrolling and highlight.
+- [ ] 6.1 Add card styling to `light.qss` (surface, header from `QGroupBox::title`, no nested borders) and check it on Identification. Add the card container that switches between one and two columns at 1060 px (requirement 7.8; page-order fill, tests for order and for cards surviving a resize).
+- [ ] 6.2 Add `gui/jump_bar.py` with scrolling, current-card highlighting, wrapping buttons (a flow layout) and the visibility rule (more than three visible entries and content at least 1.5 times the visible height; requirement 7.3). Tests for the threshold in both directions, wrapping, scrolling and highlight, including with two columns.
 - [ ] 6.3 Roll out one section per merge request, in this order:
   - [ ] Identification (14 groups from `IDInfo.build_ui`)
   - [ ] Metadata Reference
@@ -124,9 +124,9 @@ Each one removes fixed minimum and maximum sizes that block resizing, then check
 
 ## Phase 8: Toolbar [R9]
 
-- [ ] 8.1 Add Lucide SVG icons for New, Open, Save, Validate, Preview and Review Report under `pymdwizard/resources/icons/`, with the license file.
+- [ ] 8.1 Add Lucide SVG icons for New, Open, Save, Validate, Preview and Review Report under `pymdwizard/resources/icons/`, with the license file. The prototype's `icons\` folder has the full set used so far (also `tag`, `shield-check`, `map`, `table`, `share-2`, `info` for the sidebar, `check`, `circle-alert`, `triangle-alert` for status, `chevron-down` for combo boxes, `x`) and the license; the sidebar icons are needed in phase 5, so bring the files in with the first phase that uses them.
 - [ ] 8.2 Add `styles/icons.py` (`load_icon`) that recolors from tokens and provides normal and disabled states.
-- [ ] 8.3 Add the toolbar using the existing menu `QAction`s, with tooltips that show the shortcut.
+- [ ] 8.3 Add the toolbar using the existing menu `QAction`s, with tooltips that show the shortcut. Style all buttons alike (requirement 9.5).
 - [ ] 8.4 Tests: each toolbar action is the same object as the menu action; tooltip includes the shortcut; disabled Review Report when `python-docx` is missing; icons render at 1x and 2x.
 
 ## Phase 9: Accessibility check [R11]
@@ -140,7 +140,7 @@ Each one removes fixed minimum and maximum sizes that block resizing, then check
 - [ ] 10.2 Write the `CHANGES.txt` entry for the user-visible changes.
 - [ ] 10.3 Update `docs/usage/` text and screenshots to the new layout, then rebuild the HTML.
 - [ ] 10.4 Note in the release notes that future installers must be built from a `main-v2.2` checkout.
-- [ ] 10.5 Confirm CI passes on Windows and Linux, then merge `feature/ui-modernization` into `main-v2.2` (not into `master`).
+- [ ] 10.5 Run the full test suite locally on Windows, including the network tests that the GitLab pipeline skips (`--no-network`), and confirm the pipeline passes. Check macOS by hand with screenshots (and the prototype), since no pipeline covers it. Then merge `feature/ui-modernization` into `main-v2.2` (not into `master`).
 - [ ] 10.6 Test the update path: from a 2.2.1 installation, run Help → Check for Updates and confirm the app starts without any package install.
 
 ## Phase 11: Later enhancements [R15]
