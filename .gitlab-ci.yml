@@ -1,0 +1,115 @@
+# Runs the pytest suite on Windows for every merge request and every branch
+# push.
+#
+# The job runs on a GitLab runner with the "shell" executor on a Windows
+# machine. That machine needs:
+#   - Git on the system PATH (the runner uses it to check out the repo);
+#   - Miniforge (conda). Set the project CI/CD variable CONDA_ROOT to its
+#     install folder (Settings > CI/CD > Variables), so no machine path is
+#     committed here. This conda is only used to build the test environment.
+#     It is not the Metadata Wizard's own Python environment.
+#
+# The test environment is built from environment.yml exactly as committed.
+# Installed copies get updates through `git merge` only, so an import of a
+# package that environment.yml doesn't list must fail here. The environment
+# stays on the runner machine between runs, in a folder named after a hash of
+# environment.yml, so only the first run (and a run after environment.yml
+# changes) is slow.
+
+# Run one pipeline per push: the merge request pipeline when a merge request
+# is open for the branch, the branch pipeline otherwise.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+pytest-windows:
+  stage: test
+  # The first run builds the conda environment, which takes a while.
+  timeout: 90m
+  # When there is more than one runner (Linux, macOS), give each one a tag and
+  # add a matching `tags:` line here. The runner has no tag for now.
+  variables:
+    # No display on the runner.
+    QT_QPA_PLATFORM: offscreen
+    # Chromium's sandbox (used by Qt WebEngine for the map and preview) can
+    # fail to start when the runner runs as a service.
+    QTWEBENGINE_CHROMIUM_FLAGS: --no-sandbox
+    QTWEBENGINE_DISABLE_SANDBOX: "1"
+  script:
+    # Build the environment, unless one for this environment.yml exists.
+    - |
+      $ErrorActionPreference = "Continue"
+
+      if (-not $env:CONDA_ROOT -or -not (Test-Path "$env:CONDA_ROOT\Scripts\conda.exe")) {
+        Write-Host "Set the CI/CD variable CONDA_ROOT to the Miniforge install folder on the runner machine."
+        exit 1
+      }
+      $conda = "$env:CONDA_ROOT\Scripts\conda.exe"
+
+      # Optional CI/CD variable: where the environments are kept.
+      $envRoot = if ($env:CI_ENVS_ROOT) { $env:CI_ENVS_ROOT } else { "C:\gitlab-ci\envs" }
+      $hash = (Get-FileHash environment.yml -Algorithm SHA256).Hash.Substring(0, 12)
+      $prefix = Join-Path $envRoot "pymdwizard-$hash"
+
+      # The marker file means the build finished. A folder without it is a
+      # build that was interrupted, so it is deleted and built again.
+      if (-not (Test-Path "$prefix\.ci-complete")) {
+        if (Test-Path $prefix) { Remove-Item -Recurse -Force $prefix }
+        New-Item -ItemType Directory -Force -Path $envRoot | Out-Null
+        & $conda env create -p $prefix -f environment.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        New-Item -ItemType File -Path "$prefix\.ci-complete" | Out-Null
+
+        # Delete environments built from older versions of environment.yml.
+        Get-ChildItem $envRoot -Directory -Filter "pymdwizard-*" |
+          Where-Object { $_.FullName -ne $prefix } |
+          Remove-Item -Recurse -Force
+      }
+
+      & "$prefix\python.exe" --version
+      & $conda list -p $prefix
+
+    # Qt WebEngine can crash while the interpreter shuts down, after every
+    # test has finished (see tests/conftest.py), so pytest's exit code can say
+    # "failed" for a passing run. The result is read from the JUnit report in
+    # the next step. A crash during the run writes no report, and that step
+    # fails. `conda run` activates the environment first, which sets the
+    # variables that GDAL and PROJ need.
+    - |
+      Remove-Item pytest-results.xml -ErrorAction SilentlyContinue
+      & $conda run -p $prefix --no-capture-output python -m pytest tests --no-network -q -ra --junitxml=pytest-results.xml
+      Write-Host "pytest exited with code $LASTEXITCODE; the result is checked below"
+
+    - |
+      @'
+      import os
+      import sys
+      import xml.etree.ElementTree as ET
+
+      fname = "pytest-results.xml"
+      if not os.path.exists(fname):
+          sys.exit("No test report: pytest stopped before the run finished.")
+
+      root = ET.parse(fname).getroot()
+      suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+      totals = {
+          key: sum(int(s.get(key, 0)) for s in suites)
+          for key in ("tests", "failures", "errors", "skipped")
+      }
+      print("tests={tests} failures={failures} errors={errors} "
+            "skipped={skipped}".format(**totals))
+
+      if totals["tests"] == 0:
+          sys.exit("No tests ran.")
+      if totals["failures"] or totals["errors"]:
+          sys.exit("Tests failed.")
+      '@ | Set-Content -Path check_pytest_results.py -Encoding ascii
+      & "$prefix\python.exe" check_pytest_results.py
+  artifacts:
+    when: always
+    expire_in: 2 weeks
+    reports:
+      junit: pytest-results.xml

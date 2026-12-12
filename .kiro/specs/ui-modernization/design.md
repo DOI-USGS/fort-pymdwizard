@@ -59,6 +59,8 @@ New package `pymdwizard/gui/styles/` (not `theme`, which is the keyword widget).
 
 **Focus indicator (11.2).** One `*:focus` rule gives every focusable control a visible outline.
 
+**Initial token values.** The phase 1 prototype settled these starting values (dict `T` in `ui_prototype.py`; all 32 contrast pairs it defines pass). Light page: `bg #F3F5F7`, `surface #FFFFFF`, `border #D3DAE1`, `input_border #6F7F8E`, `text #17212B`, `muted #4B5A68`, `disabled #8795A1`. Accent: `accent #0A6C80`, `accent_hover #085A6B`, `accent_soft #E0F1F4`, `on_accent #FFFFFF`; focus ring `focus #0B5CD5`. States: `error #B42318` on `error_bg #FEF0EE` (`error_bg_active #FBDAD5`), `warning #8A4B00` on `warning_bg #FFF4DA`, `success #1B6B3C` on `success_bg #E6F4EA`. Dark sidebar: `sidebar #14222E`, `sidebar_hover #1B2D3C`, `sidebar_active_bg #223647`, `sidebar_text #D6E0E8`, `sidebar_accent #5CC8D7`, `sidebar_ok #7DDBA3`, `sidebar_warn #F2B84B`. They are expected to change in review, and changing them is a token edit.
+
 ### 3.2 Settings migration (Requirement 3)
 
 A single helper in `core/utils.py`:
@@ -77,6 +79,9 @@ New widget `gui/sidebar.py`, `Sidebar(QListWidget-like)`. A custom widget on a `
 
 - `MetadataRoot.build_ui` builds a horizontal layout: sidebar on the left, the existing `QStackedWidget` on the right. The old button frame (`ui.frame` and its six buttons) is hidden in the first sidebar change and deleted in a later cleanup commit, so the objects `idinfo_button` etc. exist until nothing references them.
 - Entries are in index order 0 to 5: Identification, Data Quality, Spatial, Entity and Attribute, Distribution, Metadata Reference. The names match the current button text.
+- Each entry has a Lucide icon (`tag`, `shield-check`, `map`, `table`, `share-2`, `info`). The list sits on a dark panel about 284 px wide, which is the width "Entity and Attribute" needs in bold next to a badge. Above the list, a header shows the app name and the metadata standard in use. The selected entry has a lighter background and an accent bar on its left edge, and the keyboard-focused entry has an outline. (All of this is shown by the phase 1 prototype.)
+- The sidebar is drawn by an item delegate, so a badge (a count in a red or amber pill, or a check mark) is painted on the right of each row.
+- When an optional section is hidden, its entry is hidden and its Ctrl+*n* shortcut does nothing. WHEN the section being shown is hidden, the Wizard goes to Identification.
 - The sidebar emits `section_requested(int)`, connected to `MetadataRoot.switch_section`. `switch_section` updates the selected entry, so selection stays correct no matter who navigated.
 - `use_section(which, value)` also calls `sidebar.set_entry_visible(index, value)`. This fixes the current behavior where a hidden section's button stays visible.
 - Shortcuts: Ctrl+1 to Ctrl+6, defined as `QShortcut`s on the main window with `ApplicationShortcut` context. Ctrl+N is File → New and is not touched.
@@ -90,14 +95,19 @@ Identification stays one entry (Requirement 6). The sidebar takes its entries fr
 
 **Card.** No new widget class. A card is the existing top-level `QGroupBox` of each child widget, styled by `light.qss`: surface background, a header drawn by `QGroupBox::title`, a thin border, and a rule that removes borders from group boxes nested inside another group box (`QGroupBox QGroupBox { border: none; }`). This avoids touching object names and layouts. Where a widget has an inner frame that draws its own border (`.QFrame` in `NORMAL_STYLE`), the rule moves into the theme and the border is dropped for nested frames.
 
+**Page header.** Each page shows its section name as a large title above the page's existing intro line and the "* = Required" legend, which the pages have today. The title comes from the sidebar entry's name, so the two stay in step. (Added after the phase 1 prototype; the prototype shows it.)
+
 **Jump bar.** New widget `gui/jump_bar.py`.
 - `JumpBar(scroll_area, entries)` takes `(label, widget)` pairs. Each page class builds its list where it already builds its widgets (`IDInfo.build_ui` has the 14 groups). A button calls `scroll_area.ensureWidgetVisible(widget)` then `verticalScrollBar().setValue(widget.y() - margin)` so the card is at the top (7.4).
-- Current-card highlight: on `verticalScrollBar().valueChanged`, pick the last entry whose widget's top (mapped to the scroll area's content) is at or above the viewport top plus a margin. Debounced with a 50 ms single-shot timer.
-- Entries whose widget is hidden (`isVisible()` false, for example a hidden section) are skipped. A page shows a jump bar only when it has more than three visible entries (7.3).
+- Current-card highlight: on `verticalScrollBar().valueChanged`, pick the entry whose widget has the lowest top (mapped to the scroll area's content) that is still at or above the viewport top plus a margin. This holds in the two-column layout, where tops are not in list order. At the end of the scroll range the last entry is highlighted. Debounced with a 50 ms single-shot timer.
+- Entries whose widget is hidden (`isVisible()` false, for example a hidden section) are skipped. A page shows a jump bar only when it has more than three visible entries and needs real scrolling (7.3): the bar is shown when the scroll bar's maximum is at least half of its page step (content at least 1.5 times the visible height), and hidden otherwise. The check runs when the scroll range changes (`rangeChanged`). Showing the bar shrinks the visible area and hiding it grows it, so the check cannot flip back and forth at the threshold.
+- The buttons sit in a flow layout (a custom `QLayout` with `heightForWidth`), so they wrap onto more rows when the window is narrow. A plain `QHBoxLayout` forced the prototype's window to 1463 px wide.
 - Entity and Attribute has no jump bar (7.6).
 - Jump bar buttons are checkable `QToolButton`s with an accessible name (11.3) and keyboard focus.
 
 **Sizes (7.7).** Several widgets set fixed minimum sizes (`fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH`, `resize()` with `EXPANDED_HEIGHT`). Phase 4c relaxes those per section, with a screenshot check at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`).
+
+**Two columns on wide windows (7.8).** A small container widget holds the page's cards and moves them between two column layouts when its width crosses 1060 px (checked in `resizeEvent`, applied through a zero-delay timer). Cards are moved, not recreated, so values and widget identity are untouched. The phase 1 prototype (`ui_prototype.py`, class `CardColumns`) shows this working. The prototype puts each card in the shorter column. The real version fills the left column with the first half of the cards in page order, then the right column, so reading order and Tab order stay in page order. The jump bar's "current card" test uses the lowest card top at or above the viewport top, because with two columns the card tops are not in list order. Scrolling to a card works the same in both layouts.
 
 **Yes/No sections (7.5).** Nothing changes in `PointOfContact`, `proccont`, `citeinfo` and similar. The radio still drives `show()`/`hide()` and `has_content()`.
 
@@ -119,7 +129,7 @@ Because the theme sheet is no longer swapped on hover (3.1), the highlight survi
 
 **Accent bar (4.5).** For `error` and `active-error`, the stylesheet adds a thick left edge in the error color in addition to the tint, so state is not color-only.
 
-**Inline messages (8.1).** `styles/validation.py` also provides `show_message(widget, text)` and `clear_message(widget)`. A small `QLabel` (object name `validation_message`, role-styled) is inserted directly after the widget in its parent layout:
+**Inline messages (8.1).** `styles/validation.py` also provides `show_message(widget, text)` and `clear_message(widget)`. A small row (an icon, then a `QLabel` with object name `validation_message`, role-styled; the icon is an alert circle for errors and a triangle for warnings) is inserted directly after the widget in its parent layout:
 - `QBoxLayout`: `insertWidget(index + 1, label)`.
 - `QFormLayout`: inserted as a new row after the field's row.
 - `QGridLayout` or no layout match: the label goes at the top of the nearest enclosing card (`QGroupBox`) instead of directly below the field.
@@ -128,7 +138,7 @@ Labels are created lazily, kept in a dict on the form for cleanup, and deleted b
 
 **Problems panel (8.2 to 8.5).**
 - A `Problem` record: `severity`, `section` (page index and name), `message`, `xpath`, and a weak reference to the widget.
-- `ErrorList` keeps its public names (`add_error`, `clear_errors`, `errors`) so `test_validation` and `goto_error` keep working. Its `clear_errors` also empties `self.errors`. It becomes the panel's content: a `QTreeWidget` or `QTableWidget` with Severity, Section and Message columns, grouped by section.
+- `ErrorList` keeps its public names (`add_error`, `clear_errors`, `errors`) so `test_validation` and `goto_error` keep working. Its `clear_errors` also empties `self.errors`. It becomes the panel's content: a `QTreeWidget` grouped by section (the section name and its problem count form the group row), with Severity, Field and Message columns, so the section is shown by the group (8.4). Errors and warnings each have an icon as well as a word. The panel is closed until the first validation run, then opens about 130 px tall, and the user can drag it taller.
 - `PyMdWizardMainForm.build_ui` replaces `error_list_dialog` with a `QDockWidget` at the bottom. The existing `QMessageBox` summary after validation is dropped in favor of the panel opening, since the panel states the count. Closing and reopening: Validate menu entry "Show Problems Panel" (checkable) and the status bar counts (8.5).
 - Selecting a row calls `goto_error`, which now: switches the page through `switch_section`, scrolls with `ensureWidgetVisible`, focuses the widget, and sets `active-error` through `set_validation`. Restoring the previous active field uses `set_validation(prev, "error")`.
 - Today the XSD validator produces only errors. Warnings appear in the model so the panel and sidebar can show them, and the thesaurus check (`feature/thesaurus-controlled-vocab-validation`) is the natural first source. No warning source is added in this work.
@@ -139,7 +149,7 @@ Labels are created lazily, kept in a dict on the form for cleanup, and deleted b
 
 ### 3.6 Toolbar (Requirement 9)
 
-A `QToolBar` added in `PyMdWizardMainForm.build_ui`. It uses the existing `QAction` objects (`actionNew`, `actionOpen`, `actionSave`, `actionRun_Validation`, `actionPreview`, `generate_review`), so the slots, shortcuts and enabled state (for example `generate_review` disabled when `python-docx` is missing) are shared with the menu automatically. Each action gets an icon via `load_icon` and a tooltip of the form `"Save (Ctrl+S)"` built from `action.shortcut()`.
+A `QToolBar` added in `PyMdWizardMainForm.build_ui`. Each button shows its icon with the action's text beside it. It uses the existing `QAction` objects (`actionNew`, `actionOpen`, `actionSave`, `actionRun_Validation`, `actionPreview`, `generate_review`), so the slots, shortcuts and enabled state (for example `generate_review` disabled when `python-docx` is missing) are shared with the menu automatically. Each action gets an icon via `load_icon` and a tooltip of the form `"Save (Ctrl+S)"` built from `action.shortcut()`. All toolbar buttons are styled the same (9.5). A solid primary button and a tinted one were tried for Validate in the phase 1 prototype and rejected: Validate is one of several routine actions and shouldn't stand out.
 
 **Icons.** A committed set of SVGs under `pymdwizard/resources/icons/` (the folder exists), with the license file beside them. `load_icon` reads the SVG text, substitutes `currentColor` with a token color, renders with `QtSvg.QSvgRenderer` into a `QPixmap` at 1x and 2x, and registers `QIcon.Normal` and `QIcon.Disabled` pixmaps. Candidate set: Lucide (ISC), Tabler (MIT), Material Symbols (Apache 2.0). Proposal: Lucide, for consistent stroke style and the simplest license (open decision 3).
 
@@ -159,11 +169,13 @@ Plan:
 
 ### 3.8 Continuous integration (Requirement 12)
 
-New `.github/workflows/tests.yml`, separate from `build-macos-installer.yml`.
-- Matrix: `windows-latest`, `ubuntu-latest`.
-- Steps: check out, set up conda (`conda-incubator/setup-miniconda`) with `environment-file: environment.yml`, cache keyed on `hashFiles('environment.yml')`, run `pytest tests --no-network -q` with `QT_QPA_PLATFORM=offscreen`.
-- Tests marked `network` are skipped (`--no-network`).
-- On Linux, Qt WebEngine may need `QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox`. This is checked on the first run.
+`.gitlab-ci.yml` defines one job, `pytest-windows`, for a GitLab project runner that uses the shell executor on a Windows machine.
+- The runner is started by hand (`gitlab-runner.exe run`) on a machine that stays on. A pipeline waits as "pending" until the runner is running.
+- Steps: build a conda environment from `environment.yml` into a folder named after a hash of that file (kept between runs, so only the first run, and a run after the file changes, is slow; a folder without a `.ci-complete` marker is rebuilt), then run `pytest tests --no-network -q` with `QT_QPA_PLATFORM=offscreen` through `conda run`. The Miniforge folder comes from the project CI/CD variable `CONDA_ROOT`, so no machine path is committed.
+- Pass or fail is read from the JUnit report (`pytest-results.xml`), not from pytest's exit code, because Qt WebEngine can crash while Python shuts down after every test has passed.
+- Tests marked `network` are skipped (`--no-network`). The full suite with network tests is run locally on Windows before the release merge (task 10.5).
+- The environment is built from conda-forge alone: the `pip:` section was removed from `environment.yml`, because the runner's network can't reach pypi.org.
+- There is no GitHub Actions test workflow. The GitHub mirror can't be reached from the USGS network, so its results could not be seen, and it would only repeat the GitLab pipeline. Linux and macOS are checked by hand.
 - Because the build starts from `environment.yml`, a missing dependency or an import outside that file fails there (2.4). CI uses the conda environment, while the local development Python is the installer's. A mismatch between them would show up as a CI-only failure and is worth finding early.
 
 ## 4. Order and dependencies
