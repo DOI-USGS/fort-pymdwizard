@@ -397,6 +397,29 @@ def test_text_field_keeps_its_height_when_focused(themed):
 
 
 # ---------------------------------------------------------------------------
+# Colors live in tokens.py (3d)
+# ---------------------------------------------------------------------------
+
+_COLOR_LITERAL = re.compile(
+    r"#[0-9a-fA-F]{6}\b|rgba?\s*\(|QColor\(\s*[\"'0-9]"
+    r"|Qt\.(red|green|blue|yellow|gray|black|white)\b"
+)
+
+
+def test_gui_code_has_no_hard_coded_colors():
+    """Every color the GUI code uses is a token in gui/styles/tokens.py. The
+    generated ui_files/UI_*.py are not checked here; their colors are moved in
+    phases 4 and 6."""
+    gui = REPO_ROOT / "pymdwizard" / "gui"
+    offenders = []
+    for path in sorted(gui.glob("*.py")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if _COLOR_LITERAL.search(line):
+                offenders.append("%s:%d: %s" % (path.name, number, line.strip()))
+    assert offenders == []
+
+
+# ---------------------------------------------------------------------------
 # Validation state: the property (no theme needed)
 # ---------------------------------------------------------------------------
 

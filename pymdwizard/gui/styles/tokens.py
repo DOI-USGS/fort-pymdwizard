@@ -17,9 +17,12 @@ for, not what it looks like, so changing the look is a change to a value here.
 NOTES
 ------------------------------------------------------------------------------
 The starting values come from the phase 1 prototype (ui-modernization spec,
-design.md 3.1). The sidebar, success and warning colors are not used yet; they
-are defined here so the contrast test covers them before the widgets that
-use them are built.
+design.md 3.1). The sidebar and success colors are not used yet; they are
+defined here so the contrast test covers them before the widgets that use
+them are built.
+
+Every color the GUI code (gui/*.py) uses is a token here. The generated
+UI_*.py files still have colors of their own (phases 4 and 6).
 """
 
 TOKENS = {
@@ -47,6 +50,17 @@ TOKENS = {
     "success": "#1B6B3C",
     "success_bg": "#E6F4EA",
     "scroll_handle": "#7F8E9C",
+    # Colors that were hard-coded in the GUI code, with their old values.
+    "tab_add": "#006E00",  # text of the "+" tab (add a Detailed section)
+    "tab_overview": "#6E4696",  # text of the Overview tab
+    # Required-field asterisk. Known to be low contrast (about 2.4:1 on
+    # white, so not in CONTRAST_PAIRS); it is kept as it was and reviewed
+    # with the generated UI files, which use the same blue (phases 4 and 6).
+    "required_marker": "#55AAFF",
+    "link": "#386EC4",  # thesaurus page link in the details pane
+    "note_muted": "#6B6B6B",  # gray for the explanations in the help and validation text
+    "drag_label": "#FF0000",  # text on the picture shown while dragging
+    "drag_shade": "#000000",  # shade over the picture (drawn at 50% alpha)
     # Sidebar (dark).
     "sidebar": "#14222E",
     "sidebar_hover": "#1B2D3C",
@@ -95,6 +109,12 @@ CONTRAST_PAIRS = [
     ("accent", "surface", 3.0),
     ("error", "error_bg", 3.0),
     ("scroll_handle", "bg", 3.0),
+    ("tab_add", "bg", 4.5),
+    ("tab_add", "surface", 4.5),
+    ("tab_overview", "bg", 4.5),
+    ("tab_overview", "surface", 4.5),
+    ("note_muted", "surface", 4.5),
+    ("link", "surface", 4.5),
 ]
 
 

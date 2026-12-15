@@ -41,6 +41,7 @@ except ImportError as err:
 try:
     from pymdwizard.core import (utils, xml_utils, fgdc_utils)
     from pymdwizard.gui import repeating_element
+    from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -548,8 +549,9 @@ class WizardWidget(QWidget):
         # Make the pixmap semi-transparent.
         painter = QPainter(half_pixmap)
         painter.setCompositionMode(painter.CompositionMode_DestinationAtop)
-        painter.fillRect(half_pixmap.rect(),
-                         QColor(0, 0, 0, 127))
+        shade = QColor(TOKENS["drag_shade"])
+        shade.setAlpha(127)  # half transparent
+        painter.fillRect(half_pixmap.rect(), shade)
 
         # Draw the drag label on the pixmap.
         font = QFont()
@@ -558,7 +560,7 @@ class WizardWidget(QWidget):
         font.setBold(True)
         painter.setFont(font)
 
-        painter.setPen(Qt.red)
+        painter.setPen(QColor(TOKENS["drag_label"]))
         painter.drawText(half_pixmap.rect(), Qt.AlignCenter,
                          self.drag_label)
         painter.end()

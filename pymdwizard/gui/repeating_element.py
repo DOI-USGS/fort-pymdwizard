@@ -31,6 +31,7 @@ try:
     from pymdwizard.core import utils
     from pymdwizard.gui.ui_files import UI_repeating_element
     from pymdwizard.gui.ui_files.spellinghighlighter import Highlighter
+    from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -133,7 +134,8 @@ class DefaultWidget(QWidget):
                 QtCore.QCoreApplication.translate(
                     "",
                     '<html><head/><body><p align="center">'
-                    '<span style=" font-size:18pt; color:#55aaff;">*'
+                    ('<span style=" font-size:18pt; color:%s;">*'
+                     % TOKENS["required_marker"]) +
                     "</span></p></body></html>",
                 )
             )

@@ -86,6 +86,7 @@ try:
     from pymdwizard.gui.sb_locator import SBLocator
     from pymdwizard.gui.settings import Settings
     from pymdwizard.gui.styles import apply_theme
+    from pymdwizard.gui.styles.tokens import TOKENS
     from pymdwizard.gui.styles.validation import set_validation
     from pymdwizard.gui.ui_files import UI_MainWindow
     from pymdwizard.gui.wiz_widget import WizardWidget
@@ -822,7 +823,7 @@ class PyMdWizardMainForm(QMainWindow):
     # Every block sets its bottom margin to 0. Qt gives <p> and <li> default
     # bottom margins, which otherwise open uneven gaps. Spacing is controlled
     # only by margin-top: large between sections, smaller between bullets.
-    _MUTED = "color:#6b6b6b;"
+    _MUTED = "color:%s;" % TOKENS["note_muted"]
     _INTRO_STYLE = "margin-top:0px; margin-bottom:0px;"
     _SECTION_STYLE = "margin-top:16px; margin-bottom:0px;"
     _LIST_STYLE = "margin-top:2px; margin-bottom:0px;"
@@ -1684,7 +1685,7 @@ class PyMdWizardMainForm(QMainWindow):
                 "<p><b>{count} {plural} found in this record.</b></p>"
                 "<p>Each error is:</p>"
                 "<ul>"
-                "<li>highlighted in <span style='color:red;'>red</span> "
+                "<li>highlighted in <span style='color:{error};'>red</span> "
                 "in the form, and</li>"
                 "<li>listed in the Validation Errors window that will "
                 "open once you close this one.</li>"
@@ -1694,7 +1695,8 @@ class PyMdWizardMainForm(QMainWindow):
                 "<p><i>Note: some highlighted errors may be in collapsed "
                 "items, scrolled out of view, or on a tab that is not "
                 "currently selected.</i></p>"
-            ).format(count=error_count, plural=plural)
+            ).format(count=error_count, plural=plural,
+                     error=TOKENS["error"])
             QMessageBox.warning(self, "Validation", msg)
             self.error_list_dialog.show()
             self.error_list_dialog.raise_()

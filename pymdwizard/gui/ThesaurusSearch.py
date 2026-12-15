@@ -41,6 +41,7 @@ except ImportError as err:
 try:
     from pymdwizard.core import utils
     from pymdwizard.gui.ui_files import UI_ThesaurusSearch
+    from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -361,7 +362,7 @@ class ThesaurusSearch(QDialog):
             if uri:
                 details_msg += (
                     f'<a href="{uri}"><u><i><font size="4" '
-                    'face="arial" style="color:#386EC4">'
+                    f'face="arial" style="color:{TOKENS["link"]}">'
                     f"{uri}</font></i></u></a><br><br>"
                 )
 

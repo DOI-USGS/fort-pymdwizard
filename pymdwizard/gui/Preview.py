@@ -29,6 +29,7 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.core import utils
+    from pymdwizard.gui.styles.tokens import TOKENS
     from pymdwizard.gui.ui_files import UI_Preview
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -72,7 +73,8 @@ class Preview(QWidget):
         # text unreadable and causes repaint flashes during navigation.
         # QtWebKit's QWebView has no page().setBackgroundColor, so guard it.
         try:
-            self.ui.webView.page().setBackgroundColor(QColor("white"))
+            self.ui.webView.page().setBackgroundColor(
+                QColor(TOKENS["surface"]))
         except AttributeError:
             pass
 
