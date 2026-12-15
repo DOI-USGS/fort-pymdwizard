@@ -1,17 +1,32 @@
-"""Unittests for gui.styles (the application theme)"""
+"""Unittests for gui.styles (the application theme)
 
+Tests that change the application's style, palette, font or stylesheet run in
+a fresh Python process (see _run_in_fresh_app). QApplication.setStyle and
+QApplication.setStyleSheet re-polish every widget that exists, and by the time
+these tests run in a full session the earlier tests have left thousands of
+widgets alive (2,600 were counted, including eight main windows). Re-polishing
+them takes many minutes and ended in a native crash on the GitLab runner. The
+application applies the theme once at startup, before any widget exists, which
+is what the fresh process does too.
+"""
+
+import json
 import logging
+import os
 import re
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
 
 import pytest
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPalette
-from PyQt5.QtWidgets import QLabel, QLineEdit, QWidget, QVBoxLayout
 
 from pymdwizard.core import utils
 from pymdwizard.gui import styles
 from pymdwizard.gui.styles import tokens
 from pymdwizard.gui.wiz_widget import platform_font_pt
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 # ---------------------------------------------------------------------------
@@ -43,14 +58,44 @@ def test_contrast_ratio_known_values():
 
 
 # ---------------------------------------------------------------------------
-# Stylesheet
+# Building the stylesheet (no application needed)
 # ---------------------------------------------------------------------------
 
-def test_stylesheet_has_every_placeholder_filled():
+def test_stylesheet_has_every_placeholder_filled(isolated_settings):
     sheet = styles.build_stylesheet()
     assert sheet.strip()
     assert "$" not in sheet
     assert tokens.TOKENS["input_border"] in sheet
+
+
+def test_stylesheet_carries_the_font_settings(isolated_settings):
+    settings = utils.get_settings()
+    settings.setValue("fontfamily", "Courier New")
+    settings.setValue("fontsize", 11)
+
+    sheet = styles.build_stylesheet()
+
+    assert 'font: %dpt "Courier New"' % platform_font_pt(11) in sheet
+    # Group box titles are 3 points bigger and bold.
+    assert 'font: bold %dpt "Courier New"' % platform_font_pt(14) in sheet
+    assert "$font" not in sheet
+
+
+def test_font_family_cannot_break_out_of_its_quotes(isolated_settings):
+    utils.get_settings().setValue("fontfamily", 'A"B\\C')
+
+    sheet = styles.build_stylesheet()
+
+    assert '"ABC"' in sheet
+    assert 'A"B' not in sheet
+
+
+def test_get_font_settings_defaults_and_bad_size(isolated_settings):
+    assert styles.get_font_settings() == (styles.DEFAULT_FONT_FAMILY,
+                                          styles.DEFAULT_FONT_SIZE)
+
+    utils.get_settings().setValue("fontsize", "not a number")
+    assert styles.get_font_settings()[1] == styles.DEFAULT_FONT_SIZE
 
 
 def test_missing_stylesheet_is_logged_and_empty(tmp_path, caplog):
@@ -70,100 +115,282 @@ def test_unreadable_stylesheet_is_logged_and_empty(tmp_path, caplog):
 
 
 # ---------------------------------------------------------------------------
-# apply_theme and apply_font
+# Running in a fresh process
 # ---------------------------------------------------------------------------
 
-def test_apply_theme_sets_palette_and_stylesheet(themed_app):
-    # The style is not checked here: once an application stylesheet is set,
-    # QApplication.style() is Qt's stylesheet wrapper, which has no name.
-    # test_apply_theme_without_stylesheet_still_sets_fusion checks the style.
-    palette = themed_app.palette()
-    assert palette.color(QPalette.Window).name().upper() == tokens.TOKENS["bg"]
-    assert palette.color(QPalette.Base).name().upper() == tokens.TOKENS["surface"]
-    assert (palette.color(QPalette.Disabled, QPalette.Text).name().upper()
-            == tokens.TOKENS["disabled"])
-    assert tokens.TOKENS["focus"] in themed_app.styleSheet()
+_CHILD_PREAMBLE = '''
+import json, os, sys
+sys.path.insert(0, os.getcwd())
+from PyQt5 import QtWebEngineWidgets  # noqa: F401  (before QApplication)
+from PyQt5.QtCore import QSettings
+QSettings.setDefaultFormat(QSettings.IniFormat)
+for _scope in (QSettings.UserScope, QSettings.SystemScope):
+    QSettings.setPath(QSettings.IniFormat, _scope,
+                      os.environ["MDWIZ_TEST_SETTINGS_DIR"])
+from PyQt5.QtWidgets import QApplication
+app = QApplication([])
+from pymdwizard.core import utils
+from pymdwizard.gui import styles
+result = {}
+'''
+
+_CHILD_EPILOGUE = '''
+print("RESULT " + json.dumps(result))
+sys.stdout.flush()
+os._exit(0)
+'''
 
 
-def test_apply_theme_without_stylesheet_still_sets_fusion(
-        app_look_restored, isolated_settings, monkeypatch, tmp_path, caplog):
-    """A missing stylesheet must not stop the theme or the application."""
-    monkeypatch.setattr(styles, "STYLESHEET_FNAME", str(tmp_path / "gone.qss"))
+def _run_in_fresh_app(body, settings_dir, timeout=240):
+    """
+    Runs `body` (Python code) in a new process with a new QApplication, empty
+    temporary settings, and the offscreen platform. The code fills the dict
+    `result`, which is returned. Fails the test with the process output if the
+    process does not report a result.
+    """
 
-    with caplog.at_level(logging.WARNING, logger=styles.__name__):
-        styles.apply_theme(app_look_restored)
-
-    assert app_look_restored.style().objectName().lower() == "fusion"
-    assert app_look_restored.styleSheet() == ""
-    assert "Could not read the stylesheet" in caplog.text
-
-
-def test_apply_font_uses_the_settings(app_look_restored, isolated_settings):
-    settings = utils.get_settings()
-    settings.setValue("fontfamily", "Courier New")
-    settings.setValue("fontsize", 11)
-
-    styles.apply_font(app_look_restored)
-
-    assert app_look_restored.font().family() == "Courier New"
-    assert app_look_restored.font().pointSize() == platform_font_pt(11)
-
-
-def test_apply_font_defaults_when_nothing_is_saved(app_look_restored,
-                                                   isolated_settings):
-    styles.apply_font(app_look_restored)
-
-    assert app_look_restored.font().family() == styles.DEFAULT_FONT_FAMILY
-    assert (app_look_restored.font().pointSize()
-            == platform_font_pt(styles.DEFAULT_FONT_SIZE))
+    code = _CHILD_PREAMBLE + textwrap.dedent(body) + _CHILD_EPILOGUE
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen",
+               MDWIZ_TEST_SETTINGS_DIR=str(settings_dir))
+    completed = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True,
+        env=env, cwd=str(REPO_ROOT), timeout=timeout,
+    )
+    lines = [line for line in completed.stdout.splitlines()
+             if line.startswith("RESULT ")]
+    assert lines, ("the child process reported no result (exit code %s)\n"
+                   "stdout:\n%s\nstderr:\n%s" % (
+                       completed.returncode, completed.stdout[-2000:],
+                       completed.stderr[-4000:]))
+    return json.loads(lines[-1][len("RESULT "):])
 
 
-def test_apply_font_ignores_an_unusable_size(app_look_restored,
-                                             isolated_settings):
-    utils.get_settings().setValue("fontsize", "not a number")
-
-    styles.apply_font(app_look_restored)
-
-    assert (app_look_restored.font().pointSize()
-            == platform_font_pt(styles.DEFAULT_FONT_SIZE))
+_THEME_SCENARIO = '''
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QFont, QPalette
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import (QGroupBox, QLabel, QLineEdit, QVBoxLayout,
+                             QWidget)
 
 
-def test_font_reaches_new_widgets(themed_app, qtbot):
-    utils.get_settings().setValue("fontfamily", "Courier New")
-    utils.get_settings().setValue("fontsize", 12)
-    styles.apply_font(themed_app)
+def settle():
+    for _ in range(5):
+        app.processEvents()
+        QTest.qWait(20)
 
-    label = QLabel("text")
-    qtbot.addWidget(label)
 
-    assert label.font().family() == "Courier New"
-    assert label.font().pointSize() == platform_font_pt(12)
+def focus(edit):
+    edit.setFocus(Qt.OtherFocusReason)
+    for _ in range(60):
+        app.processEvents()
+        QTest.qWait(20)
+        if edit.hasFocus():
+            break
+    return edit.hasFocus()
+
+
+def font_of(widget):
+    return [widget.font().family(), widget.font().pointSize()]
+
+
+# 1. The theme, applied once, with no widget existing yet.
+styles.apply_theme(app)
+palette = app.palette()
+result["window_color"] = palette.color(QPalette.Window).name().upper()
+result["base_color"] = palette.color(QPalette.Base).name().upper()
+result["disabled_text_color"] = (
+    palette.color(QPalette.Disabled, QPalette.Text).name().upper())
+result["stylesheet"] = app.styleSheet()
+result["expected_stylesheet"] = styles.build_stylesheet()
+result["app_font"] = font_of(app)
+
+# 2. A label whose font is set in code, the way the generated UI files pin
+#    fonts, inside a group box.
+box = QGroupBox("Title")
+layout = QVBoxLayout(box)
+label = QLabel("text")
+label.setFont(QFont("Arial", 20))
+layout.addWidget(label)
+box.show()
+settle()
+result["default_label_pt"] = label.font().pointSize()
+result["default_box_pt"] = box.font().pointSize()
+result["default_box_bold"] = box.font().bold()
+
+# 3. A text field keeps its size when it gets the focus.
+window = QWidget()
+window_layout = QVBoxLayout(window)
+first = QLineEdit("first")
+second = QLineEdit("second")
+window_layout.addWidget(first)
+window_layout.addWidget(second)
+window.show()
+window.activateWindow()
+QTest.qWaitForWindowActive(window, 3000)
+result["second_focused"] = focus(second)
+result["resting_height"] = first.sizeHint().height()
+result["first_focused"] = focus(first)
+result["focused_height"] = first.sizeHint().height()
+
+# 4. The user changes the font in Settings, with the widgets above open.
+store = utils.get_settings()
+store.setValue("fontfamily", "Courier New")
+store.setValue("fontsize", 14)
+styles.apply_font(app)
+settle()
+fresh = QLabel("fresh")
+fresh.show()
+settle()
+result["changed"] = {
+    "app_font": font_of(app),
+    "label": font_of(label),
+    "box": font_of(box),
+    "fresh_label": font_of(fresh),
+    "stylesheet_is_current": app.styleSheet() == styles.build_stylesheet(),
+}
+
+# 5. And back to the default size.
+store.setValue("fontsize", 9)
+styles.apply_font(app)
+settle()
+result["back"] = {"label": label.font().pointSize(),
+                  "box": box.font().pointSize()}
+
+# 6. A size that is not a number, then nothing saved at all.
+store.setValue("fontsize", "not a number")
+styles.apply_font(app)
+result["bad_size_font"] = font_of(app)
+store.remove("fontsize")
+store.remove("fontfamily")
+styles.apply_font(app)
+result["nothing_saved_font"] = font_of(app)
+'''
+
+
+@pytest.fixture(scope="module")
+def themed(tmp_path_factory):
+    """The results of the theme scenario, run once in a fresh process."""
+    return _run_in_fresh_app(_THEME_SCENARIO, tmp_path_factory.mktemp("theme"))
+
+
+_MISSING_STYLESHEET_SCENARIO = '''
+import logging
+from PyQt5.QtGui import QPalette
+
+messages = []
+
+
+class Collect(logging.Handler):
+    def emit(self, record):
+        messages.append(record.getMessage())
+
+
+logging.getLogger(styles.__name__).addHandler(Collect())
+styles.STYLESHEET_FNAME = os.path.join(
+    os.environ["MDWIZ_TEST_SETTINGS_DIR"], "gone.qss")
+
+styles.apply_theme(app)
+
+result["style_name"] = app.style().objectName()
+result["stylesheet"] = app.styleSheet()
+result["warnings"] = messages
+result["window_color"] = app.palette().color(QPalette.Window).name().upper()
+result["app_font"] = [app.font().family(), app.font().pointSize()]
+'''
+
+
+@pytest.fixture(scope="module")
+def without_stylesheet(tmp_path_factory):
+    return _run_in_fresh_app(_MISSING_STYLESHEET_SCENARIO,
+                             tmp_path_factory.mktemp("missing"))
+
+
+# ---------------------------------------------------------------------------
+# apply_theme
+# ---------------------------------------------------------------------------
+
+def test_apply_theme_sets_palette_and_stylesheet(themed):
+    assert themed["window_color"] == tokens.TOKENS["bg"]
+    assert themed["base_color"] == tokens.TOKENS["surface"]
+    assert themed["disabled_text_color"] == tokens.TOKENS["disabled"]
+    assert themed["stylesheet"] == themed["expected_stylesheet"]
+    assert tokens.TOKENS["focus"] in themed["stylesheet"]
+
+
+def test_apply_theme_sets_the_default_font(themed):
+    assert themed["app_font"] == [
+        styles.DEFAULT_FONT_FAMILY,
+        platform_font_pt(styles.DEFAULT_FONT_SIZE),
+    ]
+
+
+def test_apply_theme_without_stylesheet_still_sets_fusion(without_stylesheet):
+    """A missing stylesheet must not stop the theme or the application. (The
+    style can only be read back by name when there is no stylesheet, because
+    a stylesheet wraps the style.)"""
+    assert without_stylesheet["style_name"].lower() == "fusion"
+    assert without_stylesheet["stylesheet"] == ""
+    assert without_stylesheet["window_color"] == tokens.TOKENS["bg"]
+    assert without_stylesheet["app_font"][0] == styles.DEFAULT_FONT_FAMILY
+    assert any("Could not read the stylesheet" in message
+               for message in without_stylesheet["warnings"])
+
+
+# ---------------------------------------------------------------------------
+# The font
+# ---------------------------------------------------------------------------
+
+def test_stylesheet_font_overrides_a_font_set_in_code(themed):
+    """The generated UI files pin fonts with setFont (20 pt here). The Font
+    Size setting must still reach those widgets."""
+    assert themed["default_label_pt"] == platform_font_pt(
+        styles.DEFAULT_FONT_SIZE)
+    assert themed["default_box_bold"]
+    assert themed["default_box_pt"] == platform_font_pt(
+        styles.DEFAULT_FONT_SIZE + 3)
+
+
+def test_apply_font_uses_the_settings(themed):
+    assert themed["changed"]["app_font"] == ["Courier New",
+                                             platform_font_pt(14)]
+
+
+def test_font_change_reaches_open_widgets(themed):
+    """Saving a new font in Settings sets the application stylesheet again.
+    Widgets that are already open must follow, with no stale rules left."""
+    changed = themed["changed"]
+    assert changed["label"] == ["Courier New", platform_font_pt(14)]
+    assert changed["box"] == ["Courier New", platform_font_pt(17)]
+    assert changed["stylesheet_is_current"]
+
+    # And back again.
+    assert themed["back"]["label"] == platform_font_pt(9)
+    assert themed["back"]["box"] == platform_font_pt(12)
+
+
+def test_font_change_reaches_new_widgets(themed):
+    assert themed["changed"]["fresh_label"] == ["Courier New",
+                                                platform_font_pt(14)]
+
+
+def test_apply_font_ignores_an_unusable_size(themed):
+    assert themed["bad_size_font"] == ["Courier New", platform_font_pt(
+        styles.DEFAULT_FONT_SIZE)]
+
+
+def test_apply_font_defaults_when_nothing_is_saved(themed):
+    assert themed["nothing_saved_font"] == [
+        styles.DEFAULT_FONT_FAMILY,
+        platform_font_pt(styles.DEFAULT_FONT_SIZE),
+    ]
 
 
 # ---------------------------------------------------------------------------
 # Text fields
 # ---------------------------------------------------------------------------
 
-def test_text_field_keeps_its_height_when_focused(themed_app, qtbot):
+def test_text_field_keeps_its_height_when_focused(themed):
     """The focus border is 1 px wider and the padding 1 px smaller, so the
     field must not change size when it gets the focus."""
-    window = QWidget()
-    layout = QVBoxLayout(window)
-    first = QLineEdit("first")
-    second = QLineEdit("second")
-    layout.addWidget(first)
-    layout.addWidget(second)
-    qtbot.addWidget(window)
-    window.show()
-    qtbot.waitExposed(window)
-    window.activateWindow()
-
-    second.setFocus(Qt.OtherFocusReason)
-    qtbot.waitUntil(second.hasFocus, timeout=3000)
-    resting = first.sizeHint().height()
-
-    first.setFocus(Qt.OtherFocusReason)
-    qtbot.waitUntil(first.hasFocus, timeout=3000)
-    focused = first.sizeHint().height()
-
-    assert focused == resting
+    assert themed["second_focused"] and themed["first_focused"]
+    assert themed["focused_height"] == themed["resting_height"]

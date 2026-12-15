@@ -413,8 +413,6 @@ class Attributes(WizardWidget):  #
             contextual actions for various parent/child widgets.
         """
 
-        self.in_context = True
-
         # Find the widget clicked at the event position.
         clicked_widget = self.childAt(event.pos())
 
@@ -493,7 +491,6 @@ class Attributes(WizardWidget):  #
             msg.setText(clicked_widget.help_text)
             msg.setWindowTitle("Help")
             msg.show()
-        self.in_context = False
 
     def dragEnterEvent(self, e):
         """

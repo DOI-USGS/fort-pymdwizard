@@ -195,37 +195,13 @@ def isolated_settings(tmp_path):
 # ---------------------------------------------------------------------------
 # Application look (style, palette, font, stylesheet)
 # ---------------------------------------------------------------------------
-
-@pytest.fixture
-def app_look_restored(qapp):
-    """
-    Put the application's style, palette, font and stylesheet back after the
-    test. They belong to the one QApplication shared by the whole session, so
-    a test that changes them would otherwise change every test after it.
-    """
-    style_name = qapp.style().objectName()
-    palette = qapp.palette()
-    font = qapp.font()
-    stylesheet = qapp.styleSheet()
-    yield qapp
-    qapp.setStyleSheet("")
-    qapp.setStyle(style_name)
-    qapp.setPalette(palette)
-    qapp.setFont(font)
-    qapp.setStyleSheet(stylesheet)
-
-
-@pytest.fixture
-def themed_app(app_look_restored, isolated_settings):
-    """
-    The QApplication with the application theme applied (Fusion, palette,
-    font and stylesheet), using empty, temporary settings. Build widgets
-    after this fixture has run. The look is restored afterwards.
-    """
-    from pymdwizard.gui import styles
-
-    styles.apply_theme(app_look_restored)
-    return app_look_restored
+#
+# There is deliberately no fixture that applies the theme to the shared test
+# application. QApplication.setStyle and setStyleSheet re-polish every widget
+# that exists, and in a full session the earlier tests have left thousands of
+# widgets alive, so applying the theme there took minutes and then crashed on
+# the CI runner (access violation). tests/test_styles.py runs those tests in a
+# fresh process instead (_run_in_fresh_app).
 
 
 # ---------------------------------------------------------------------------

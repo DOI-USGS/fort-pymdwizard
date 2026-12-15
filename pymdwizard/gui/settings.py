@@ -212,11 +212,8 @@ class Settings(QWidget):
                                self.ui.font.currentFont().family())
         self.settings.setValue("fontsize", self.ui.font_size.value())
 
-        # Apply the font to the application, and the font stylesheet
-        # recursively to the main form (the per-widget stylesheets that
-        # carry the font are removed in a later phase).
+        # Apply the font to the application and its stylesheet.
         apply_font(QApplication.instance())
-        self.mainform.metadata_root.set_stylesheet(recursive=True)
 
         # Close the settings dialog.
         self.deleteLater()

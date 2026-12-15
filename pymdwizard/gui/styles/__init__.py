@@ -22,14 +22,21 @@ NOTES
 This package is named "styles" because "theme" is already the keyword widget.
 
 Colors come from the palette wherever Fusion can use one, and from the
-stylesheet only where it can not (shapes, borders, states). The stylesheet is
-set once: Qt warns that changing an application stylesheet at runtime can
-leave parts of the previous one behind. So nothing in it depends on a user
-setting; the font is applied through QApplication.setFont instead.
+stylesheet only where it can not (shapes, borders, states).
 
-Widgets that carry their own stylesheet (WizardWidget, generated UI files)
-keep winning over the application stylesheet for any property both set, until
-those are removed in later phases of the UI modernization.
+The stylesheet also carries the font family and size from the user's settings.
+A stylesheet font rule overrides a font set in code (setFont) in the generated
+UI files, so the Font Size setting still reaches widgets whose font is pinned
+there. That is why apply_font() sets the stylesheet again after a font change.
+Qt warns that changing an application stylesheet while the program runs can
+leave parts of the previous one behind; that happens when rules are removed,
+and here the same rules are set again with only the font values different. The
+font rules are removed when the pinned fonts are removed from the UI files
+(phase 4b).
+
+Widgets that carry their own stylesheet (generated UI files, the highlights
+added by validation) still win over the application stylesheet for any
+property both set.
 """
 
 # Standard python libraries.
@@ -100,10 +107,31 @@ def build_palette():
     return palette
 
 
+def get_font_settings():
+    """
+    Description:
+        Reads the Font Family and Font Size settings.
+
+    Returned objects:
+        tuple: (family, size) where family is a str and size is an int in
+            Windows points, the unit the setting is saved in. An unusable
+            size gives DEFAULT_FONT_SIZE.
+    """
+
+    family = str(utils.get_setting("fontfamily", DEFAULT_FONT_FAMILY))
+    try:
+        size = int(utils.get_setting("fontsize", DEFAULT_FONT_SIZE))
+    except (TypeError, ValueError):
+        size = DEFAULT_FONT_SIZE
+
+    return family, size
+
+
 def build_stylesheet(fname=None):
     """
     Description:
-        Reads the stylesheet template and fills in the color tokens.
+        Reads the stylesheet template and fills in the color tokens and the
+        font from the settings.
 
     Passed arguments:
         fname (str, optional): Template to read. Defaults to light.qss.
@@ -111,6 +139,11 @@ def build_stylesheet(fname=None):
     Returned objects:
         str: The stylesheet, or an empty string if the file is missing or
             cannot be read. A warning is logged in that case.
+
+    Notes:
+        The template can use $font_family, $font_pt (the font size) and
+        $font_pt_plus (the size plus 3, for group box titles). Sizes go
+        through platform_font_pt(), so they are scaled on macOS.
     """
 
     fname = fname or STYLESHEET_FNAME
@@ -123,13 +156,26 @@ def build_stylesheet(fname=None):
                        "Fusion style without it.", fname, err)
         return ""
 
-    return Template(template).safe_substitute(TOKENS)
+    # Imported here to keep importing this package light: wiz_widget pulls
+    # in most of the GUI.
+    from pymdwizard.gui.wiz_widget import platform_font_pt
+
+    family, size = get_font_settings()
+    values = dict(TOKENS)
+    # The family goes inside a quoted string in the stylesheet.
+    values["font_family"] = family.replace('"', "").replace("\\", "")
+    values["font_pt"] = platform_font_pt(size)
+    values["font_pt_plus"] = platform_font_pt(size + 3)
+
+    return Template(template).safe_substitute(values)
 
 
 def apply_font(app):
     """
     Description:
-        Sets the application font from the Font Family and Font Size settings.
+        Applies the Font Family and Font Size settings: sets the application
+        font and sets the application stylesheet again, because the
+        stylesheet carries the font too.
 
     Passed arguments:
         app (QApplication): The application.
@@ -139,21 +185,16 @@ def apply_font(app):
 
     Notes:
         The size in the settings is in Windows points. platform_font_pt()
-        scales it on macOS so the text is the same size there. Widgets that
-        set their own font in a stylesheet keep it.
+        scales it on macOS so the text is the same size there. Call it after
+        the user changes the font in Settings.
     """
 
-    # Imported here because wiz_widget will import this package when the
-    # per-widget stylesheets are removed.
+    # See build_stylesheet for why this is imported here.
     from pymdwizard.gui.wiz_widget import platform_font_pt
 
-    family = str(utils.get_setting("fontfamily", DEFAULT_FONT_FAMILY))
-    try:
-        size = int(utils.get_setting("fontsize", DEFAULT_FONT_SIZE))
-    except (TypeError, ValueError):
-        size = DEFAULT_FONT_SIZE
-
+    family, size = get_font_settings()
     app.setFont(QFont(family, platform_font_pt(size)))
+    app.setStyleSheet(build_stylesheet())
 
 
 def apply_theme(app):
@@ -171,9 +212,9 @@ def apply_theme(app):
     Workflow:
         1. Sets the Fusion style, which draws the same on every platform.
         2. Sets the palette from the color tokens.
-        3. Sets the font from the settings.
-        4. Sets the stylesheet. If it cannot be read, a warning is logged
-           and the rest of the theme still applies.
+        3. Applies the font and the stylesheet (apply_font). If the
+           stylesheet cannot be read, a warning is logged and the rest of
+           the theme still applies.
 
     Notes:
         Call once at startup, after the settings are migrated and before
@@ -184,4 +225,3 @@ def apply_theme(app):
     app.setStyle(STYLE_NAME)
     app.setPalette(build_palette())
     apply_font(app)
-    app.setStyleSheet(build_stylesheet())

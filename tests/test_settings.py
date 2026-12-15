@@ -7,8 +7,8 @@ from pymdwizard.gui import settings as settings_gui
 
 
 def test_save_settings_applies_the_font(qtbot, mocker, isolated_settings):
-    """Saving a new font size must reach the application font (apply_font) and
-    the per-widget stylesheets of the main form, and be stored."""
+    """Saving a new font size must be stored and applied to the application
+    (apply_font sets the font and the application stylesheet)."""
     mainform = mocker.MagicMock()
     apply_font = mocker.patch.object(settings_gui, "apply_font")
     # The dialog deletes and closes itself after saving; keep the test's
@@ -24,13 +24,12 @@ def test_save_settings_applies_the_font(qtbot, mocker, isolated_settings):
 
     assert int(utils.get_setting("fontsize")) == 12
     apply_font.assert_called_once_with(QApplication.instance())
-    mainform.metadata_root.set_stylesheet.assert_called_once_with(recursive=True)
 
 
 def test_save_settings_keeps_the_font_when_input_is_invalid(
         qtbot, mocker, isolated_settings):
     """A rejected save (here: max rows is not a number) must not change the
-    font or restyle anything."""
+    font."""
     mainform = mocker.MagicMock()
     apply_font = mocker.patch.object(settings_gui, "apply_font")
     mocker.patch.object(settings_gui.QMessageBox, "warning")
@@ -44,4 +43,3 @@ def test_save_settings_keeps_the_font_when_input_is_invalid(
 
     assert utils.get_setting("fontsize") is None
     apply_font.assert_not_called()
-    mainform.metadata_root.set_stylesheet.assert_not_called()

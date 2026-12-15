@@ -463,7 +463,6 @@ class Attr(WizardWidget):
         Right-click context menu for Copy/Paste/Insert/Delete/Help.
         """
 
-        self.in_context = True
         clicked_widget = self.childAt(event.pos())
 
         menu = QMenu(self)
@@ -537,7 +536,6 @@ class Attr(WizardWidget):
             msg.setText(clicked_widget.help_text)
             msg.setWindowTitle("Help")
             msg.show()
-        self.in_context = False
 
     def to_xml(self):
         """

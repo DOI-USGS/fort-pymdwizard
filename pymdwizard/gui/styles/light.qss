@@ -3,14 +3,18 @@
  * followed by a token name is replaced by the color of that name in
  * tokens.py.
  *
- * Set once, at startup (QApplication.setStyleSheet). Qt warns that changing an
- * application stylesheet while the program runs can leave parts of the old one
- * behind, so nothing here depends on a user setting. The font is applied
- * separately by apply_font().
+ * Set at startup and set again, with the same rules, when the user changes the
+ * font in Settings (apply_font). Only the font values differ between the two,
+ * because Qt warns that removing rules from an application stylesheet while
+ * the program runs can leave parts of the old one behind.
  *
- * A widget's own stylesheet beats this one for any property both set, so the
- * rules below only supply what NORMAL_STYLE (wiz_widget.py) and the generated
- * UI files do not set.
+ * $font_family, $font_pt and $font_pt_plus come from the Font Family and Font
+ * Size settings. A stylesheet font rule overrides a font set in code, so the
+ * font reaches widgets whose font is pinned in the generated UI files. The
+ * font rules go when those pins are removed (phase 4b of the spec).
+ *
+ * A widget's own stylesheet (the generated UI files, validation highlights)
+ * still beats this one for any property both set.
  */
 
 QToolTip {
@@ -20,6 +24,50 @@ QToolTip {
     padding: 4px 8px;
 }
 
+/* The look the sections have had since version 2.0: a bordered group box with
+   a bold title, gray labels, and the user's font. These rules replace
+   NORMAL_STYLE and FOCUS_STYLE, which every WizardWidget used to set on
+   itself, and swap on mouse enter and leave. The font shorthand (family, size
+   and normal weight and style together) is kept on purpose, so labels and
+   fields look as before. */
+QGroupBox {
+    background-color: transparent;
+    padding-top: 20px;
+    font: bold ${font_pt_plus}pt "$font_family";
+    color: rgba(90, 90, 90, 225);
+    border: 1px solid gray;
+    border-radius: 2px;
+    border-color: rgba(90, 90, 90, 40);
+}
+QGroupBox:hover {
+    color: rgba(90, 90, 90, 255);
+    border-color: rgba(90, 90, 90, 200);
+}
+QGroupBox::title {
+    text-align: left;
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    padding: 3 3px;
+}
+QLabel {
+    font: ${font_pt}pt "$font_family";
+    color: rgb(90, 90, 90);
+}
+QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton {
+    font: ${font_pt}pt "$font_family";
+    color: rgb(50, 50, 50);
+}
+QPushButton {
+    font: ${font_pt}pt "$font_family";
+    padding: 4px 10px;
+}
+.QFrame {
+    color: rgba(90, 90, 90, 225);
+    border: 1px solid gray;
+    border-radius: 2px;
+    border-color: rgba(90, 90, 90, 75);
+}
+
 /* Text fields. Fusion draws the resting border of a field in a light gray that
    is about 2.2:1 against white, below the 3:1 needed for a control edge, so
    the border is drawn here. A stylesheet border replaces Fusion's own focus
@@ -27,7 +75,6 @@ QToolTip {
    and the padding 1 px smaller, so the field keeps its size. */
 QLineEdit, QTextEdit, QPlainTextEdit {
     background: $surface;
-    color: $text;
     border: 1px solid $input_border;
     border-radius: 4px;
     padding: 1px 3px;

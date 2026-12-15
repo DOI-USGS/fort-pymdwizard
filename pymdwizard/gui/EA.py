@@ -315,7 +315,6 @@ class EA(WizardWidget):  #
             event.accept()
             return
 
-        self.in_context = True
         menu = QMenu(self)
         tab_action = menu.addAction(action_text)
         action = menu.exec_(event.globalPos())
@@ -325,7 +324,6 @@ class EA(WizardWidget):  #
                 utils.set_text(self.ui.fgdc_eadetcit, "")
             else:
                 self.remove_detailed_at(index)
-        self.in_context = False
 
     def add_detailed(self):
         """
