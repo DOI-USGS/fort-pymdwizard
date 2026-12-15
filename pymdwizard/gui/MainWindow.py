@@ -86,6 +86,7 @@ try:
     from pymdwizard.gui.Preview import Preview
     from pymdwizard.gui.sb_locator import SBLocator
     from pymdwizard.gui.settings import Settings
+    from pymdwizard.gui.styles import apply_theme
     from pymdwizard.gui.ui_files import UI_MainWindow
     from pymdwizard.gui.wiz_widget import WizardWidget
 except ImportError as err:
@@ -2344,6 +2345,10 @@ def launch_main(xml_fname=None, introspect_fname=None, env_cache=None):
     # Copy the settings saved by an earlier release into the unversioned
     # store, before any widget reads a setting.
     utils.migrate_settings()
+
+    # Fusion style, palette, font and stylesheet. After the settings are
+    # migrated (the font comes from them) and before any window is built.
+    apply_theme(app)
 
     splash = show_splash(__version__)
     app.processEvents()

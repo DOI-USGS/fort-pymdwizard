@@ -1,0 +1,56 @@
+/*
+ * Application stylesheet, light theme. A string.Template: a dollar sign
+ * followed by a token name is replaced by the color of that name in
+ * tokens.py.
+ *
+ * Set once, at startup (QApplication.setStyleSheet). Qt warns that changing an
+ * application stylesheet while the program runs can leave parts of the old one
+ * behind, so nothing here depends on a user setting. The font is applied
+ * separately by apply_font().
+ *
+ * A widget's own stylesheet beats this one for any property both set, so the
+ * rules below only supply what NORMAL_STYLE (wiz_widget.py) and the generated
+ * UI files do not set.
+ */
+
+QToolTip {
+    background: $text;
+    color: $surface;
+    border: none;
+    padding: 4px 8px;
+}
+
+/* Text fields. Fusion draws the resting border of a field in a light gray that
+   is about 2.2:1 against white, below the 3:1 needed for a control edge, so
+   the border is drawn here. A stylesheet border replaces Fusion's own focus
+   ring, so the focus state is drawn here too. The focus border is 1 px wider
+   and the padding 1 px smaller, so the field keeps its size. */
+QLineEdit, QTextEdit, QPlainTextEdit {
+    background: $surface;
+    color: $text;
+    border: 1px solid $input_border;
+    border-radius: 4px;
+    padding: 1px 3px;
+    selection-background-color: $accent;
+    selection-color: $on_accent;
+}
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
+    border: 2px solid $focus;
+    padding: 0px 2px;
+}
+QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled {
+    background: $bg;
+    color: $disabled;
+    border-color: $border;
+}
+
+/* The line edit inside an editable combo box or a spin box is part of that
+   control, which draws its own border. */
+QComboBox QLineEdit, QComboBox QLineEdit:focus, QComboBox QLineEdit:disabled,
+QAbstractSpinBox QLineEdit, QAbstractSpinBox QLineEdit:focus,
+QAbstractSpinBox QLineEdit:disabled {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}

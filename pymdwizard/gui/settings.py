@@ -23,7 +23,7 @@ import os
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtWidgets import (QWidget, QMessageBox)
+    from PyQt5.QtWidgets import (QApplication, QWidget, QMessageBox)
     from PyQt5.QtGui import QFont
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -31,6 +31,7 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.core import utils
+    from pymdwizard.gui.styles import apply_font
     from pymdwizard.gui.ui_files import UI_settings
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -211,7 +212,10 @@ class Settings(QWidget):
                                self.ui.font.currentFont().family())
         self.settings.setValue("fontsize", self.ui.font_size.value())
 
-        # Apply font stylesheet recursively to main form.
+        # Apply the font to the application, and the font stylesheet
+        # recursively to the main form (the per-widget stylesheets that
+        # carry the font are removed in a later phase).
+        apply_font(QApplication.instance())
         self.mainform.metadata_root.set_stylesheet(recursive=True)
 
         # Close the settings dialog.

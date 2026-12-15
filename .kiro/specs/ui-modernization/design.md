@@ -106,7 +106,7 @@ Identification stays one entry (Requirement 6). The sidebar takes its entries fr
 - Entity and Attribute has no jump bar (7.6).
 - Jump bar buttons are checkable `QToolButton`s with an accessible name (11.3) and keyboard focus.
 
-**Sizes (7.7).** Several widgets set fixed minimum sizes (`fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH`, `resize()` with `EXPANDED_HEIGHT`). Phase 4c relaxes those per section, with a screenshot check at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`).
+**Sizes (7.7).** Several widgets set fixed minimum sizes (`fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH`, `resize()` with `EXPANDED_HEIGHT`). Each section's merge request in phase 6 relaxes those for its own page (this was a separate phase 4c until 2026-12-14), with a screenshot check at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`).
 
 **Two columns on wide windows (7.8).** A small container widget holds the page's cards and moves them between two column layouts when its width crosses 1060 px (checked in `resizeEvent`, applied through a zero-delay timer). Cards are moved, not recreated, so values and widget identity are untouched. The phase 1 prototype (`ui_prototype.py`, class `CardColumns`) shows this working. The prototype puts each card in the shorter column. The real version fills the left column with the first half of the cards in page order, then the right column, so reading order and Tab order stay in page order. The jump bar's "current card" test uses the lowest card top at or above the viewport top, because with two columns the card tops are not in list order. Scrolling to a card works the same in both layouts.
 
@@ -166,7 +166,7 @@ Plan:
 - Phase 4a adds a regeneration script (location to be chosen, for example next to the `.ui` files) that runs from `ui_files/` so icon paths stay relative. For each differing file, the hand edit is either moved into the `.ui` file or into the Python widget class (for example, the `QWebView` fallback goes into `Preview.py`), then regenerated. Regeneration commits contain only regeneration.
 - `UI_Taxonomy.py` and `UI_taxonomy.py` are one file on Windows. The workspace rule applies: both index entries must carry the same blob after any change.
 - Phase 4b removes `QFont("Arial")` pins and per-widget font stylesheets from `.ui` files, and replaces bold or italic with a `class` property styled by the theme.
-- Phase 4c adjusts size constraints, one section per merge request.
+- Size constraints are adjusted in each section's phase 6 merge request (formerly phase 4c).
 
 ### 3.8 Continuous integration (Requirement 12)
 
