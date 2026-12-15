@@ -12,6 +12,7 @@ Bug fixes
 Other
 --------------
 3. Controls now use the Fusion style on every platform, with a light color palette, so the Metadata Wizard looks the same on Windows and macOS. Text fields have a darker, rounded border.
+4. A field with a validation error now has a thick red bar on its left edge as well as a red tint, so errors are not shown by color alone. The error highlight no longer disappears when the mouse moves over a section, and it is no longer partly transparent.
 
 2.2.1 (11/10/2026)
 -----

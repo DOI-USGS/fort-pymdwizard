@@ -394,3 +394,265 @@ def test_text_field_keeps_its_height_when_focused(themed):
     field must not change size when it gets the focus."""
     assert themed["second_focused"] and themed["first_focused"]
     assert themed["focused_height"] == themed["resting_height"]
+
+
+# ---------------------------------------------------------------------------
+# Validation state: the property (no theme needed)
+# ---------------------------------------------------------------------------
+
+def test_set_validation_sets_and_clears_the_property(qtbot):
+    from PyQt5.QtWidgets import QLineEdit
+
+    from pymdwizard.gui.styles import validation
+
+    edit = QLineEdit()
+    qtbot.addWidget(edit)
+    assert validation.get_validation(edit) is None
+
+    for state in validation.STATES:
+        validation.set_validation(edit, state)
+        assert validation.get_validation(edit) == state
+
+    validation.set_validation(edit, None)
+    assert validation.get_validation(edit) is None
+    assert edit.styleSheet() == ""
+
+
+def test_set_validation_rejects_an_unknown_state(qtbot):
+    from PyQt5.QtWidgets import QLineEdit
+
+    from pymdwizard.gui.styles import validation
+
+    edit = QLineEdit()
+    qtbot.addWidget(edit)
+    validation.set_validation(edit, "error")
+
+    with pytest.raises(ValueError):
+        validation.set_validation(edit, "eror")
+
+    # A misspelled state must not change what is already shown.
+    assert validation.get_validation(edit) == "error"
+
+
+def test_set_validation_repolishes_the_widget_and_a_tab_bar(qtbot, mocker):
+    from PyQt5.QtWidgets import QLineEdit, QTabWidget
+
+    from pymdwizard.gui.styles import validation
+
+    repolish = mocker.spy(validation, "_repolish")
+
+    edit = QLineEdit()
+    tabs = QTabWidget()
+    qtbot.addWidget(edit)
+    qtbot.addWidget(tabs)
+
+    validation.set_validation(edit, "error")
+    assert [call.args[0] for call in repolish.call_args_list] == [edit]
+
+    repolish.reset_mock()
+    validation.set_validation(tabs, "error")
+    # The stylesheet colors the tab bar through the tab widget's property.
+    assert [call.args[0] for call in repolish.call_args_list] == [
+        tabs, tabs.tabBar()]
+
+
+def test_validation_is_not_shown_with_a_stylesheet_on_the_widget():
+    """Requirement 4.4: no setStyleSheet to show validation state. The look of
+    each state is in light.qss only."""
+    import inspect
+
+    from pymdwizard.gui import MainWindow, spdom, theme
+
+    functions = [
+        MainWindow.PyMdWizardMainForm.highlight_error,
+        MainWindow.PyMdWizardMainForm.highlight_attr,
+        MainWindow.PyMdWizardMainForm.highlight_tab,
+        MainWindow.PyMdWizardMainForm.clear_validation,
+        spdom.Spdom._set_ns_cue,
+        theme.Theme.flag_unknown_term,
+        theme.Theme.clear_unknown_term,
+    ]
+    for function in functions:
+        assert "setStyleSheet" not in inspect.getsource(function), (
+            function.__qualname__)
+
+
+def test_every_validation_state_has_a_rule_in_the_stylesheet(isolated_settings):
+    from pymdwizard.gui.styles import validation
+
+    sheet = styles.build_stylesheet()
+    for state in validation.STATES:
+        assert '[validation="%s"]' % state in sheet, state
+
+
+# ---------------------------------------------------------------------------
+# Validation state: the look (fresh process, real rendered pixels)
+# ---------------------------------------------------------------------------
+
+_VALIDATION_SCENARIO = '''
+from PyQt5.QtCore import QEvent, QPointF, Qt
+from PyQt5.QtGui import QEnterEvent
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import (QComboBox, QFrame, QGroupBox, QLineEdit,
+                             QPlainTextEdit, QVBoxLayout, QWidget)
+from pymdwizard.gui.styles.validation import set_validation
+from pymdwizard.gui.wiz_widget import WizardWidget
+
+
+def settle():
+    for _ in range(5):
+        app.processEvents()
+        QTest.qWait(20)
+
+
+def focus(edit):
+    edit.setFocus(Qt.OtherFocusReason)
+    for _ in range(60):
+        app.processEvents()
+        QTest.qWait(20)
+        if edit.hasFocus():
+            break
+    return edit.hasFocus()
+
+
+def sample(widget):
+    """Colors at fixed places in the rendered widget, and its size."""
+    image = widget.grab().toImage()
+    h, w = image.height(), image.width()
+    return {
+        "left": image.pixelColor(1, h // 2).name().upper(),
+        "inside": image.pixelColor(w // 2, h // 2).name().upper(),
+        "top": image.pixelColor(w // 2, 0).name().upper(),
+        "height": widget.sizeHint().height(),
+    }
+
+
+styles.apply_theme(app)
+
+# A WizardWidget (the base class of every section) holding the fields.
+holder = WizardWidget.__new__(WizardWidget)
+QWidget.__init__(holder)
+layout = QVBoxLayout(holder)
+line = QLineEdit("some text")
+plain = QPlainTextEdit("some text")
+combo = QComboBox()
+combo.addItems(["one", "two"])
+box = QGroupBox("Title")
+frame = QFrame()
+frame.setFrameShape(QFrame.Panel)
+frame.setMinimumHeight(40)
+other = QLineEdit("other")
+for widget in (line, plain, combo, box, frame, other):
+    layout.addWidget(widget)
+holder.resize(420, 520)
+holder.show()
+holder.activateWindow()
+QTest.qWaitForWindowActive(holder, 3000)
+settle()
+focus(other)
+
+fields = {"line": line, "plain": plain, "combo": combo}
+result["fields"] = {}
+for name, widget in fields.items():
+    result["fields"][name] = {}
+    for state in (None, "error", "warning", "active-error"):
+        set_validation(widget, state)
+        settle()
+        result["fields"][name][str(state)] = sample(widget)
+    set_validation(widget, None)
+
+# The error the user clicked: field with the focus keeps the bar.
+set_validation(line, "error")
+focus(line)
+settle()
+result["focused_error"] = sample(line)
+focus(other)
+settle()
+
+# Hovering a WizardWidget used to swap its stylesheet and wipe the state.
+set_validation(line, "error")
+settle()
+before = sample(line)
+app.sendEvent(holder, QEnterEvent(QPointF(5, 5), QPointF(5, 5), QPointF(5, 5)))
+settle()
+app.sendEvent(holder, QEvent(QEvent.Leave))
+settle()
+result["after_hover"] = sample(line)
+result["after_hover_before"] = before
+result["after_hover_property"] = line.property("validation")
+result["holder_stylesheet"] = holder.styleSheet()
+set_validation(line, None)
+settle()
+result["cleared"] = sample(line)
+
+# Group box and frame (the attribute frame).
+set_validation(box, "error")
+set_validation(frame, "error")
+settle()
+result["box_error"] = sample(box)
+result["frame_error"] = sample(frame)
+'''
+
+
+@pytest.fixture(scope="module")
+def validation_look(tmp_path_factory):
+    return _run_in_fresh_app(_VALIDATION_SCENARIO,
+                             tmp_path_factory.mktemp("validation"))
+
+
+_BAR_COLOR = {"error": "error", "warning": "warning",
+              "active-error": "error"}
+_TINT_COLOR = {"error": "error_bg", "warning": "warning_bg",
+               "active-error": "error_bg_active"}
+
+
+@pytest.mark.parametrize("field", ["line", "plain", "combo"])
+@pytest.mark.parametrize("state", ["error", "warning", "active-error"])
+def test_validation_state_has_an_accent_bar_and_a_tint(validation_look,
+                                                       field, state):
+    """The state is not shown by color alone: a thick left edge in the
+    state's color, and a tint inside."""
+    shown = validation_look["fields"][field][state]
+    resting = validation_look["fields"][field]["None"]
+
+    assert shown["left"] == tokens.TOKENS[_BAR_COLOR[state]]
+    assert shown["inside"] == tokens.TOKENS[_TINT_COLOR[state]]
+    assert resting["left"] != shown["left"]
+    assert resting["inside"] != shown["inside"]
+
+
+@pytest.mark.parametrize("field", ["line", "plain"])
+def test_validation_does_not_change_the_size_of_a_text_field(validation_look,
+                                                             field):
+    heights = {state: sample["height"] for state, sample
+               in validation_look["fields"][field].items()}
+    assert len(set(heights.values())) == 1, heights
+
+
+def test_a_field_with_an_error_and_the_focus_shows_both(validation_look):
+    focused = validation_look["focused_error"]
+
+    assert focused["left"] == tokens.TOKENS["error"]
+    assert focused["top"] == tokens.TOKENS["focus"]
+    assert focused["height"] == validation_look["fields"]["line"]["None"][
+        "height"]
+
+
+def test_validation_survives_the_mouse_entering_and_leaving(validation_look):
+    """The look used to be wiped when the mouse entered or left a section,
+    because the section's own stylesheet was swapped."""
+    assert validation_look["after_hover_property"] == "error"
+    assert validation_look["holder_stylesheet"] == ""
+    assert (validation_look["after_hover"]
+            == validation_look["after_hover_before"])
+    assert validation_look["after_hover"]["left"] == tokens.TOKENS["error"]
+
+
+def test_clearing_validation_returns_to_the_normal_look(validation_look):
+    assert (validation_look["cleared"]
+            == validation_look["fields"]["line"]["None"])
+
+
+def test_group_box_and_frame_get_the_error_border(validation_look):
+    assert validation_look["box_error"]["left"] == tokens.TOKENS["error"]
+    assert validation_look["frame_error"]["left"] == tokens.TOKENS["error"]

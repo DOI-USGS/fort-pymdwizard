@@ -102,6 +102,62 @@ def test_validation(qtbot, mocker, tmp_path):
     assert os.path.exists(expected_doc)
 
 
+def test_validation_marks_widgets_with_a_property_and_clears_it(
+        qtbot, mocker, tmp_path):
+    """Validation shows a problem by setting the "validation" property, not
+    by setting a stylesheet on the field, and clearing resets it."""
+    from pymdwizard.gui.styles.validation import get_validation
+
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+
+    fname = str(tmp_path / "USGS_ASC_PolarBears_FGDC.xml")
+    shutil.copy("tests/data/USGS_ASC_PolarBears_FGDC.xml", fname)
+
+    with mocker.patch.object(QMessageBox, "question", return_value=QMessageBox.No), \
+         mocker.patch.object(QMessageBox, "warning", return_value=QMessageBox.Cancel), \
+         mocker.patch.object(QMessageBox, "information", return_value=QMessageBox.Cancel):
+        widget.open_file(fname)
+        widget.validate()
+
+    marked = list(widget.error_widgets)
+    assert marked, "validation should have marked at least one widget"
+    for marked_widget in marked:
+        assert get_validation(marked_widget) == "error"
+        assert marked_widget.styleSheet() == ""
+
+    widget.clear_validation()
+
+    assert widget.error_widgets == []
+    for marked_widget in marked:
+        assert get_validation(marked_widget) is None
+
+
+def test_goto_error_shows_the_active_error_state(qtbot, mocker):
+    """The error the user clicks in the error list is shown more strongly, and
+    the one clicked before returns to the regular error look."""
+    from PyQt5.QtWidgets import QLineEdit
+
+    from pymdwizard.gui.styles.validation import get_validation
+
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+    first = QLineEdit()
+    second = QLineEdit()
+    qtbot.addWidget(first)
+    qtbot.addWidget(second)
+
+    widget.highlight_error(first, "first problem", superhot=True)
+    assert get_validation(first) == "active-error"
+
+    widget.highlight_error(second, "second problem", superhot=True)
+    widget.highlight_error(first, "first problem")
+
+    assert get_validation(first) == "error"
+    assert get_validation(second) == "active-error"
+    assert first.styleSheet() == "" and second.styleSheet() == ""
+
+
 def test_splash(qtbot):
 
     MainWindow.show_splash()
