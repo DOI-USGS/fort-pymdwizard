@@ -25,7 +25,6 @@ import traceback
 # Non-standard python libraries.
 try:
     from PyQt5.QtWidgets import (QMessageBox, QFileDialog, QInputDialog)
-    from PyQt5.QtCore import QSettings
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -36,7 +35,6 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_detailed
     from pymdwizard.gui import attributes
-    from pymdwizard import __version__
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -159,8 +157,7 @@ class Detailed(WizardWidget):  #
         """
 
         # Read last used file path from QSettings.
-        settings = QSettings("USGS_" + __version__,
-                             "pymdwizard_" + __version__)
+        settings = utils.get_settings()
         last_data_fname = settings.value("lastDataFname", "")
         if last_data_fname:
             dname, fname = os.path.split(last_data_fname)

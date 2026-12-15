@@ -24,7 +24,7 @@ import pytest
 
 try:
     from PyQt5.QtWidgets import QApplication
-    from PyQt5.QtCore import QCoreApplication
+    from PyQt5.QtCore import QCoreApplication, QSettings
 except ImportError as err:  # pragma: no cover - environment guard
     raise ImportError(err, __file__)
 
@@ -167,6 +167,29 @@ def _webengine_teardown():
     yield
     app = QApplication.instance() or QCoreApplication.instance()
     _delete_lingering_webengine_objects(app)
+
+
+# ---------------------------------------------------------------------------
+# QSettings isolation
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def isolated_settings(tmp_path):
+    """
+    Point every ``QSettings(org, app)`` at an ini file in ``tmp_path`` for the
+    length of one test, so the test never reads or writes the real settings
+    (the registry on Windows) and leaves nothing behind. Stores named by any
+    org and app, including the old versioned ones, are redirected too.
+    Yields the folder that holds the ini files.
+    """
+    folder = tmp_path / "qsettings"
+    folder.mkdir()
+    previous_format = QSettings.defaultFormat()
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    for scope in (QSettings.UserScope, QSettings.SystemScope):
+        QSettings.setPath(QSettings.IniFormat, scope, str(folder))
+    yield folder
+    QSettings.setDefaultFormat(previous_format)
 
 
 # ---------------------------------------------------------------------------

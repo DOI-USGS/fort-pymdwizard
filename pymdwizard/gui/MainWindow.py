@@ -53,7 +53,6 @@ try:
         QFileInfo,
         QFileSystemWatcher,
         QPoint,
-        QSettings,
         QSize,
         Qt,
     )
@@ -188,8 +187,7 @@ class PyMdWizardMainForm(QMainWindow):
         super(self.__class__, self).__init__()
 
         # Application settings and file state.
-        self.settings = QSettings("USGS_" + __version__,
-                                  "pymdwizard_" + __version__)
+        self.settings = utils.get_settings()
         self.cur_fname = ""
         self.file_watcher = None
         # Content the form could not keep as written when the current record
@@ -2342,6 +2340,10 @@ def launch_main(xml_fname=None, introspect_fname=None, env_cache=None):
         env_cache = {}
 
     app = QApplication(sys.argv)
+
+    # Copy the settings saved by an earlier release into the unversioned
+    # store, before any widget reads a setting.
+    utils.migrate_settings()
 
     splash = show_splash(__version__)
     app.processEvents()

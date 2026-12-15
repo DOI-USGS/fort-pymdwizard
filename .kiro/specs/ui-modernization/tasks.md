@@ -25,17 +25,17 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 ## Phase 1: Prototype (throwaway, not merged)
 
 - [x] 1.1 Build a standalone script with real widgets and dummy data: sidebar, card page, jump bar, toolbar, Problems panel, status bar, in the proposed colors. (Done 2026-12-11. Kept outside the repo, in `..\ui-prototype\` next to the screenshots, instead of on `feature/ui-prototype`: it only needs PyQt5, so the folder can be copied to a Mac. See `status.md`.)
-- [ ] 1.2 Check rendering on Windows and on a Mac under Fusion, at 100% and 150% scaling. (Windows at 100% and 150% done 2026-12-11. The Mac is still to do.)
+- [ ] 1.2 Check rendering on Windows and on a Mac under Fusion, at 100% and 150% scaling. (Windows at 100% and 150% done 2026-12-11. **Deferred 2026-12-14:** the Mac check is postponed; development goes ahead and the Mac look is reviewed later, with the prototype's `--platform-scale` option and the screenshots from the first visual merge request.)
 - [x] 1.3 Check that the colors meet the contrast targets, and settle the token values. (Done 2026-12-11: all 32 pairs in `ui_prototype.py` pass. The token values are in `status.md`.)
-- [ ] 1.4 Show the prototype to a few regular users and record their feedback in `status.md`.
-- [ ] 1.5 Decide go or no-go on Fusion for macOS. Delete the prototype branch afterwards.
+- [ ] 1.4 Show the prototype to a few regular users and record their feedback in `status.md`. (Deferred 2026-12-14, along with 1.2.)
+- [x] 1.5 Decide go or no-go on Fusion for macOS. **Provisional go, 2026-12-14:** proceed with Fusion on every platform without the Mac check, and change course later if the Mac look is poor. Keep the prototype (outside the repo) for that later check instead of deleting it.
 
 ## Phase 2: Settings migration [R3]
 
-- [ ] 2.1 Add `get_settings()` and `migrate_settings()` to `core/utils.py`, using `QSettings("USGS", "pymdwizard")`. Migration order: 2.2.1, 2.2.0, 2.1.1, 2.1.0, 2.0.8, from the first non-empty store, once, without overwriting existing keys, leaving the old store untouched.
-- [ ] 2.2 Replace the five `QSettings("USGS_" + __version__, ...)` constructions (`core/utils.py`, `MainWindow.py`, `settings.py`, `detailed.py`, `spatial_tab.py`) with `get_settings()`. Call `migrate_settings()` once in `launch_main` before the main window is built.
-- [ ] 2.3 Update tests that construct `QSettings("USGS_2.2.0", "pymdwizard_2.2.0")` directly (`test_mainwindow.py`).
-- [ ] 2.4 Tests: values copied; runs once; existing values not overwritten; old store unchanged; a one-item `recentFileList` stays a list. Manual check: install state from 2.2.1, start the branch, confirm recent files, template and font carry over.
+- [x] 2.1 Add `get_settings()` and `migrate_settings()` to `core/utils.py`, using `QSettings("USGS", "pymdwizard")`. Migration order: 2.2.1, 2.2.0, 2.1.1, 2.1.0, 2.0.8, from the first non-empty store, once, without overwriting existing keys, leaving the old store untouched. (Done 2026-12-14. Both open their store through `_open_settings()`, which passes `QSettings.defaultFormat()`, because `QSettings(org, app)` ignores `setDefaultFormat()` and tests could not redirect it.)
+- [x] 2.2 Replace the five `QSettings("USGS_" + __version__, ...)` constructions (`core/utils.py`, `MainWindow.py`, `settings.py`, `detailed.py`, `spatial_tab.py`) with `get_settings()`. Call `migrate_settings()` once in `launch_main` before the main window is built. (Done 2026-12-14.)
+- [x] 2.3 Update tests that construct `QSettings("USGS_2.2.0", "pymdwizard_2.2.0")` directly (`test_mainwindow.py`). (Done 2026-12-14; `test_settings` uses the new `isolated_settings` fixture in `conftest.py`, so it no longer touches the real settings.)
+- [x] 2.4 Tests: values copied; runs once; existing values not overwritten; old store unchanged; a one-item `recentFileList` stays a list. Manual check: install state from 2.2.1, start the branch, confirm recent files, template and font carry over. (Done 2026-12-14: 9 tests in `tests/test_utils.py`, which pass. Manual check on Windows: the first start copied the 2.2.1 values, the 2.2.1 store was left unchanged, and the font size, template, maximum rows and recent files persisted across a restart. The full suite was not run.)
 
 ## Phase 3: Styling infrastructure
 

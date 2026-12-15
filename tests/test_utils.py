@@ -6,6 +6,7 @@ exercise pure logic (url_validator, url_is_alive SSRF guards).
 """
 
 import pytest
+from PyQt5.QtCore import QPoint, QSettings, QSize
 
 from pymdwizard.core import utils
 
@@ -146,3 +147,124 @@ def test_url_is_alive_live():
     """Integration check against a real reachable and unreachable host."""
     assert utils.url_is_alive("https://www.google.com/")
     assert not utils.url_is_alive("https://www.go_thisdoesnotesist_ogle.com/")
+
+
+# ---------------------------------------------------------------------------
+# get_settings / migrate_settings - the unversioned store and the one-time
+# copy from the versioned stores of earlier releases. Every test uses the
+# isolated_settings fixture, so the real settings are never touched.
+# ---------------------------------------------------------------------------
+
+def _old_store(version):
+    """The QSettings store an earlier release used."""
+    return utils._open_settings("USGS_" + version, "pymdwizard_" + version)
+
+
+def _read_all(settings):
+    return {key: settings.value(key) for key in settings.allKeys()}
+
+
+def test_get_settings_name_has_no_version(isolated_settings):
+    settings = utils.get_settings()
+    assert settings.organizationName() == "USGS"
+    assert settings.applicationName() == "pymdwizard"
+
+
+def test_get_setting_reads_the_unversioned_store(isolated_settings):
+    utils.get_settings().setValue("maxrows", "250")
+    assert utils.get_setting("maxrows", 1000000) == "250"
+    assert utils.get_setting("not_a_setting", "fallback") == "fallback"
+
+
+def test_migrate_copies_the_newest_nonempty_store(isolated_settings):
+    _old_store("2.2.1").setValue("fontsize", 12)
+    _old_store("2.2.1").setValue("template_fname", "new.xml")
+    _old_store("2.2.0").setValue("fontsize", 9)
+    _old_store("2.2.0").setValue("maxrows", "500")
+
+    assert utils.migrate_settings() == "2.2.1"
+
+    settings = utils.get_settings()
+    assert settings.value("fontsize") == _old_store("2.2.1").value("fontsize")
+    assert settings.value("template_fname") == "new.xml"
+    # Only the first non-empty store is used, not a mix of stores.
+    assert not settings.contains("maxrows")
+
+
+def test_migrate_skips_empty_stores(isolated_settings):
+    _old_store("2.1.0").setValue("defsource", "Producer defined")
+
+    assert utils.migrate_settings() == "2.1.0"
+    assert utils.get_settings().value("defsource") == "Producer defined"
+
+
+def test_migrate_runs_once(isolated_settings):
+    _old_store("2.2.1").setValue("maxrows", "100")
+    assert utils.migrate_settings() == "2.2.1"
+
+    # A later change in the old store, and a key removed from the new one,
+    # are not copied again.
+    _old_store("2.2.1").setValue("maxrows", "999")
+    _old_store("2.2.1").setValue("defsource", "later")
+    utils.get_settings().remove("maxrows")
+
+    assert utils.migrate_settings() is None
+    settings = utils.get_settings()
+    assert not settings.contains("maxrows")
+    assert not settings.contains("defsource")
+
+
+def test_migrate_does_not_overwrite_existing_values(isolated_settings):
+    utils.get_settings().setValue("template_fname", "chosen_in_new.xml")
+    _old_store("2.2.1").setValue("template_fname", "chosen_in_old.xml")
+    _old_store("2.2.1").setValue("maxrows", "100")
+
+    utils.migrate_settings()
+
+    settings = utils.get_settings()
+    assert settings.value("template_fname") == "chosen_in_new.xml"
+    assert settings.value("maxrows") == "100"
+
+
+def test_migrate_leaves_the_old_store_unchanged(isolated_settings):
+    old = _old_store("2.2.1")
+    old.setValue("fontfamily", "Arial")
+    old.setValue("recentFileList", ["a.xml", "b.xml"])
+    old.sync()
+    before = _read_all(_old_store("2.2.1"))
+
+    utils.migrate_settings()
+
+    after = _read_all(_old_store("2.2.1"))
+    assert after == before
+    assert utils.SETTINGS_MIGRATED_KEY not in after
+
+
+def test_migrate_with_no_earlier_settings_still_marks_done(isolated_settings):
+    assert utils.migrate_settings() is None
+    assert utils.get_settings().contains(utils.SETTINGS_MIGRATED_KEY)
+
+    # A store that appears afterwards is not picked up.
+    _old_store("2.2.1").setValue("maxrows", "100")
+    assert utils.migrate_settings() is None
+    assert not utils.get_settings().contains("maxrows")
+
+
+def test_migrate_keeps_value_types(isolated_settings):
+    old = _old_store("2.2.1")
+    old.setValue("size", QSize(1300, 700))
+    old.setValue("pos", QPoint(50, 60))
+    old.setValue("recentFileList", ["only_one.xml"])
+    old.setValue("jupyter_dnames", ["a", "b"])
+    old.sync()
+    expected = _read_all(_old_store("2.2.1"))
+
+    utils.migrate_settings()
+
+    settings = utils.get_settings()
+    for key, value in expected.items():
+        assert type(settings.value(key)) is type(value), key
+        assert settings.value(key) == value, key
+    assert isinstance(settings.value("recentFileList"), list)
+    assert settings.value("recentFileList") == ["only_one.xml"]
+    assert settings.value("size") == QSize(1300, 700)

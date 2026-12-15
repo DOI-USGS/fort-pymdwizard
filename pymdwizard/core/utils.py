@@ -45,12 +45,25 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.core import (xml_utils, org_cert_setup)
-    from pymdwizard import __version__
 except ImportError as err:
     raise ImportError(err, __file__)
 
 # Global variable of URL to Query USGS employee contacts.
 USGS_PEOPLEPICKER_URL = "https://data.usgs.gov/modelcatalog/graphql"
+
+# Organization and application names of the QSettings store. They carry no
+# version number, so saved preferences stay in place when the software is
+# updated. Releases up to 2.2.1 used "USGS_<version>" and
+# "pymdwizard_<version>", which started a new, empty store for every release.
+SETTINGS_ORG = "USGS"
+SETTINGS_APP = "pymdwizard"
+
+# Versions whose settings migrate_settings() can copy from, newest first. Qt
+# cannot list which stores exist, so the names are listed here.
+OLD_SETTINGS_VERSIONS = ("2.2.1", "2.2.0", "2.1.1", "2.1.0", "2.0.8")
+
+# Key written to the new store once migrate_settings() has run.
+SETTINGS_MIGRATED_KEY = "settings_migrated"
 
 
 def get_from_people_picker(email):
@@ -882,6 +895,81 @@ def requests_pem_get(url, params={}):
         return requests.get(url, params=params, verify=pem_fname)
 
 
+def _open_settings(organization, application):
+    """
+    Opens a QSettings store in the default format, for the current user.
+
+    The format is passed explicitly because QSettings(organization,
+    application) always uses the native format and ignores
+    QSettings.setDefaultFormat(). The default format is the native format
+    unless something changes it, so the application behaves the same. Tests
+    change it to keep settings out of the registry.
+    """
+
+    return QSettings(QSettings.defaultFormat(), QSettings.UserScope,
+                     organization, application)
+
+
+def get_settings():
+    """
+    Description:
+        Returns the QSettings store used for all application settings.
+
+    Returns:
+        QSettings: The store named by SETTINGS_ORG and SETTINGS_APP. The
+            names do not contain the software version.
+    """
+
+    return _open_settings(SETTINGS_ORG, SETTINGS_APP)
+
+
+def migrate_settings(old_versions=OLD_SETTINGS_VERSIONS):
+    """
+    Description:
+        Copies the settings saved by an earlier release into the store
+        returned by get_settings(). Call it once at startup, before any
+        widget reads a setting.
+
+    Args:
+        old_versions (iterable of str, optional): Versions to look in,
+            newest first. Defaults to OLD_SETTINGS_VERSIONS.
+
+    Returns:
+        str or None: The version the settings were copied from, or None if
+            nothing was copied (already migrated, or no earlier settings).
+
+    Workflow:
+        1. Returns at once if the new store has the SETTINGS_MIGRATED_KEY key.
+        2. Takes the first earlier store that has any keys and copies each of
+           its keys that the new store does not already have.
+        3. Writes SETTINGS_MIGRATED_KEY so this runs once.
+
+    Notes:
+        The earlier store is only read, never changed. Values are copied as
+        read, so lists, QSize and QPoint keep their types.
+    """
+
+    settings = get_settings()
+    if settings.contains(SETTINGS_MIGRATED_KEY):
+        return None
+
+    copied_from = None
+    for version in old_versions:
+        old = _open_settings("USGS_" + version, "pymdwizard_" + version)
+        keys = old.allKeys()
+        if not keys:
+            continue
+        for key in keys:
+            if not settings.contains(key):
+                settings.setValue(key, old.value(key))
+        copied_from = version
+        break
+
+    settings.setValue(SETTINGS_MIGRATED_KEY, True)
+    settings.sync()
+    return copied_from
+
+
 def get_setting(which, default=None):
     """
     Description:
@@ -896,12 +984,8 @@ def get_setting(which, default=None):
         The setting in its native format (string, integer, etc.).
     """
 
-    # Create a QSettings object for the application settings.
-    settings = QSettings("USGS_" + __version__,
-                             "pymdwizard_" + __version__)
-
     # Return the setting value, or default if not found
-    return settings.value(which, default)
+    return get_settings().value(which, default)
 
 
 def _is_private_host(hostname):

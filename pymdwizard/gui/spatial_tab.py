@@ -24,7 +24,6 @@ import os
 # Non-standard python libraries.
 try:
     from PyQt5.QtWidgets import (QMessageBox, QFileDialog)
-    from PyQt5.QtCore import QSettings
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -34,7 +33,6 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_spatial_tab
     from pymdwizard.gui import (spref, spdoinfo, spdom)
-    from pymdwizard import __version__
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -159,9 +157,8 @@ class SpatialTab(WizardWidget):
             None
         """
 
-        # Retrieve software version and last update info.
-        settings = QSettings("USGS_" + __version__,
-                             "pymdwizard_" + __version__)
+        # Retrieve the last used data file name.
+        settings = utils.get_settings()
         last_data_fname = settings.value("lastDataFname", "")
 
         # Determine starting directory/filename for dialog.

@@ -24,7 +24,6 @@ import os
 # Non-standard python libraries.
 try:
     from PyQt5.QtWidgets import (QWidget, QMessageBox)
-    from PyQt5.QtCore import QSettings
     from PyQt5.QtGui import QFont
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -33,7 +32,6 @@ except ImportError as err:
 try:
     from pymdwizard.core import utils
     from pymdwizard.gui.ui_files import UI_settings
-    from pymdwizard import __version__
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -60,8 +58,8 @@ class Settings(QWidget):
         3. Persists settings using "QSettings".
 
     Notes:
-        Inherits from "QWidget". Uses "USGS_x.x.x" and "pymdwizard_x.x.x"
-        as QSettings organization and application names.
+        Inherits from "QWidget". Opens the store returned by
+        "utils.get_settings()", whose names do not contain the version.
     """
 
     def __init__(self, url=None, mainform=None, parent=None):
@@ -128,9 +126,8 @@ class Settings(QWidget):
             None
         """
 
-        # Initialize QSettings with app/org names.
-        self.settings = QSettings("USGS_" + __version__,
-                                  "pymdwizard_" + __version__)
+        # Open the application settings store.
+        self.settings = utils.get_settings()
 
         # Load Template File Name.
         template_fname = self.settings.value("template_fname")

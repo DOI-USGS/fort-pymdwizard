@@ -5,9 +5,8 @@ import time
 
 import pytest
 from PyQt5.QtWidgets import QMessageBox, QPlainTextEdit
-from pytestqt.qt_compat import qt_api
 
-from pymdwizard import __version__
+from pymdwizard.core import utils
 from pymdwizard.gui import MainWindow
 
 
@@ -117,13 +116,10 @@ def test_misc(qtbot, mocker):
         widget.about()
 
 
-def test_settings(qtbot, mocker):
+def test_settings(qtbot, mocker, isolated_settings):
 
-    settings = qt_api.QtCore.QSettings(
-        "USGS_" + __version__, "pymdwizard_" + __version__
-    )
-    # Save original value to restore after test
-    original_template = settings.value("template_fname")
+    # The store is redirected to a temp folder, so nothing needs restoring.
+    settings = utils.get_settings()
     settings.setValue("template_fname", "tests/data/USGS_ASC_PolarBears_FGDC.xml")
 
     widget = MainWindow.PyMdWizardMainForm()
@@ -138,12 +134,6 @@ def test_settings(qtbot, mocker):
         os.remove("test_output.xml")
 
         assert md.xpath("idinfo/spdom/bounding/westbc")[0].text == "178.2167"
-
-    # Restore original setting
-    if original_template is None:
-        settings.remove("template_fname")
-    else:
-        settings.setValue("template_fname", original_template)
 
 
 # ---------------------------------------------------------------------------

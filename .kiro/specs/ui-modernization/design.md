@@ -68,7 +68,8 @@ A single helper in `core/utils.py`:
 - `get_settings()` returns `QSettings("USGS", "pymdwizard")`. The org and app names have no version. The five existing constructions call it. `core/utils.py` already imports `QSettings`, so this adds no new dependency for `core/`.
 - `migrate_settings()` runs once at startup, before the main window is built. If the new store has no `settings_migrated` key, it walks an ordered list of candidate old stores, newest first, and copies every key from the first one that is non-empty. It then writes `settings_migrated=True`. It never overwrites a key already present in the new store, and never touches the old store (3.5).
 - Qt cannot list which organizations exist, so the candidate list is explicit, newest first: `2.2.1`, `2.2.0`, `2.1.1`, `2.1.0`, `2.0.8`. Each is tried as `QSettings("USGS_<v>", "pymdwizard_<v>")`. Git tags `v2.0.8`, `v2.1.0`, `v2.2.0` and `v2.2.1` all use this naming. 2.1.1 appears in `CHANGES.txt` but has no tag, so its naming is assumed and a missing store is simply skipped.
-- Tests in `tests/test_mainwindow.py` that build `QSettings("USGS_2.2.0", "pymdwizard_2.2.0")` directly are updated to `get_settings()`.
+- Both the new and the old stores are opened by a small helper, `_open_settings(org, app)`, which passes `QSettings.defaultFormat()` and the user scope. `QSettings(org, app)` always uses the native format and ignores `QSettings.setDefaultFormat()`. The default format is the native one, so the application is unchanged; tests set it to the ini format so that no test writes to the registry.
+- Tests that touch settings use the `isolated_settings` fixture (`tests/conftest.py`), which points the user and system ini paths at a temp folder. It is opt-in, not automatic, so other tests still use the real store. `test_mainwindow.py::test_settings` is updated to `get_settings()` and this fixture.
 - Lists such as `recentFileList` are copied as lists. Test that a one-item list stays a list after the copy.
 
 This ships in the first release that uses the fixed name, which must not be later than the `__version__` change (3.4).
@@ -203,7 +204,7 @@ The order in `status.md` stands, with these dependencies recorded:
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Fusion changes the Mac look | Users on macOS see non-native controls | Prototype on a Mac in phase 1 before committing |
+| Fusion changes the Mac look | Users on macOS see non-native controls | Decided 2026-12-14 to go ahead without the Mac prototype check (tasks 1.2 and 1.4 deferred). Check on a Mac early, with the prototype's `--platform-scale` option and the first visual merge request, and revisit the choice of Fusion if it looks poor |
 | Remaining widget-level stylesheets in generated UI files override the theme | Part of a page looks old | Phase 3d audit script lists remaining `setStyleSheet` calls; fixed in `.ui` files |
 | Inline message cannot be inserted below some fields | Message appears at card level, not beside the field | Fallback defined in 3.5; survey in phase 7 |
 | Unsaved-changes check is slow on large records | UI stutter | Measure in phase 0, fall back to focus-change checks |
