@@ -1,0 +1,184 @@
+#!/usr/bin/env python
+# -*- coding: utf8 -*-
+"""
+The MetadataWizard (pymdwizard) software was developed by the U.S. Geological
+Survey Fort Collins Science Center.
+
+License:            CC0 1.0 Universal
+                    https://creativecommons.org/publicdomain/zero/1.0/
+
+PURPOSE
+------------------------------------------------------------------------------
+A container that holds the cards of a page (the group boxes of its sections)
+in one column when the page is narrow and in two columns when it is wide.
+
+SCRIPT DEPENDENCIES
+------------------------------------------------------------------------------
+    This script is part of the pymdwizard package and is not intended to be
+    used independently.  All pymdwizard package requirements are needed.
+    See imports section for external packages used in this script as well as
+    inter-package dependencies
+
+NOTES
+------------------------------------------------------------------------------
+Cards are moved between the columns and never recreated, so their widgets, their
+values and their object names are untouched, and nothing is cleared when the
+window is resized.
+
+The cards stay in page order. In two columns the first cards fill the left
+column and the rest fill the right, split where the two columns are closest in
+height. Reading order and the Tab order are therefore the page order in both
+layouts. (The first sketch put each card in the shorter column, which mixes up
+the order.)
+
+The container switches to two columns at TWO_COLUMN_MIN pixels and back to one
+column below TWO_COLUMN_MIN - HYSTERESIS. The gap keeps the layout from flipping
+back and forth when the page height changes and a scroll bar appears or
+disappears, which changes the width by about 15 pixels.
+
+The change is applied by a zero-delay timer, after the resize that asked for
+it, because moving widgets while a resize is being handled can trigger another
+resize.
+"""
+
+# Non-standard python libraries.
+try:
+    from PyQt5.QtCore import Qt, QTimer
+    from PyQt5.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+except ImportError as err:
+    raise ImportError(err, __file__)
+
+TWO_COLUMN_MIN = 1060
+HYSTERESIS = 24
+GAP = 18
+
+
+def split_point(heights):
+    """
+    Description:
+        Finds where to split a list of cards, in page order, into a left and
+        a right column so the two columns are closest in height.
+
+    Passed arguments:
+        heights (list of int): The height of each card, in page order.
+
+    Returned objects:
+        int: The number of cards in the left column. At least 1 when there
+            are two or more cards, so both columns have a card.
+    """
+
+    if len(heights) < 2:
+        return len(heights)
+    total = sum(heights)
+    best_index, best_difference = 1, None
+    left = 0
+    for index in range(1, len(heights)):
+        left += heights[index - 1]
+        difference = abs(total - 2 * left)
+        if best_difference is None or difference < best_difference:
+            best_index, best_difference = index, difference
+    return best_index
+
+
+class CardColumns(QWidget):
+    """
+    Holds cards in one or two columns, depending on its width.
+
+    Passed arguments:
+        cards (list of QWidget): The cards, in page order.
+        parent (QWidget, optional): The parent widget.
+        two_column_min (int, optional): The width at which two columns start.
+    """
+
+    def __init__(self, cards, parent=None, two_column_min=TWO_COLUMN_MIN):
+        super().__init__(parent)
+        self.setObjectName("card_columns")
+        self.cards = list(cards)
+        self.two_column_min = two_column_min
+        self.column_count = 0
+        self._apply_scheduled = False
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(GAP)
+        self.columns = []
+        for _ in range(2):
+            column = QWidget(self)
+            layout = QVBoxLayout(column)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(GAP)
+            row.addWidget(column, 1, Qt.AlignTop)
+            self.columns.append(column)
+
+        self.set_columns(1)
+
+    # -- the layout -------------------------------------------------------
+    def set_columns(self, count):
+        """
+        Description:
+            Arranges the cards in one or two columns.
+
+        Passed arguments:
+            count (int): 1 or 2.
+
+        Returned objects:
+            None
+
+        Notes:
+            Does nothing if the cards are already arranged that way.
+        """
+
+        if count not in (1, 2):
+            raise ValueError("A page has one or two columns, not %r" % (count,))
+        if count == self.column_count:
+            return
+        self.column_count = count
+
+        for column in self.columns:
+            layout = column.layout()
+            while layout.count():
+                layout.takeAt(0)    # the card stays alive, a child of column
+
+        if count == 1:
+            groups = [self.cards, []]
+        else:
+            point = split_point([card.sizeHint().height() for card in self.cards])
+            groups = [self.cards[:point], self.cards[point:]]
+
+        for column, group in zip(self.columns, groups):
+            for card in group:
+                column.layout().addWidget(card)
+            column.layout().addStretch(1)
+        self.columns[1].setVisible(count == 2)
+
+    def cards_in_column(self, index):
+        """The cards in a column (0 left, 1 right), in page order."""
+        layout = self.columns[index].layout()
+        return [
+            layout.itemAt(i).widget()
+            for i in range(layout.count())
+            if layout.itemAt(i).widget() is not None
+        ]
+
+    # -- following the width ------------------------------------------------
+    def wanted_columns(self):
+        """
+        The number of columns the current width calls for. Two from
+        two_column_min; back to one only below two_column_min - HYSTERESIS.
+        """
+
+        if self.width() >= self.two_column_min:
+            return 2
+        if self.column_count == 2 and self.width() >= self.two_column_min - HYSTERESIS:
+            return 2
+        return 1
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.wanted_columns() != self.column_count and not self._apply_scheduled:
+            self._apply_scheduled = True
+            QTimer.singleShot(0, self._apply)
+
+    def _apply(self):
+        self._apply_scheduled = False
+        self.set_columns(self.wanted_columns())

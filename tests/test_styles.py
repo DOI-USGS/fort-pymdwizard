@@ -902,3 +902,165 @@ def test_an_icon_has_a_disabled_look(qtbot):
     disabled = _most_opaque_pixel(icon.pixmap(QSize(20, 20), QIcon.Disabled))
     assert (normal.red(), normal.green(), normal.blue()) == (255, 0, 0)
     assert disabled.name().upper() == tokens.TOKENS["disabled"]
+
+
+# ---------------------------------------------------------------------------
+# Cards (styles/cards.py)
+# ---------------------------------------------------------------------------
+
+def test_set_card_sets_and_clears_the_property(qtbot):
+    from PyQt5.QtWidgets import QGroupBox
+    from pymdwizard.gui.styles import cards
+
+    box = QGroupBox("Title")
+    qtbot.addWidget(box)
+    assert not cards.is_card(box)
+
+    cards.set_card(box)
+    assert cards.is_card(box)
+    assert box.property("card") == "true"
+
+    cards.set_card(box, False)
+    assert not cards.is_card(box)
+
+
+def test_set_card_only_takes_a_group_box(qtbot):
+    from PyQt5.QtWidgets import QLabel
+    from pymdwizard.gui.styles import cards
+
+    label = QLabel("not a group box")
+    qtbot.addWidget(label)
+
+    with pytest.raises(TypeError):
+        cards.set_card(label)
+
+
+def test_set_cards_marks_each_group_box_of_a_list(qtbot):
+    from PyQt5.QtWidgets import QGroupBox
+    from pymdwizard.gui.styles import cards
+
+    boxes = [QGroupBox("one"), QGroupBox("two")]
+    for box in boxes:
+        qtbot.addWidget(box)
+
+    cards.set_cards(boxes)
+
+    assert all(cards.is_card(box) for box in boxes)
+
+
+def test_set_card_repolishes_the_widget(qtbot, mocker):
+    from PyQt5.QtWidgets import QGroupBox
+    from pymdwizard.gui.styles import cards
+
+    box = QGroupBox("Title")
+    qtbot.addWidget(box)
+    unpolish = mocker.spy(box.style(), "unpolish")
+    polish = mocker.spy(box.style(), "polish")
+
+    cards.set_card(box)
+
+    unpolish.assert_called_with(box)
+    polish.assert_called_with(box)
+
+
+def test_card_rules_are_in_the_stylesheet(isolated_settings):
+    sheet = styles.build_stylesheet()
+
+    assert 'QGroupBox[card="true"]' in sheet
+    assert 'QGroupBox[card="true"] QGroupBox' in sheet
+    assert 'QGroupBox[card="true"] QGroupBox[validation="error"]' in sheet
+
+
+_CARD_SCENARIO = '''
+from PyQt5.QtGui import QColor
+from PyQt5.QtWidgets import QGroupBox, QLineEdit, QVBoxLayout, QWidget
+from PyQt5.QtTest import QTest
+from pymdwizard.gui.styles import cards
+from pymdwizard.gui.styles.validation import set_validation
+
+styles.apply_theme(app)
+
+
+def settle():
+    for _ in range(5):
+        app.processEvents()
+        QTest.qWait(20)
+
+
+def make(title):
+    box = QGroupBox(title)
+    layout = QVBoxLayout(box)
+    layout.addWidget(QLineEdit("text"))
+    inner = QGroupBox("Inner")
+    inner_layout = QVBoxLayout(inner)
+    inner_layout.addWidget(QLineEdit("inside"))
+    layout.addWidget(inner)
+    return box, inner
+
+
+def pixel(widget, x, y):
+    return widget.grab().toImage().pixelColor(x, y).name().upper()
+
+
+window = QWidget()
+layout = QVBoxLayout(window)
+plain, plain_inner = make("Plain")
+card, card_inner = make("Card")
+cards.set_card(card)
+layout.addWidget(plain)
+layout.addWidget(card)
+window.resize(500, 500)
+window.show()
+settle()
+
+middle = card.height() // 2
+inner_middle = card_inner.height() // 2
+result["card_background"] = pixel(card, card.width() - 8, card.height() - 6)
+result["plain_background"] = pixel(plain, plain.width() - 8, plain.height() - 6)
+result["card_left_border"] = pixel(card, 0, middle)
+result["plain_left_border"] = pixel(plain, 0, plain.height() // 2)
+result["card_inner_left"] = pixel(card_inner, 0, inner_middle)
+
+set_validation(card, "error")
+settle()
+result["card_error_left"] = pixel(card, 0, middle)
+result["card_error_background"] = pixel(card, card.width() - 8, card.height() - 6)
+set_validation(card, None)
+settle()
+result["card_after_clear_left"] = pixel(card, 0, middle)
+
+cards.set_card(card, False)
+settle()
+result["card_off_background"] = pixel(card, card.width() - 8, card.height() - 6)
+'''
+
+
+@pytest.fixture(scope="module")
+def card_look(tmp_path_factory):
+    return _run_in_fresh_app(_CARD_SCENARIO, tmp_path_factory.mktemp("cards"))
+
+
+def test_a_card_has_a_white_background_and_a_plain_group_box_does_not(card_look):
+    assert card_look["card_background"] == tokens.TOKENS["surface"]
+    assert card_look["plain_background"] != tokens.TOKENS["surface"]
+
+
+def test_a_card_has_its_own_border(card_look):
+    assert card_look["card_left_border"] == tokens.TOKENS["border"]
+    assert card_look["plain_left_border"] != tokens.TOKENS["border"]
+
+
+def test_a_group_box_inside_a_card_has_no_border(card_look):
+    assert card_look["card_inner_left"] != tokens.TOKENS["border"]
+    assert card_look["card_inner_left"] != tokens.TOKENS["input_border"]
+
+
+def test_a_validation_error_still_shows_on_a_card(card_look):
+    assert card_look["card_error_left"] == tokens.TOKENS["error"]
+    assert card_look["card_error_background"] == tokens.TOKENS["error_bg"]
+    assert card_look["card_after_clear_left"] == tokens.TOKENS["border"]
+
+
+def test_turning_a_card_off_gives_the_plain_look_back(card_look):
+    assert card_look["card_off_background"] != tokens.TOKENS["surface"]
+

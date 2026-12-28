@@ -1,0 +1,206 @@
+"""Unittests for gui.card_columns"""
+import pytest
+from PyQt5.QtWidgets import QGroupBox, QLineEdit, QVBoxLayout
+
+from pymdwizard.gui import card_columns
+from pymdwizard.gui.card_columns import CardColumns, split_point
+
+
+def _make_cards(heights):
+    """Cards in page order: a group box with a text field of a given height."""
+    cards = []
+    for number, height in enumerate(heights):
+        card = QGroupBox("Card %d" % number)
+        card.setObjectName("fgdc_card_%d" % number)
+        layout = QVBoxLayout(card)
+        field = QLineEdit("value %d" % number, card)
+        field.setObjectName("field_%d" % number)
+        field.setFixedHeight(height)
+        layout.addWidget(field)
+        cards.append(card)
+    return cards
+
+
+@pytest.fixture
+def columns(qtbot):
+    cards = _make_cards([60, 120, 80, 200, 90, 60])
+    widget = CardColumns(cards)
+    qtbot.addWidget(widget)
+    widget.resize(800, 600)
+    widget.show()
+    return widget
+
+
+def _resize_and_wait(qtbot, widget, width, expected):
+    widget.resize(width, 600)
+    qtbot.waitUntil(lambda: widget.column_count == expected, timeout=2000)
+
+
+# ---------------------------------------------------------------------------
+# Where the cards are split
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "heights, expected",
+    [
+        ([], 0),
+        ([50], 1),
+        ([50, 50], 1),
+        ([10, 10, 10, 10], 2),
+        ([100, 10, 10, 10], 1),
+        ([10, 10, 10, 100], 3),
+        ([30, 40, 50, 60, 70, 80], 4),
+    ],
+)
+def test_split_point_balances_the_columns_in_page_order(heights, expected):
+    assert split_point(heights) == expected
+
+
+def test_split_point_always_leaves_a_card_for_each_column():
+    for heights in ([1, 1000], [1000, 1], [5, 5, 5]):
+        point = split_point(heights)
+        assert 1 <= point <= len(heights) - 1
+
+
+# ---------------------------------------------------------------------------
+# The layout
+# ---------------------------------------------------------------------------
+
+def test_starts_in_one_column_with_every_card_in_page_order(columns):
+    assert columns.column_count == 1
+    assert columns.cards_in_column(0) == columns.cards
+    assert columns.cards_in_column(1) == []
+    assert columns.columns[1].isHidden()
+
+
+def test_two_columns_keep_page_order(columns):
+    columns.set_columns(2)
+
+    left = columns.cards_in_column(0)
+    right = columns.cards_in_column(1)
+
+    assert left and right
+    assert left + right == columns.cards
+    assert not columns.columns[1].isHidden()
+
+
+def test_a_page_with_one_card_keeps_it_in_the_left_column(qtbot):
+    widget = CardColumns(_make_cards([80]))
+    qtbot.addWidget(widget)
+
+    widget.set_columns(2)
+
+    assert len(widget.cards_in_column(0)) == 1
+    assert widget.cards_in_column(1) == []
+
+
+def test_set_columns_rejects_other_counts(columns):
+    with pytest.raises(ValueError):
+        columns.set_columns(3)
+    with pytest.raises(ValueError):
+        columns.set_columns(0)
+
+
+def test_setting_the_same_count_changes_nothing(columns, mocker):
+    columns.set_columns(2)
+    moved = mocker.spy(columns.columns[0].layout(), "addWidget")
+
+    columns.set_columns(2)
+
+    moved.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# Following the width
+# ---------------------------------------------------------------------------
+
+def test_a_wide_container_uses_two_columns(qtbot, columns):
+    _resize_and_wait(qtbot, columns, 1200, 2)
+
+
+def test_a_narrow_container_uses_one_column(qtbot, columns):
+    _resize_and_wait(qtbot, columns, 1200, 2)
+    _resize_and_wait(qtbot, columns, 900, 1)
+
+
+def test_two_columns_start_at_exactly_the_minimum_width(qtbot, columns):
+    _resize_and_wait(qtbot, columns, card_columns.TWO_COLUMN_MIN - 1, 1)
+    _resize_and_wait(qtbot, columns, card_columns.TWO_COLUMN_MIN, 2)
+
+
+def test_two_columns_do_not_flip_back_for_a_small_width_change(qtbot, columns):
+    """A scroll bar appearing takes about 15 px. That must not move every
+    card back and forth at the threshold."""
+    _resize_and_wait(qtbot, columns, card_columns.TWO_COLUMN_MIN, 2)
+
+    columns.resize(card_columns.TWO_COLUMN_MIN - 15, 600)
+    qtbot.wait(100)
+    assert columns.column_count == 2
+
+    _resize_and_wait(qtbot, columns, card_columns.TWO_COLUMN_MIN - 40, 1)
+
+
+def test_one_column_does_not_switch_early(qtbot, columns):
+    columns.resize(card_columns.TWO_COLUMN_MIN - 10, 600)
+    qtbot.wait(100)
+    assert columns.column_count == 1
+
+
+# ---------------------------------------------------------------------------
+# Cards survive
+# ---------------------------------------------------------------------------
+
+def test_cards_are_the_same_objects_after_resizing_back_and_forth(qtbot, columns):
+    before = list(columns.cards)
+    names = [card.objectName() for card in before]
+
+    for width, count in [(1300, 2), (800, 1), (1300, 2), (800, 1)]:
+        _resize_and_wait(qtbot, columns, width, count)
+
+    assert columns.cards == before
+    assert [card.objectName() for card in columns.cards] == names
+    assert all(card is not None for card in columns.cards)
+
+
+def test_values_typed_in_cards_survive_a_resize(qtbot, columns):
+    for number, card in enumerate(columns.cards):
+        card.findChild(QLineEdit, "field_%d" % number).setText("typed %d" % number)
+
+    _resize_and_wait(qtbot, columns, 1300, 2)
+    _resize_and_wait(qtbot, columns, 800, 1)
+
+    for number, card in enumerate(columns.cards):
+        field = card.findChild(QLineEdit, "field_%d" % number)
+        assert field.text() == "typed %d" % number
+
+
+def test_every_card_is_in_exactly_one_column(qtbot, columns):
+    for width, count in [(1300, 2), (800, 1)]:
+        _resize_and_wait(qtbot, columns, width, count)
+        shown = columns.cards_in_column(0) + columns.cards_in_column(1)
+        assert sorted(card.objectName() for card in shown) == sorted(
+            card.objectName() for card in columns.cards
+        )
+
+
+def test_the_tab_order_stays_in_page_order(qtbot, columns):
+    """Moving a card between columns must not change the focus chain."""
+
+    def chain():
+        fields = [
+            card.findChild(QLineEdit, "field_%d" % number)
+            for number, card in enumerate(columns.cards)
+        ]
+        order = []
+        widget = fields[0]
+        for _ in range(200):
+            if widget in fields and widget.objectName() not in order:
+                order.append(widget.objectName())
+            widget = widget.nextInFocusChain()
+        return order
+
+    before = chain()
+    _resize_and_wait(qtbot, columns, 1300, 2)
+    after = chain()
+
+    assert before == after == ["field_%d" % n for n in range(6)]

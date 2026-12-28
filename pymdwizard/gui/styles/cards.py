@@ -1,0 +1,75 @@
+#!/usr/bin/env python
+# -*- coding: utf8 -*-
+"""
+The MetadataWizard (pymdwizard) software was developed by the U.S. Geological
+Survey Fort Collins Science Center.
+
+License:            CC0 1.0 Universal
+                    https://creativecommons.org/publicdomain/zero/1.0/
+
+PURPOSE
+------------------------------------------------------------------------------
+Show a group box as a card: a white block with a rounded border and the title
+as its header.
+
+    set_card(group_box)          make it a card
+    set_card(group_box, False)   back to the plain group box look
+    is_card(group_box)           whether it is a card
+
+NOTES
+------------------------------------------------------------------------------
+A card is a top-level group box of a page with the "card" property set to
+"true". How a card looks is defined only in the application stylesheet
+(light.qss), through rules such as QGroupBox[card="true"]. A group box inside a
+card has no border of its own, so borders are not nested.
+
+The look is opt-in so the pages can be converted one section at a time (phase 6
+of the UI modernization spec). Qt does not re-evaluate a property selector when
+the property changes, so the widget is unpolished and polished again after each
+change, as set_validation does.
+"""
+
+# Non-standard python libraries.
+try:
+    from PyQt5.QtWidgets import QGroupBox
+except ImportError as err:
+    raise ImportError(err, __file__)
+
+PROPERTY = "card"
+
+
+def is_card(widget):
+    """Whether a widget is shown as a card."""
+    return widget.property(PROPERTY) == "true"
+
+
+def set_card(widget, on=True):
+    """
+    Description:
+        Shows a group box as a card, or as a plain group box again.
+
+    Passed arguments:
+        widget (QGroupBox): The group box.
+        on (bool, optional): True for a card (the default).
+
+    Returned objects:
+        None
+
+    Notes:
+        Raises TypeError for a widget that is not a group box, because the card
+        rules in light.qss are for group boxes only.
+    """
+
+    if not isinstance(widget, QGroupBox):
+        raise TypeError("A card is a QGroupBox, not %s" % type(widget).__name__)
+    widget.setProperty(PROPERTY, "true" if on else None)
+    style = widget.style()
+    style.unpolish(widget)
+    style.polish(widget)
+    widget.update()
+
+
+def set_cards(widgets, on=True):
+    """Shows each group box of a list as a card (see set_card)."""
+    for widget in widgets:
+        set_card(widget, on)

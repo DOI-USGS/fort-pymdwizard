@@ -113,6 +113,33 @@ QLabel#sidebar_standard {
     padding: 0 18px 10px 18px;
 }
 
+/* A card: a top-level group box of a page that has the "card" property set
+   (styles.cards.set_card). It is opt-in so the pages can be converted one
+   section at a time. The title is the card's header. A group box inside a card
+   has no border or background of its own, so borders are not nested. These
+   rules come after the general QGroupBox rules, so they win, and before the
+   validation rules, so an error still changes a card's border. */
+QGroupBox[card="true"] {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: 10px;
+    padding: 38px 14px 14px 14px;
+    color: $text;
+}
+QGroupBox[card="true"]::title {
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    left: 14px;
+    top: 10px;
+    padding: 0;
+}
+QGroupBox[card="true"] QGroupBox {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding-top: 22px;
+}
+
 /* Text fields. Fusion draws the resting border of a field in a light gray that
    is about 2.2:1 against white, below the 3:1 needed for a control edge, so
    the border is drawn here. A stylesheet border replaces Fusion's own focus
@@ -220,17 +247,20 @@ QComboBox[validation="active-error"] {
 }
 
 
-QGroupBox[validation="error"] {
+QGroupBox[validation="error"],
+QGroupBox[card="true"] QGroupBox[validation="error"] {
     background-color: $error_bg;
     border: 2px solid $error;
     border-left: 4px solid $error;
 }
-QGroupBox[validation="warning"] {
+QGroupBox[validation="warning"],
+QGroupBox[card="true"] QGroupBox[validation="warning"] {
     background-color: $warning_bg;
     border: 2px solid $warning;
     border-left: 4px solid $warning;
 }
-QGroupBox[validation="active-error"] {
+QGroupBox[validation="active-error"],
+QGroupBox[card="true"] QGroupBox[validation="active-error"] {
     background-color: $error_bg_active;
     border: 2px solid $error;
     border-left: 4px solid $error;
