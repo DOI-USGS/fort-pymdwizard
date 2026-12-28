@@ -184,6 +184,16 @@ def test_main_adds_the_extension_to_a_bare_name(monkeypatch):
     assert written == ["Preview.ui"]
 
 
+def test_committed_ui_files_match_their_ui_files():
+    # A UI_*.py file is generated. If this fails, someone edited a UI_ file by
+    # hand: make the change in the .ui file (Qt Designer) and regenerate with
+    # `python regenerate_ui_files.py <name>.ui`.
+    same, different = regen.check()
+
+    assert different == []
+    assert len(same) > 60
+
+
 def test_main_needs_names_or_a_flag():
     with pytest.raises(SystemExit):
         regen.main([])
