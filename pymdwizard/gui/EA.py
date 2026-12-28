@@ -30,6 +30,7 @@ except ImportError as err:
 try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.gui.wiz_widget import WizardWidget
+    from pymdwizard.gui.styles.tokens import TOKENS
     from pymdwizard.gui.ui_files import UI_EA
     from pymdwizard.gui.detailed import Detailed
     from pymdwizard.gui.ui_files.spellinghighlighter import Highlighter
@@ -38,8 +39,8 @@ except ImportError as err:
 
 
 # Tab text colors for the "+" (add Detailed) and Overview tabs.
-ADD_TAB_COLOR = QColor(0, 110, 0)
-OVERVIEW_TAB_COLOR = QColor(110, 70, 150)
+ADD_TAB_COLOR = QColor(TOKENS["tab_add"])
+OVERVIEW_TAB_COLOR = QColor(TOKENS["tab_overview"])
 
 # Extra thickness (pixels) added to each tab on the left-hand tab strip.
 TAB_EXTRA_THICKNESS = 8
@@ -315,7 +316,6 @@ class EA(WizardWidget):  #
             event.accept()
             return
 
-        self.in_context = True
         menu = QMenu(self)
         tab_action = menu.addAction(action_text)
         action = menu.exec_(event.globalPos())
@@ -325,7 +325,6 @@ class EA(WizardWidget):  #
                 utils.set_text(self.ui.fgdc_eadetcit, "")
             else:
                 self.remove_detailed_at(index)
-        self.in_context = False
 
     def add_detailed(self):
         """

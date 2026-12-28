@@ -50,6 +50,7 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.gui import spdom
+    from pymdwizard.gui.styles.validation import get_validation
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -347,8 +348,10 @@ def test_non_numeric_entry_does_not_raise_ordering_cue(qtbot, mocker):
 def test_set_ns_cue_contract_activate_and_clear(qtbot, mocker):
     """
     _set_ns_cue is the single toggle for the inline cue. Active shows the label,
-    sets _ns_cue_active, and applies the error stylesheet to both N/S fields;
-    inactive hides the label, clears the flag, and resets the stylesheets.
+    sets _ns_cue_active, and marks both N/S fields with the "error" validation
+    state (a property the application stylesheet styles, not a stylesheet on
+    the field); inactive hides the label, clears the flag, and clears the
+    state.
     """
 
     widget = _make_widget(qtbot, mocker)
@@ -357,12 +360,17 @@ def test_set_ns_cue_contract_activate_and_clear(qtbot, mocker):
     widget._set_ns_cue(True)
     assert widget._ns_cue_active is True
     assert widget.ui.ns_order_cue.isHidden() is False
-    assert widget.ui.fgdc_northbc.styleSheet() == spdom.NS_ERROR_FIELD_STYLE
-    assert widget.ui.fgdc_southbc.styleSheet() == spdom.NS_ERROR_FIELD_STYLE
+    assert get_validation(widget.ui.fgdc_northbc) == "error"
+    assert get_validation(widget.ui.fgdc_southbc) == "error"
+    # East and West are never touched, and no stylesheet is set on a field.
+    assert get_validation(widget.ui.fgdc_eastbc) is None
+    assert get_validation(widget.ui.fgdc_westbc) is None
+    assert widget.ui.fgdc_northbc.styleSheet() == ""
+    assert widget.ui.fgdc_southbc.styleSheet() == ""
 
     # Clear the cue.
     widget._set_ns_cue(False)
     assert widget._ns_cue_active is False
     assert widget.ui.ns_order_cue.isHidden() is True
-    assert widget.ui.fgdc_northbc.styleSheet() == ""
-    assert widget.ui.fgdc_southbc.styleSheet() == ""
+    assert get_validation(widget.ui.fgdc_northbc) is None
+    assert get_validation(widget.ui.fgdc_southbc) is None

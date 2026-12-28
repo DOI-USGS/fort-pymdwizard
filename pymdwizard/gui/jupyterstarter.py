@@ -32,7 +32,6 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.core import utils
-    from pymdwizard.gui import wiz_widget
     from pymdwizard.gui.ui_files import UI_jupyterstarter
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -90,9 +89,9 @@ class JupyterStarter(QDialog):
         for dname in self.previous_dnames:
             self.ui.dname.addItem(dname)
 
-        # Apply window icon and style.
+        # Apply the window icon. The look comes from the application
+        # stylesheet.
         utils.set_window_icon(self)
-        self.setStyleSheet(wiz_widget.NORMAL_STYLE)
 
     def build_ui(self):
         """

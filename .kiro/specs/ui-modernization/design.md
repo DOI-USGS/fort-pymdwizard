@@ -47,13 +47,13 @@ New package `pymdwizard/gui/styles/` (not `theme`, which is the keyword widget).
 
 **Failure handling (1.4).** `apply_theme` catches a missing or unreadable `light.qss`, logs a warning, and returns after setting Fusion only.
 
-**Fonts (1.6, 1.7).** `apply_theme` reads `fontfamily` and `fontsize` through the settings helper (3.2), applies `platform_font_pt` for macOS, and calls `QApplication.setFont`. During the transition the generated stylesheet also contains `font-family` and `font-size` rules for the selectors that `NORMAL_STYLE` covers today (QLabel, QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton, QPushButton, QGroupBox). A stylesheet font rule beats a `setFont` call baked into a generated UI file, so widgets with a pinned `Arial` still follow the user's setting until phase 4b removes the pins. After 4b the `font-family` rules are deleted. The stylesheet uses `font-size` and `font-weight`, never the `font:` shorthand, so it doesn't reset the family.
+**Fonts (1.6, 1.7).** `apply_font(app)` reads `fontfamily` and `fontsize` through `get_font_settings()`, applies `platform_font_pt` for macOS, calls `QApplication.setFont`, and sets the application stylesheet again. `apply_theme(app)` (Fusion, palette, then `apply_font`) runs once at startup. The stylesheet carries the font too: `light.qss` has the `NORMAL_STYLE` rules for QGroupBox, QLabel, QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton and QPushButton, with `$font_family`, `$font_pt` and `$font_pt_plus` (the size plus 3, for group box titles) filled in from the settings. A stylesheet font rule beats a `setFont` call baked into a generated UI file (53 of the 71 UI files pin fonts that way), so widgets with a pinned `Arial` still follow the user's setting until phase 4b removes the pins. After 4b the font rules are deleted. The rules keep the `font:` shorthand `NORMAL_STYLE` used, so labels and fields look as before (the shorthand also resets weight and style, which the old look relied on). Qt advises against changing an application stylesheet while the program runs, because parts of the old one can be left behind; that happens when rules are removed, and here the same rules are set again with only the font values different. `tests/test_styles.py` changes the font with widgets open, and back again, to check this.
 
-**Settings dialog.** `Settings.save_settings` calls `apply_theme(QApplication.instance())` in place of `metadata_root.set_stylesheet(recursive=True)`.
+**Settings dialog.** `Settings.save_settings` calls `apply_font(QApplication.instance())`. The recursive `metadata_root.set_stylesheet(recursive=True)` call was removed in 3b.
 
-**Hover and focus (1.5).** `QGroupBox:hover` and `*:focus` rules replace `enterEvent`/`leaveEvent`. `WizardWidget.set_stylesheet()` stays as a method that no longer sets a stylesheet, so subclasses and tests that call it keep working. `NORMAL_STYLE` and `FOCUS_STYLE` remain defined until `jupyterstarter.py` (which applies `NORMAL_STYLE` directly) is converted, then are deleted.
+**Hover and focus (1.5).** A `QGroupBox:hover` rule replaces `enterEvent`/`leaveEvent` (the old swap raised the border opacity of every group box in the widget the mouse was in; the rule does it for the group box under the mouse). `WizardWidget.set_stylesheet()` stays as a method, so subclasses and tests that call it keep working. It clears the widget's own stylesheet instead of setting one, because a stylesheet set by a generated UI file would otherwise win over the application stylesheet. `NORMAL_STYLE`, `FOCUS_STYLE`, `ERROR_STYLE`, `ERROR_FOCUS_STYLE`, `BUTTON_PADDING` and every `in_context` flag are deleted, and `jupyterstarter.py` no longer applies `NORMAL_STYLE`. The `*:focus` rule for controls other than text fields is part of phase 6.
 
-**macOS.** The macOS-only removal of `QPushButton` padding (`BUTTON_PADDING`) exists because native buttons turn flat when a box property is set. Fusion draws every button itself, so the workaround is no longer needed. Fusion will change the look of Mac controls from native Aqua to Fusion. Phase 1 (prototype) checks this on a Mac before it's committed to.
+**macOS.** The macOS-only removal of `QPushButton` padding (`BUTTON_PADDING`) existed because native buttons turn flat when a box property is set. Fusion draws every button itself, so the workaround is gone and the padding applies on macOS too. This is not yet checked on a Mac (tasks 1.2 and 1.4 are deferred).
 
 **Contrast (11.1).** `tests/test_styles.py` computes WCAG contrast for each text/background token pair and each border/background pair and fails below 4.5:1 or 3:1. Tokens are chosen to pass; the test keeps them passing.
 
@@ -106,7 +106,7 @@ Identification stays one entry (Requirement 6). The sidebar takes its entries fr
 - Entity and Attribute has no jump bar (7.6).
 - Jump bar buttons are checkable `QToolButton`s with an accessible name (11.3) and keyboard focus.
 
-**Sizes (7.7).** Several widgets set fixed minimum sizes (`fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH`, `resize()` with `EXPANDED_HEIGHT`). Phase 4c relaxes those per section, with a screenshot check at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`).
+**Sizes (7.7).** Several widgets set fixed minimum sizes (`fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH`, `resize()` with `EXPANDED_HEIGHT`). Each section's merge request in phase 6 relaxes those for its own page (this was a separate phase 4c until 2026-12-14), with a screenshot check at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`).
 
 **Two columns on wide windows (7.8).** A small container widget holds the page's cards and moves them between two column layouts when its width crosses 1060 px (checked in `resizeEvent`, applied through a zero-delay timer). Cards are moved, not recreated, so values and widget identity are untouched. The phase 1 prototype (`ui_prototype.py`, class `CardColumns`) shows this working. The prototype puts each card in the shorter column. The real version fills the left column with the first half of the cards in page order, then the right column, so reading order and Tab order stay in page order. The jump bar's "current card" test uses the lowest card top at or above the viewport top, because with two columns the card tops are not in list order. Scrolling to a card works the same in both layouts.
 
@@ -115,20 +115,29 @@ Identification stays one entry (Requirement 6). The sidebar takes its entries fr
 ### 3.5 Validation, inline messages and Problems panel (Requirements 4, 8, 10)
 
 **Property-based highlighting (Req. 4).**
-`highlight_error`, `highlight_attr`, `highlight_tab` and `clear_validation` call `set_validation(widget, state)` instead of `setStyleSheet`. The three stylesheet cases become theme rules:
+`highlight_error`, `highlight_attr`, `highlight_tab` and `clear_validation` call `set_validation(widget, state)` instead of `setStyleSheet` (built in phase 3c). The rules are in `light.qss`, one group per widget type, with the tokens `error`, `error_bg`, `error_bg_active`, `warning` and `warning_bg`:
 
 ```
-QWidget[validation="error"]        { background: $error_bg; border: 2px solid $error_border; }
-QWidget[validation="active-error"] { background: $error_bg_active; border: 4px solid $error_border_active; }
-QFrame[validation="error"]         { ... }            /* fgdc_attr frame */
-QTabWidget[validation="error"] QTabBar { background: $error_tab; }
+QWidget[validation="error"]        { background-color: $error_bg; }       /* containers */
+QLineEdit[validation="error"], QTextEdit[...], QPlainTextEdit[...]
+                                   { background: $error_bg; border: 1px solid $error;
+                                     border-left: 4px solid $error; padding: 1px 3px 1px 0px; }
+QLineEdit[validation="active-error"] ... { border: 2px solid $error; border-left: 4px solid $error;
+                                           padding: 0px 2px 0px 0px; }
+QLineEdit[validation="error"]:focus ...  { border: 2px solid $focus; border-left: 4px solid $error; ... }
+QComboBox[validation="error"], QGroupBox[validation="error"]  { tint, border, 4 px left bar }
+QFrame[validation="error"]         { border: 2px solid $error; }          /* fgdc_attr frame */
+QTabWidget[validation="error"] QTabBar { background-color: $error_bg_active; qproperty-drawBase: 0; }
+QLabel[validation="error"]         { color: $error; }                     /* the North/South note */
 ```
 
-The type-selector forms match only the widget that carries the property, not its descendants, so unlike `QWidget#name` there is no accidental cascade. `set_validation` calls `style().unpolish(w); style().polish(w)` because Qt does not re-evaluate property selectors on its own. The same function handles the north/south cue in `spdom.py` (`NS_ERROR_FIELD_STYLE`), which becomes `set_validation(field, "error")`, and the unknown-keyword highlight in `theme.py`. `tests/test_spdom.py` changes from comparing stylesheet strings to checking the `validation` property.
+The type-selector forms match only the widget that carries the property, not its descendants, so unlike `QWidget#name` there is no accidental cascade. A text field keeps its size in every state: the wider left edge replaces the same amount of padding, which a test checks on rendered pixels. `set_validation` calls `style().unpolish(w); style().polish(w)` because Qt does not re-evaluate property selectors on its own, rejects a state it has no rule for (`ValueError`), and for a tab widget also re-polishes its tab bar. The same function handles the north/south cue in `spdom.py` (`NS_ERROR_FIELD_STYLE`, deleted) and the unknown-keyword highlight in `theme.py` (`UNKNOWN_TERM_STYLE`, deleted; the field's earlier state is remembered and restored, so an FGDC error on the same field is not lost). `tests/test_spdom.py` checks the `validation` property instead of stylesheet strings.
 
-Because the theme sheet is no longer swapped on hover (3.1), the highlight survives hovering. `apply_opacity_effect(line_edit, 0.95)` in `highlight_error` is not undone by `clear_validation` today; it is removed, because the accent bar and message replace it. How the new highlighting looks is reviewed once it exists (open decision 4).
+Because the theme sheet is no longer swapped on hover (3.1), the highlight survives hovering (tested). `apply_opacity_effect(line_edit, 0.95)` in `highlight_error`, which `clear_validation` never undid, is deleted, because the accent bar and message replace it. The look was reviewed on a validated record (open decision 4): the tokens were kept as they are.
 
-**Accent bar (4.5).** For `error` and `active-error`, the stylesheet adds a thick left edge in the error color in addition to the tint, so state is not color-only.
+**Combo boxes.** A combo box in a state is drawn by the stylesheet, and any rule for `QComboBox::drop-down` makes Qt drop the arrow completely (measured: 0 arrow pixels, against 24 for a plain combo box). So the drop-down is left unstyled. The arrow stays, with a small dark mark beside it where Fusion's drop-down frame meets the box. A clean look needs a chevron icon file for `::down-arrow` (phase 8).
+
+**Accent bar (4.5).** For `error`, `warning` and `active-error`, the stylesheet adds a 4 px left edge in the state's color in addition to the tint, so state is not color-only. A tab widget's tab bar is tinted only.
 
 **Inline messages (8.1).** `styles/validation.py` also provides `show_message(widget, text)` and `clear_message(widget)`. A small row (an icon, then a `QLabel` with object name `validation_message`, role-styled; the icon is an alert circle for errors and a triangle for warnings) is inserted directly after the widget in its parent layout:
 - `QBoxLayout`: `insertWidget(index + 1, label)`.
@@ -166,7 +175,7 @@ Plan:
 - Phase 4a adds a regeneration script (location to be chosen, for example next to the `.ui` files) that runs from `ui_files/` so icon paths stay relative. For each differing file, the hand edit is either moved into the `.ui` file or into the Python widget class (for example, the `QWebView` fallback goes into `Preview.py`), then regenerated. Regeneration commits contain only regeneration.
 - `UI_Taxonomy.py` and `UI_taxonomy.py` are one file on Windows. The workspace rule applies: both index entries must carry the same blob after any change.
 - Phase 4b removes `QFont("Arial")` pins and per-widget font stylesheets from `.ui` files, and replaces bold or italic with a `class` property styled by the theme.
-- Phase 4c adjusts size constraints, one section per merge request.
+- Size constraints are adjusted in each section's phase 6 merge request (formerly phase 4c).
 
 ### 3.8 Continuous integration (Requirement 12)
 

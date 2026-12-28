@@ -31,6 +31,8 @@ except ImportError as err:
 try:
     from pymdwizard.core import (utils, xml_utils, thesaurus_utils)
     from pymdwizard.gui.keywords_repeater import KeywordsRepeater
+    from pymdwizard.gui.styles.validation import (get_validation,
+                                                  set_validation)
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -39,13 +41,8 @@ except ImportError as err:
 USGS_THESAURUS = thesaurus_utils.USGS_THESAURUS_NAME
 USGS_HINT = "Keywords must be terms from the USGS Thesaurus."
 
-# Highlight for a keyword the USGS Thesaurus does not recognize. Same colors
-# as the regular (non-selected) FGDC validation highlight in MainWindow.
-UNKNOWN_TERM_STYLE = (
-    "QPlainTextEdit#{name} {{"
-    " background-color: rgb(254, 226, 226);"
-    " border: 2px solid rgb(248, 113, 113); }}"
-)
+# A keyword the USGS Thesaurus does not recognize is marked with the "error"
+# validation state, the same look as an FGDC validation error.
 UNKNOWN_TERM_TOOLTIP = (
     "<b>Not a USGS Thesaurus term</b><br/>"
     '"{term}" is not a term in the USGS Thesaurus. Use '
@@ -405,8 +402,9 @@ class Theme(KeywordsRepeater):  #
         line = kw.added_line
         if not getattr(kw, "unknown_term_flagged", False):
             kw.tooltip_before_flag = line.toolTip()
+            kw.validation_before_flag = get_validation(line)
         kw.unknown_term_flagged = True
-        line.setStyleSheet(UNKNOWN_TERM_STYLE.format(name=line.objectName()))
+        set_validation(line, "error")
         line.setToolTip(UNKNOWN_TERM_TOOLTIP.format(term=term))
 
     def clear_unknown_term(self, kw):
@@ -429,7 +427,10 @@ class Theme(KeywordsRepeater):  #
         if not getattr(kw, "unknown_term_flagged", False):
             return
 
-        kw.added_line.setStyleSheet("")
+        # Back to the state the field had before it was flagged (None, or an
+        # FGDC validation error that was set on it).
+        set_validation(kw.added_line,
+                       getattr(kw, "validation_before_flag", None))
         kw.added_line.setToolTip(getattr(kw, "tooltip_before_flag", ""))
         kw.unknown_term_flagged = False
 

@@ -193,6 +193,18 @@ def isolated_settings(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# Application look (style, palette, font, stylesheet)
+# ---------------------------------------------------------------------------
+#
+# There is deliberately no fixture that applies the theme to the shared test
+# application. QApplication.setStyle and setStyleSheet re-polish every widget
+# that exists, and in a full session the earlier tests have left thousands of
+# widgets alive, so applying the theme there took minutes and then crashed on
+# the CI runner (access violation). tests/test_styles.py runs those tests in a
+# fresh process instead (_run_in_fresh_app).
+
+
+# ---------------------------------------------------------------------------
 # File Geodatabase fixture
 # ---------------------------------------------------------------------------
 

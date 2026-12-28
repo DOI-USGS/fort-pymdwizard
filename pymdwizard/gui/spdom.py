@@ -39,17 +39,10 @@ try:
     from pymdwizard.core import (utils, xml_utils, spatial_utils)
     from pymdwizard.core.xml_utils import xml_node
     from pymdwizard.gui.wiz_widget import WizardWidget
+    from pymdwizard.gui.styles.validation import set_validation
     from pymdwizard.gui.ui_files import UI_spdom
 except ImportError as err:
     raise ImportError(err, __file__)
-
-
-# QSS applied to the North/South QLineEdits to signal an inverted North/South
-# ordering (North < South) via a distinct border/background. Used by the
-# non-modal inline cue in Spdom._set_ns_cue; cleared by resetting to "".
-NS_ERROR_FIELD_STYLE = (
-    "QLineEdit { border: 1px solid #c0392b; background-color: #fdecea; }"
-)
 
 
 class SslTrustingWebEnginePage(QWebEnginePage):
@@ -291,7 +284,7 @@ class Spdom(WizardWidget):
         self.ui.ns_order_cue = QLabel(self.ui.fgdc_bounding)
         self.ui.ns_order_cue.setObjectName("ns_order_cue")
         self.ui.ns_order_cue.setWordWrap(True)
-        self.ui.ns_order_cue.setStyleSheet("QLabel { color: #c0392b; }")
+        set_validation(self.ui.ns_order_cue, "error")  # red text
         self.ui.ns_order_cue.hide()
         self.ui.verticalLayout.addWidget(self.ui.ns_order_cue)
 
@@ -884,10 +877,11 @@ class Spdom(WizardWidget):
             None
 
         Workflow:
-            1. When active, apply NS_ERROR_FIELD_STYLE to the North and South
-               fields and show the status label with the ordering message.
-            2. When inactive, restore the North and South field styling and
-               hide the status label.
+            1. When active, mark the North and South fields with the
+               "error" validation state and show the status label with the
+               ordering message.
+            2. When inactive, clear the validation state of the North and
+               South fields and hide the status label.
             3. Update the self._ns_cue_active flag.
 
         Notes:
@@ -898,15 +892,15 @@ class Spdom(WizardWidget):
 
         if active:
             # Highlight the North/South fields and show the status label.
-            self.ui.fgdc_northbc.setStyleSheet(NS_ERROR_FIELD_STYLE)
-            self.ui.fgdc_southbc.setStyleSheet(NS_ERROR_FIELD_STYLE)
+            set_validation(self.ui.fgdc_northbc, "error")
+            set_validation(self.ui.fgdc_southbc, "error")
             self.ui.ns_order_cue.setText(
                 "North must be greater than or equal to South.")
             self.ui.ns_order_cue.show()
         else:
             # Restore normal styling and hide the status label.
-            self.ui.fgdc_northbc.setStyleSheet("")
-            self.ui.fgdc_southbc.setStyleSheet("")
+            set_validation(self.ui.fgdc_northbc, None)
+            set_validation(self.ui.fgdc_southbc, None)
             self.ui.ns_order_cue.hide()
 
         self._ns_cue_active = active

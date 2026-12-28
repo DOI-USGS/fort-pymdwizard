@@ -16,7 +16,9 @@ file's name.
 
 NOTES
 ------------------------------------------------------------------------------
-+ The widget.setStyleSheet does not support rgba for highlights (only rgb).
++ Validation highlighting sets a "validation" property on the widget
+  (styles/validation.py). What each state looks like is in the application
+  stylesheet (styles/light.qss); no stylesheet is set on the widget.
 """
 
 # Standard python libraries.
@@ -62,15 +64,12 @@ try:
         QApplication,
         QDialog,
         QFileDialog,
-        QGraphicsOpacityEffect,
         QLabel,
-        QLineEdit,
         QMainWindow,
         QMessageBox,
         QSplashScreen,
         QTabWidget,
         QVBoxLayout,
-        QWidget,
     )
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -86,6 +85,9 @@ try:
     from pymdwizard.gui.Preview import Preview
     from pymdwizard.gui.sb_locator import SBLocator
     from pymdwizard.gui.settings import Settings
+    from pymdwizard.gui.styles import apply_theme
+    from pymdwizard.gui.styles.tokens import TOKENS
+    from pymdwizard.gui.styles.validation import set_validation
     from pymdwizard.gui.ui_files import UI_MainWindow
     from pymdwizard.gui.wiz_widget import WizardWidget
 except ImportError as err:
@@ -108,19 +110,6 @@ def qwidget_is_valid(widget) -> bool:
         return True
     except RuntimeError:
         return False
-
-
-def apply_opacity_effect(target: QWidget, opacity_value: float) -> None:
-    """
-    Apply a QGraphicsOpacityEffect to the target widget (0.0–1.0).
-    """
-    if isinstance(target, QWidget):
-        try:
-            effect = QGraphicsOpacityEffect(target)
-            effect.setOpacity(opacity_value)
-            target.setGraphicsEffect(effect)
-        except RuntimeError:
-            pass
 
 
 class SpinnerDialog(QDialog):
@@ -834,7 +823,7 @@ class PyMdWizardMainForm(QMainWindow):
     # Every block sets its bottom margin to 0. Qt gives <p> and <li> default
     # bottom margins, which otherwise open uneven gaps. Spacing is controlled
     # only by margin-top: large between sections, smaller between bullets.
-    _MUTED = "color:#6b6b6b;"
+    _MUTED = "color:%s;" % TOKENS["note_muted"]
     _INTRO_STYLE = "margin-top:0px; margin-bottom:0px;"
     _SECTION_STYLE = "margin-top:16px; margin-bottom:0px;"
     _LIST_STYLE = "margin-top:2px; margin-bottom:0px;"
@@ -1588,7 +1577,7 @@ class PyMdWizardMainForm(QMainWindow):
             if widget.objectName() in ["metadata_root", "fgdc_metadata"]:
                 continue
             try:
-                widget.setStyleSheet("")  # clear highlight
+                set_validation(widget, None)  # clear highlight
                 shortname = widget.objectName().replace("fgdc_", "")
                 if shortname and shortname[-1].isdigit():
                     shortname = shortname[:-1]
@@ -1696,7 +1685,7 @@ class PyMdWizardMainForm(QMainWindow):
                 "<p><b>{count} {plural} found in this record.</b></p>"
                 "<p>Each error is:</p>"
                 "<ul>"
-                "<li>highlighted in <span style='color:red;'>red</span> "
+                "<li>highlighted in <span style='color:{error};'>red</span> "
                 "in the form, and</li>"
                 "<li>listed in the Validation Errors window that will "
                 "open once you close this one.</li>"
@@ -1706,7 +1695,8 @@ class PyMdWizardMainForm(QMainWindow):
                 "<p><i>Note: some highlighted errors may be in collapsed "
                 "items, scrolled out of view, or on a tab that is not "
                 "currently selected.</i></p>"
-            ).format(count=error_count, plural=plural)
+            ).format(count=error_count, plural=plural,
+                     error=TOKENS["error"])
             QMessageBox.warning(self, "Validation", msg)
             self.error_list_dialog.show()
             self.error_list_dialog.raise_()
@@ -1824,27 +1814,15 @@ class PyMdWizardMainForm(QMainWindow):
         ]:
             self.highlight_tab(widget)
 
-        color = "rgb(255, 205, 210)" if superhot else "rgb(254, 226, 226)"  # Darker pink when clicked
-        lw = "border: 4px solid rgb(185, 28, 28);" if superhot else "border: 2px solid rgb(248, 113, 113);"
-        # Active (superhot): darker background + thick dark red border / Regular: lighter red border
+        # The error the user clicked in the error list (superhot) is shown
+        # more strongly. What each state looks like is in the application
+        # stylesheet (styles/light.qss).
+        state = "active-error" if superhot else "error"
 
         try:
             widget.setToolTip(f"<b>Validation error</b><br/>{error_msg}")
             if widget.objectName() not in ["metadata_root", "fgdc_metadata"]:
-                widget.setStyleSheet(
-                    f"""
-                QWidget#{widget.objectName()} {{
-                    background-color: {color};
-                    {lw}
-                }}
-                """
-                )
-
-                # soften text fields if present
-                line_edit = widget.findChild(QLineEdit)
-                if line_edit:
-                    apply_opacity_effect(line_edit, 0.95)
-
+                set_validation(widget, state)
                 self.error_widgets.append(widget)
         except RuntimeError:
             pass
@@ -1879,13 +1857,7 @@ class PyMdWizardMainForm(QMainWindow):
 
             error_msg = "Validation error in hidden contents, click or scroll to show"
             widget_parent.setToolTip(error_msg)
-            widget_parent.setStyleSheet(
-                f"""
-    QFrame#{attr_frame.objectName()} {{
-    border: 2px solid red;
-    }}
-                """
-            )
+            set_validation(widget_parent, "error")
 
             self.error_widgets.append(parent_of_attr)
         except RuntimeError:
@@ -1917,14 +1889,7 @@ class PyMdWizardMainForm(QMainWindow):
         error_msg = "Validation error in hidden contents, click or scroll to show"
         try:
             widget_parent.setToolTip(error_msg)
-            widget_parent.setStyleSheet(
-                """
-    QTabBar {
-        background-color: rgb(225, 67, 94);
-        qproperty-drawBase:0;
-    }
-                """
-            )
+            set_validation(widget_parent, "error")
 
             self.error_widgets.append(widget_parent)
         except RuntimeError:
@@ -2344,6 +2309,10 @@ def launch_main(xml_fname=None, introspect_fname=None, env_cache=None):
     # Copy the settings saved by an earlier release into the unversioned
     # store, before any widget reads a setting.
     utils.migrate_settings()
+
+    # Fusion style, palette, font and stylesheet. After the settings are
+    # migrated (the font comes from them) and before any window is built.
+    apply_theme(app)
 
     splash = show_splash(__version__)
     app.processEvents()

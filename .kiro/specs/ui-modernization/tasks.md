@@ -5,7 +5,8 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 ## Conventions for every task
 
 - Each numbered phase is one or more merge requests into `feature/ui-modernization`. Branch each from `feature/ui-modernization` with a name such as `feature/ui-<topic>`.
-- Before a merge request: run the full test suite (it must still show 228 passed or more, 0 failed; 228 passed and 11 skipped is the baseline from the first GitLab pipeline on 2026-12-11), add tests for new behavior in the existing `tests/test_<module>.py` for that module, update `CHANGES.txt`, and add before and after screenshots to the description for visual changes (Windows, plus macOS where noted).
+- **The full suite runs in the GitLab pipeline, not locally** (changed 2026-12-14). While developing, run only the tests for the module you changed (for example `pytest tests/test_utils.py -k settings`). Before merging into `feature/ui-modernization`: start the runner (`gitlab-runner.exe run` in `C:\Users\tnorkin\GitLab-Runner`), push the branch, and wait until the `pytest-windows` job shows green. It must show 0 failed and no fewer passed tests than the previous run (228 passed and 11 skipped was the baseline from the first pipeline on 2026-12-11; the count rises as tests are added). The pipeline skips tests marked `network`; the full run that includes them is done once, locally, before the release (task 10.5). Then merge either through a GitLab merge request, or with `git merge --ff-only` and a push, as was done for phase 2.
+- Also before a merge request: add tests for new behavior in the existing `tests/test_<module>.py` for that module, update `CHANGES.txt`, and add before and after screenshots to the description for visual changes (Windows, plus macOS where noted).
 - The XML a record produces must not change. The invariance test from phase 0 runs in every merge request.
 - Commit messages are shown to the user for approval before committing. Stage files by name.
 - A commit that touches `UI_Taxonomy.py` / `UI_taxonomy.py` follows the two-index-entry procedure in the workspace workflow rule.
@@ -40,29 +41,35 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 ## Phase 3: Styling infrastructure
 
 ### 3a Styles package [R1.1 to R1.4, R11.1, R11.2]
-- [ ] 3a.1 Create `pymdwizard/gui/styles/` with `tokens.py`, `light.qss` (template), and `apply_theme(app)`. Set Fusion, build the stylesheet from tokens, apply the font from the user's settings (with `platform_font_pt`), set the application font.
-- [ ] 3a.2 Include transitional `font-family` and `font-size` rules for the selectors that `NORMAL_STYLE` covers, so pinned fonts still follow the Settings dialog.
-- [ ] 3a.3 Handle a missing or unreadable stylesheet: log a warning, keep Fusion defaults, do not crash.
-- [ ] 3a.4 Call `apply_theme` from `launch_main`. Add a `themed_app` fixture to `conftest.py` for tests that need it.
-- [ ] 3a.5 Add `*:focus` and `QGroupBox:hover` rules.
-- [ ] 3a.6 Make the Settings dialog call `apply_theme` instead of `metadata_root.set_stylesheet(recursive=True)`.
-- [ ] 3a.7 Tests in `tests/test_styles.py`: missing stylesheet does not raise; token contrast pairs meet 4.5:1 and 3:1; the font setting reaches widgets.
+Changed 2026-12-14 after reviewing the approach against Qt's guidance and testing it: the colors come from a `QPalette` (not only the stylesheet); the application stylesheet is set once at startup and is never changed while the program runs (Qt warns this can leave parts of the old sheet behind), so nothing in it depends on a user setting; a font change goes through `apply_font(app)` (`QApplication.setFont`). The stylesheet in this phase holds only the tooltip and text-field rules, because Fusion draws a text field's resting border at about 2.2:1 against white, below the 3:1 target. Cards, group boxes and buttons are styled in phase 6.
+
+- [x] 3a.1 Create `pymdwizard/gui/styles/` with `tokens.py`, `light.qss` (template), and `apply_theme(app)`. Sets the Fusion style, the palette from the tokens, the font (`apply_font`, with `platform_font_pt`) and the stylesheet. Combo boxes keep Fusion's border until the chevron icon exists (phase 6 or 8). (Done 2026-12-14.)
+- [x] 3a.2 ~~Transitional `font-family` and `font-size` rules in the stylesheet.~~ Dropped: `NORMAL_STYLE` already applies the user's font inside every `WizardWidget`, and font rules in the application stylesheet would have to be changed at runtime, which Qt advises against.
+- [x] 3a.3 Handle a missing or unreadable stylesheet: log a warning, keep Fusion and the palette, do not crash. (Done 2026-12-14; two tests.)
+- [x] 3a.4 Call `apply_theme` from `launch_main`, after `migrate_settings()`. Add `themed_app` and `app_look_restored` fixtures to `conftest.py` for tests that need the theme (they restore the style, palette, font and stylesheet of the shared test application). (Done 2026-12-14.)
+- [x] 3a.5 Focus indicator for text fields: a 2 px focus-colored border with 1 px less padding, so the field keeps its size (28 px at Arial 9 pt, against 27 px native and 30 px plain Fusion). `QGroupBox:hover` and the focus rules for other controls move to 3b and phase 6, where `NORMAL_STYLE` is removed.
+- [x] 3a.6 The Settings dialog calls `apply_font(app)` and keeps `metadata_root.set_stylesheet(recursive=True)`. Replacing the latter would stop a font change reaching the existing widgets; it is removed in 3b.
+- [x] 3a.7 Tests: `tests/test_styles.py` (tokens are valid colors, every contrast pair meets 4.5:1 or 3:1, no unfilled placeholder, a missing or unreadable stylesheet does not stop the theme, the palette and font are applied, a focused text field keeps its height) and `tests/test_settings.py` (2: saving applies the font; a rejected save changes nothing). **The first version failed the GitLab pipeline** (pipeline 880694, job 2436643: access violation, `-1073741819`, at 54% of the run, in `apply_theme` called by my `themed_app` fixture). Cause: the fixture applied the theme to the shared test application, which by then held about 2,600 widgets left by earlier tests (8 main windows, 2,272 frames, 182 menus). `QApplication.setStyle` and `setStyleSheet` re-polish every widget that exists, which took minutes and then crashed. The app is not affected: it applies the theme once at startup, before any widget exists. Fix: every test that changes the application's look now runs in a fresh process (`_run_in_fresh_app` in `tests/test_styles.py`), and the `themed_app` and `app_look_restored` fixtures are deleted from `conftest.py`. The style tests take 32 s; the full suite takes 305 s and passes locally (275 tests, 0 failed, 11 skipped).
+- [x] 3a.8 Before and after screenshots on Windows (all six sections, 1300×700, Polar Bears record, default settings). Layout unchanged on every page. Visible changes: Fusion scroll bars and radio buttons, darker rounded text-field borders, a lighter page background. The clipped "dd ScienceBase Inf" button and "Remo" button on Distribution are in the "before" images too. First Mac screenshots still to do.
 
 ### 3b Remove per-widget stylesheet swapping [R1.5, R1.6]
-- [ ] 3b.1 Make `WizardWidget.set_stylesheet()` stop calling `setStyleSheet`, keeping the method for callers. Delete the `enterEvent`/`leaveEvent` style swap and the `in_context` dependence on it.
-- [ ] 3b.2 Convert `jupyterstarter.py` (applies `NORMAL_STYLE` directly), then delete `NORMAL_STYLE`, `FOCUS_STYLE`, `ERROR_STYLE`, `ERROR_FOCUS_STYLE` and the macOS button workaround.
-- [ ] 3b.3 Compare before and after screenshots for every section (Windows and macOS). Fix anything that lost its look.
+Changed 2026-12-14. The stylesheet font rules that 3a dropped are back, because removing `NORMAL_STYLE` would otherwise stop the Font Size setting reaching widgets whose font is pinned with `setFont` in the generated UI files (175 `setFont` calls, 155 of them setting a family, in 53 of 71 UI files). A stylesheet font rule beats `setFont`. So `light.qss` carries the `NORMAL_STYLE` rules with the font from the settings, and `apply_font()` sets the application stylesheet again after a font change, with the same rules and only the font values different. The font rules are deleted in phase 4b. Also: `set_stylesheet()` now clears the widget's own stylesheet (it does not do nothing), because a stylesheet set by a generated UI file would otherwise come back and win over the application stylesheet.
+
+- [x] 3b.1 `WizardWidget.set_stylesheet()` clears the widget's own stylesheet and is kept for callers. The `enterEvent`/`leaveEvent` style swap and every `in_context` flag (also in `attributes.py`, `EA.py`, `mdattr.py`, which only the removed `leaveEvent` read) are deleted. The hover look is a `QGroupBox:hover` rule. (Done 2026-12-14.)
+- [x] 3b.2 `jupyterstarter.py` no longer applies `NORMAL_STYLE`. `NORMAL_STYLE`, `FOCUS_STYLE`, `ERROR_STYLE`, `ERROR_FOCUS_STYLE` and `BUTTON_PADDING` (the macOS button workaround) are deleted. (Done 2026-12-14. The button padding now applies on macOS too, because Fusion draws the buttons; this needs the Mac check.)
+- [x] 3b.3 Windows screenshots for every section compared pixel by pixel with the 3a set: Data Quality and Metadata Reference identical; Identification, Entity and Attribute and Distribution differ only in the scroll bar or status bar (a few hundred pixels); Spatial differs only inside the live map. The Settings dialog renders correctly. Mac screenshots still to do.
+- [x] 3b.4 Tests: `tests/test_wiz_widget.py` (6: no enter or leave override, the style strings are gone, `set_stylesheet` clears, `platform_font_pt`) and more in `tests/test_styles.py` (the stylesheet carries the font, the font family cannot break out of its quotes, the font overrides a `setFont`, a font change reaches open and new widgets and back again, a bad size and no saved font). The full suite passes locally with 3a and 3b together (275 tests, 0 failed, 11 skipped, 305 s).
 
 ### 3c Validation through widget properties [R4]
-- [ ] 3c.1 Add `styles/validation.py` with `set_validation(widget, state)` (property plus unpolish and polish). Add the `validation` rules to `light.qss`, including an accent bar so state is not color only.
-- [ ] 3c.2 Change `highlight_error`, `highlight_attr`, `highlight_tab` and `clear_validation` in `MainWindow.py` to use it. Remove the opacity effect.
-- [ ] 3c.3 Change `spdom.py` (north/south cue) and `theme.py` (unknown keyword) to use it.
-- [ ] 3c.4 Update `tests/test_spdom.py` to check the property instead of the stylesheet string. Add tests: set, clear, no `setStyleSheet` left in the highlight functions, state survives a mouse enter.
-- [ ] 3c.5 Review how the new highlighting looks and adjust the tokens.
+- [x] 3c.1 `styles/validation.py` has `set_validation(widget, state)` (the property, then unpolish and polish; a tab widget also re-polishes its tab bar; an unknown state raises `ValueError`) and `get_validation(widget)`. The `validation` rules are in `light.qss` for text fields, combo boxes, group boxes, frames, tab widgets and labels, each with a 4 px accent bar on the left edge in addition to the tint, so state is not color only. A text field keeps its size in every state (a wider left edge replaces the same amount of padding), and a field with an error and the focus keeps the bar and shows the focus color on its other edges. (Done 2026-12-14.)
+- [x] 3c.2 `highlight_error`, `highlight_attr`, `highlight_tab` and `clear_validation` in `MainWindow.py` use it. The opacity effect (`apply_opacity_effect`, which was never undone) is removed. (Done 2026-12-14.)
+- [x] 3c.3 `spdom.py` (the North and South cue, and its message label) and `theme.py` (a keyword the USGS Thesaurus does not know) use it. `NS_ERROR_FIELD_STYLE` and `UNKNOWN_TERM_STYLE` are deleted. `theme.py` remembers the state a field had before it was flagged and restores it, so an FGDC error on the same field is not lost. (Done 2026-12-14.)
+- [x] 3c.4 `tests/test_spdom.py` checks the property. New tests: `tests/test_styles.py` (set, clear, a bad state, re-polish, no `setStyleSheet` in the seven functions, every state has a rule, and in a fresh process the rendered pixels: accent bar and tint for each of 3 field types and 3 states, no change in field size, the focus border over an error, survival of the mouse entering and leaving a section, clearing, group box and frame), `tests/test_theme.py` (4), and 2 in `tests/test_mainwindow.py` (validation marks real widgets and clearing resets them; the clicked error is `active-error`). (Done 2026-12-14.)
+- [x] 3c.5 Reviewed on a validated record (37 errors): the tint, the dark red border and the left bar are clear, field sizes are unchanged. Tokens unchanged. Known and left for phase 7: a validation error on a container such as the Distribution page tints the whole container, as before; the inline message beside the field (R8.1) is not there yet; a combo box in a state has the left bar, rounded corners and the tint, and keeps its drop-down arrow, with a small dark mark beside the arrow where Fusion's drop-down frame meets the box. Measured: any rule for `QComboBox::drop-down` (a plain background, or a border on one side) makes Qt drop the arrow completely, so the drop-down is left unstyled until a chevron icon file exists for `::down-arrow` (phase 8); not checked on a Mac. The tab bar of a tab widget with an error is tinted only, with no bar.
 
 ### 3d Remaining colors [R1.3]
-- [ ] 3d.1 Move the remaining hard-coded colors in `gui/*.py` into tokens.
-- [ ] 3d.2 Add a script (kept outside the repo or in `tools/` if you want it kept) that lists every remaining `setStyleSheet` in `gui/*.py` and in `UI_*.py`, so phase 4 knows what is left.
+- [x] 3d.1 Every color in `gui/*.py` (outside `styles/` and the generated `ui_files/`) is a token in `gui/styles/tokens.py`: the "+" and Overview tab colors (`tab_add`, `tab_overview`), the help and validation explanation gray (`note_muted`, kept at its old value `#6B6B6B`, not the `muted` token, so nothing on screen changes), the validation red in the help text (`error`), the drag picture's red text and shade (`drag_label`, `drag_shade`), the required-field asterisk (`required_marker`, kept at `#55AAFF`), the thesaurus link (`link`), and the Preview page background (`surface`). `test_styles.py::test_gui_code_has_no_hard_coded_colors` fails if a color literal comes back. (Done 2026-12-15.) The asterisk is 2.4:1 on white, below 3:1, so it is left out of the contrast test and reviewed with phases 4 and 6.
+- [x] 3d.2 Remaining `setStyleSheet` calls in `gui/*.py` (none sets a color, so none is changed here): `content_loss_dialog.py` (transparent background), `keywords_repeater.py` (clears a label), `MetadataRoot.py` (the section-button sheet, resized for the font), `place_list.py` and `theme_list.py` (hide disabled tabs), `theme.py` (italic USGS hint). The `ui_files/UI_*.py` sheets, about 60 files with their own colors and fonts, are phases 4 and 6 (4b, and the per-section work in 6.3).
 
 ## Phase 4: `.ui` cleanup [R1.7, R13]
 
@@ -70,22 +77,16 @@ Requirements: `requirements.md`. Design: `design.md`. Status and decisions: `sta
 - [ ] 4a.1 Add a regeneration script that runs pyuic5 from `ui_files/`. Commit it on its own.
 - [ ] 4a.2 For each differing file, move the hand edit into the `.ui` file or into the widget's Python class, then regenerate. Order: `UI_Preview.py` (move the `QWebView` fallback into `Preview.py`), `UI_taxoncl.py`, `UI_ThesaurusSearch.py`, `UI_useconst.py`, `UI_citeinfo.py`, `UI_Taxonomy.py`, `UI_spref.py`, `UI_MainWindow.py` (also remove the Ctrl+A shortcuts here and drop the override from 0.7), then the rest.
 - [ ] 4a.3 Decide on the four `.ui` files with no generated file (`Citation.ui`, `ThemeKeywords2.ui`, `date_widget.ui`, `keyword_repeater.ui`): delete them or generate them.
-- [ ] 4a.4 Each regeneration commit contains regeneration only. Run the full suite after each batch.
+- [ ] 4a.4 Each regeneration commit contains regeneration only. Push after each batch and wait for the pipeline to pass before starting the next one.
 
 ### 4b Remove font pins
 - [ ] 4b.1 Remove `Arial` and `MS Shell Dlg 2` fonts and per-widget font stylesheets from the `.ui` files, and regenerate. Express bold or italic as a `class` property styled by the theme.
 - [ ] 4b.2 Delete the transitional `font-family` rules from `light.qss`.
 - [ ] 4b.3 Test: change the font in Settings and check labels, inputs and group boxes in every section follow it.
 
-### 4c Size constraints (one section per merge request) [R7.7]
-- [ ] 4c.1 Identification
-- [ ] 4c.2 Metadata Reference
-- [ ] 4c.3 Distribution
-- [ ] 4c.4 Data Quality
-- [ ] 4c.5 Spatial
-- [ ] 4c.6 Entity and Attribute
+### 4c Size constraints [R7.7]
 
-Each one removes fixed minimum and maximum sizes that block resizing, then checks the page at 1300×700 and at 150% scaling.
+Merged into the section merge requests of task 6.3 on 2026-12-14. A section's cards and its size limits are on the same page, and both need the same before and after screenshots, so each section is now one merge request instead of two. Nothing was dropped: every section still gets its fixed minimum and maximum sizes removed, and the page is checked at 1300×700 and at 150% scaling. Phase 4a (regenerating the UI files) must be merged first, because the size limits are set in the `.ui` files.
 
 ## Phase 5: Sidebar [R5, R6]
 
@@ -102,10 +103,10 @@ Each one removes fixed minimum and maximum sizes that block resizing, then check
 
 - [ ] 6.1 Add card styling to `light.qss` (surface, header from `QGroupBox::title`, no nested borders) and check it on Identification. Add the card container that switches between one and two columns at 1060 px (requirement 7.8; page-order fill, tests for order and for cards surviving a resize).
 - [ ] 6.2 Add `gui/jump_bar.py` with scrolling, current-card highlighting, wrapping buttons (a flow layout) and the visibility rule (more than three visible entries and content at least 1.5 times the visible height; requirement 7.3). Tests for the threshold in both directions, wrapping, scrolling and highlight, including with two columns.
-- [ ] 6.3 Roll out one section per merge request, in this order:
+- [ ] 6.3 Roll out one section per merge request, in this order. Each merge request also does the former 4c work for that section [R7.7]: remove fixed minimum and maximum sizes that block resizing (for example `fgdc_citeinfo.setMinimumSize(1000, 360)`, `WIDGET_WIDTH` and `EXPANDED_HEIGHT` resizing), then check the page at 1300×700 and at 150% scaling (`QT_SCALE_FACTOR=1.5`):
   - [ ] Identification (14 groups from `IDInfo.build_ui`)
   - [ ] Metadata Reference
-  - [ ] Distribution
+  - [ ] Distribution (known clipping to fix here: the "Add ScienceBase Info" button, `button_use_sb` in `distinfo.ui`, has a 150 px minimum width and cuts its text; the "Remove last" URL button and the right-hand panel are also cut off at 1300 px. All of it is already present in the 3a "before" screenshots.)
   - [ ] Data Quality
   - [ ] Spatial
   - [ ] Entity and Attribute (theme only, no jump bar)

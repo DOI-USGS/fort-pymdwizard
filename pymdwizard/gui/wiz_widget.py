@@ -41,6 +41,7 @@ except ImportError as err:
 try:
     from pymdwizard.core import (utils, xml_utils, fgdc_utils)
     from pymdwizard.gui import repeating_element
+    from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -90,7 +91,6 @@ class WizardWidget(QWidget):
         if __name__ == "__main__":
             QMainWindow.__init__(self, parent)
 
-        self.in_context = False
         self.ui = None
 
         # Build the user interface.
@@ -549,8 +549,9 @@ class WizardWidget(QWidget):
         # Make the pixmap semi-transparent.
         painter = QPainter(half_pixmap)
         painter.setCompositionMode(painter.CompositionMode_DestinationAtop)
-        painter.fillRect(half_pixmap.rect(),
-                         QColor(0, 0, 0, 127))
+        shade = QColor(TOKENS["drag_shade"])
+        shade.setAlpha(127)  # half transparent
+        painter.fillRect(half_pixmap.rect(), shade)
 
         # Draw the drag label on the pixmap.
         font = QFont()
@@ -559,7 +560,7 @@ class WizardWidget(QWidget):
         font.setBold(True)
         painter.setFont(font)
 
-        painter.setPen(Qt.red)
+        painter.setPen(QColor(TOKENS["drag_label"]))
         painter.drawText(half_pixmap.rect(), Qt.AlignCenter,
                          self.drag_label)
         painter.end()
@@ -765,54 +766,6 @@ class WizardWidget(QWidget):
 
         return True
 
-    def leaveEvent(self, event):
-        """
-        Description:
-            Resets the stylesheet when the mouse leaves the widget area
-            (unless in context menu mode).
-
-        Passed arguments:
-            event (QEvent): The leave event.
-
-        Returned objects:
-            None
-
-        Workflow:
-            Sets the stylesheet to the normal style.
-
-        Notes:
-            None
-        """
-
-        if self.objectName() == "attribute_widget":
-            return
-
-        if not self.in_context:
-            self.setStyleSheet(self.normal_style)
-
-    def enterEvent(self, QEvent):
-        """
-        Description:
-            Applies the focus stylesheet when the mouse enters the
-            widget area.
-
-        Passed arguments:
-            QEvent (QEvent): The enter event.
-
-        Returned objects:
-            None
-
-        Workflow:
-            Sets the stylesheet to the focus style.
-
-        Notes:
-            None
-        """
-
-        if self.objectName() == "attribute_widget":
-            return
-        self.setStyleSheet(self.focus_style)
-
     def contextMenuEvent(self, event):
         """
         Description:
@@ -834,8 +787,6 @@ class WizardWidget(QWidget):
         Notes:
             None
         """
-
-        self.in_context = True
 
         # Identify the specific widget clicked.
         clicked_widget = self.childAt(event.pos())
@@ -902,51 +853,34 @@ class WizardWidget(QWidget):
             msg.setText(clicked_widget.help_text)
             msg.setWindowTitle("Help")
             msg.show()
-        self.in_context = False
 
     def set_stylesheet(self, recursive=False):
         """
         Description:
-            Sets the widget's and its children's stylesheets based on
-            user settings (font size/family) and defined styles.
+            Clears this widget's own stylesheet, so the application
+            stylesheet (gui/styles/light.qss) styles it.
 
         Passed arguments:
-            recursive (bool): If True, applies styles to all child
+            recursive (bool): If True, does the same for all child
                 "WizardWidget" instances.
 
         Returned objects:
             None
 
         Workflow:
-            Loads settings, formats the style strings, and applies them
-            to the widget.
+            Sets an empty stylesheet, which also removes any stylesheet the
+            generated UI file set on this widget. The look and the user's
+            font settings come from the application stylesheet.
 
         Notes:
-            None
+            Kept as a method because it is called when a widget is built
+            and by subclasses. It used to set the NORMAL_STYLE and
+            FOCUS_STYLE strings and swap them on mouse enter and leave.
         """
 
-        # Load user settings. The Font Size setting is in Windows points;
-        # platform_font_pt() scales it on macOS so text is the same size.
-        fontsize_i = int(utils.get_setting("fontsize", 9))
-        fontsize = str(platform_font_pt(fontsize_i))
-        fontsizeplus = str(platform_font_pt(fontsize_i + 3))
-        fontfamily = utils.get_setting("fontfamily", "Arial")
+        self.setStyleSheet("")
 
-        # Format normal style.
-        self.normal_style = NORMAL_STYLE.replace("{fontsize}", fontsize)
-        self.normal_style = self.normal_style.replace("{fontsizeplus}",
-                                                      fontsizeplus)
-        self.normal_style = self.normal_style.replace("Arial", fontfamily)
-
-        # Format focus style.
-        self.focus_style = FOCUS_STYLE.replace("{fontsize}", fontsize)
-        self.focus_style = self.focus_style.replace("{fontsizeplus}",
-                                                    fontsizeplus)
-        self.focus_style = self.focus_style.replace("Arial", fontfamily)
-
-        self.setStyleSheet(self.normal_style)
-
-        # Recursively set stylesheet on child WizardWidgets.
+        # Recursively clear the stylesheet on child WizardWidgets.
         if recursive:
             widgets = self.findChildren(QWidget, QRegExp(r".*"))
             for widget in widgets:
@@ -999,85 +933,9 @@ class WizardWidget(QWidget):
 
 
 #  ----------------------------------------------------------------------------
-# TODO: move these into an external config file.
+# The look of the sections (the NORMAL_STYLE and FOCUS_STYLE strings that used
+# to be here) is in the application stylesheet, gui/styles/light.qss.
 #  ----------------------------------------------------------------------------
-NORMAL_STYLE = """
-QGroupBox{
-    background-color: transparent;
-     subcontrol-position: top left; /* position at the top left*/
-     padding-top: 20px;
-    font: bold {fontsizeplus}pt "Arial";
-    color: rgba(90, 90, 90, 225);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 40);
-}
-QGroupBox::title {
-text-align: left;
-subcontrol-origin: padding;
-subcontrol-position: top left; /* position at the top center */padding: 3 3px;
-}
-QLabel{
-font: {fontsize}pt "Arial";
-color: rgb(90, 90, 90);
-}
-QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton {
-font: {fontsize}pt "Arial";
-color: rgb(50, 50, 50);
-}
-QPushButton {
-font: {fontsize}pt "Arial";
-padding: 4px 10px;
-}
-
-QGroupBox:Hover {
-    border-color: rgba(90, 90, 90, 240);
-}
-
-.QFrame {
-    color: rgba(90, 90, 90, 225);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 75);
-}
-"""
-
-FOCUS_STYLE = """
-QGroupBox{
-    background-color: transparent;
-     subcontrol-position: top left; /* position at the top left*/
-     padding-top: 20px;
-    font: bold {fontsizeplus}pt "Arial";
-    color: rgba(90, 90, 90, 255);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 200);
-}
-QGroupBox::title {
-text-align: left;
-subcontrol-origin: padding;
-subcontrol-position: top left; /* position at the top center */padding: 3 3px;
-}
-QLabel{
-font: {fontsize}pt "Arial";
-color: rgb(90, 90, 90);
-}
-QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton {
-font: {fontsize}pt "Arial";
-color: rgb(50, 50, 50);
-}
-QPushButton {
-font: {fontsize}pt "Arial";
-padding: 4px 10px;
-}
-
-.QFrame {
-    color: rgba(90, 90, 90, 225);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 75);
-}
-"""
 
 # Qt treats a font point as 96/72 px on Windows but as 1 px on macOS, so the
 # same point size draws about 25% smaller on a Mac. Point sizes are scaled
@@ -1111,17 +969,3 @@ def platform_font_pt(points):
     if sys.platform == "darwin":
         return int(round(points * MAC_FONT_SCALE))
     return points
-
-
-# On macOS, any box property (padding, border, background) in a QPushButton
-# rule makes Qt stop drawing native buttons and draw flat ones instead, so
-# keep only the font rule there. Done here rather than in set_stylesheet()
-# because some widgets (e.g. jupyterstarter) apply NORMAL_STYLE directly.
-BUTTON_PADDING = "padding: 4px 10px;\n"
-if sys.platform == "darwin":
-    NORMAL_STYLE = NORMAL_STYLE.replace(BUTTON_PADDING, "")
-    FOCUS_STYLE = FOCUS_STYLE.replace(BUTTON_PADDING, "")
-
-ERROR_STYLE = """"""
-
-ERROR_FOCUS_STYLE = """"""

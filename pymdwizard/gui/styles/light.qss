@@ -1,0 +1,238 @@
+/*
+ * Application stylesheet, light theme. A string.Template: a dollar sign
+ * followed by a token name is replaced by the color of that name in
+ * tokens.py.
+ *
+ * Set at startup and set again, with the same rules, when the user changes the
+ * font in Settings (apply_font). Only the font values differ between the two,
+ * because Qt warns that removing rules from an application stylesheet while
+ * the program runs can leave parts of the old one behind.
+ *
+ * $font_family, $font_pt and $font_pt_plus come from the Font Family and Font
+ * Size settings. A stylesheet font rule overrides a font set in code, so the
+ * font reaches widgets whose font is pinned in the generated UI files. The
+ * font rules go when those pins are removed (phase 4b of the spec).
+ *
+ * A widget's own stylesheet (the generated UI files, validation highlights)
+ * still beats this one for any property both set.
+ */
+
+QToolTip {
+    background: $text;
+    color: $surface;
+    border: none;
+    padding: 4px 8px;
+}
+
+/* The look the sections have had since version 2.0: a bordered group box with
+   a bold title, gray labels, and the user's font. These rules replace
+   NORMAL_STYLE and FOCUS_STYLE, which every WizardWidget used to set on
+   itself, and swap on mouse enter and leave. The font shorthand (family, size
+   and normal weight and style together) is kept on purpose, so labels and
+   fields look as before. */
+QGroupBox {
+    background-color: transparent;
+    padding-top: 20px;
+    font: bold ${font_pt_plus}pt "$font_family";
+    color: rgba(90, 90, 90, 225);
+    border: 1px solid gray;
+    border-radius: 2px;
+    border-color: rgba(90, 90, 90, 40);
+}
+QGroupBox:hover {
+    color: rgba(90, 90, 90, 255);
+    border-color: rgba(90, 90, 90, 200);
+}
+QGroupBox::title {
+    text-align: left;
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    padding: 3 3px;
+}
+QLabel {
+    font: ${font_pt}pt "$font_family";
+    color: rgb(90, 90, 90);
+}
+QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton {
+    font: ${font_pt}pt "$font_family";
+    color: rgb(50, 50, 50);
+}
+QPushButton {
+    font: ${font_pt}pt "$font_family";
+    padding: 4px 10px;
+}
+.QFrame {
+    color: rgba(90, 90, 90, 225);
+    border: 1px solid gray;
+    border-radius: 2px;
+    border-color: rgba(90, 90, 90, 75);
+}
+
+/* Text fields. Fusion draws the resting border of a field in a light gray that
+   is about 2.2:1 against white, below the 3:1 needed for a control edge, so
+   the border is drawn here. A stylesheet border replaces Fusion's own focus
+   ring, so the focus state is drawn here too. The focus border is 1 px wider
+   and the padding 1 px smaller, so the field keeps its size. */
+QLineEdit, QTextEdit, QPlainTextEdit {
+    background: $surface;
+    border: 1px solid $input_border;
+    border-radius: 4px;
+    padding: 1px 3px;
+    selection-background-color: $accent;
+    selection-color: $on_accent;
+}
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
+    border: 2px solid $focus;
+    padding: 0px 2px;
+}
+QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled {
+    background: $bg;
+    color: $disabled;
+    border-color: $border;
+}
+
+/* Validation. The state is the "validation" property of the widget, set by
+   styles.validation.set_validation; this is the only place it is styled. Its
+   values are error, warning and active-error (the error the user last went to
+   from the error list). A thick left edge in the state's color goes with the
+   tint, so the state is not shown by color alone.
+
+   A text field keeps its size in every state: a wider left edge takes the
+   place of the same amount of padding (the resting field has a 1 px border
+   and 3 px of padding on the left, and 1 px of padding above and below).
+   A field with the focus keeps the accent bar and shows the focus color on
+   its other edges. The rules for a widget type come after the general rule,
+   so they win where both set a property. */
+QWidget[validation="error"] {
+    background-color: $error_bg;
+}
+QWidget[validation="warning"] {
+    background-color: $warning_bg;
+}
+QWidget[validation="active-error"] {
+    background-color: $error_bg_active;
+}
+
+QLineEdit[validation="error"], QTextEdit[validation="error"],
+QPlainTextEdit[validation="error"] {
+    background: $error_bg;
+    border: 1px solid $error;
+    border-left: 4px solid $error;
+    padding: 1px 3px 1px 0px;
+}
+QLineEdit[validation="warning"], QTextEdit[validation="warning"],
+QPlainTextEdit[validation="warning"] {
+    background: $warning_bg;
+    border: 1px solid $warning;
+    border-left: 4px solid $warning;
+    padding: 1px 3px 1px 0px;
+}
+QLineEdit[validation="active-error"], QTextEdit[validation="active-error"],
+QPlainTextEdit[validation="active-error"] {
+    background: $error_bg_active;
+    border: 2px solid $error;
+    border-left: 4px solid $error;
+    padding: 0px 2px 0px 0px;
+}
+QLineEdit[validation="error"]:focus, QTextEdit[validation="error"]:focus,
+QPlainTextEdit[validation="error"]:focus,
+QLineEdit[validation="active-error"]:focus,
+QTextEdit[validation="active-error"]:focus,
+QPlainTextEdit[validation="active-error"]:focus {
+    border: 2px solid $focus;
+    border-left: 4px solid $error;
+    padding: 0px 2px 0px 0px;
+}
+QLineEdit[validation="warning"]:focus, QTextEdit[validation="warning"]:focus,
+QPlainTextEdit[validation="warning"]:focus {
+    border: 2px solid $focus;
+    border-left: 4px solid $warning;
+    padding: 0px 2px 0px 0px;
+}
+
+/* A combo box with a state is drawn by the stylesheet. Its drop-down area is
+   deliberately not styled: any rule for ::drop-down makes Qt drop the arrow,
+   which a combo box needs. The cost is a small dark mark by the arrow, where
+   the style's own drop-down frame meets the box. A clean look needs a chevron
+   icon file for ::down-arrow (phase 8 of the UI modernization spec). */
+QComboBox[validation="error"] {
+    background: $error_bg;
+    border: 1px solid $error;
+    border-left: 4px solid $error;
+    border-radius: 4px;
+}
+QComboBox[validation="warning"] {
+    background: $warning_bg;
+    border: 1px solid $warning;
+    border-left: 4px solid $warning;
+    border-radius: 4px;
+}
+QComboBox[validation="active-error"] {
+    background: $error_bg_active;
+    border: 2px solid $error;
+    border-left: 4px solid $error;
+    border-radius: 4px;
+}
+
+
+QGroupBox[validation="error"] {
+    background-color: $error_bg;
+    border: 2px solid $error;
+    border-left: 4px solid $error;
+}
+QGroupBox[validation="warning"] {
+    background-color: $warning_bg;
+    border: 2px solid $warning;
+    border-left: 4px solid $warning;
+}
+QGroupBox[validation="active-error"] {
+    background-color: $error_bg_active;
+    border: 2px solid $error;
+    border-left: 4px solid $error;
+}
+
+/* The attribute frame (fgdc_attr) and tab widgets: the error is somewhere in
+   hidden contents, so the frame gets a border and a tab widget colors its tab
+   bar. A label is a frame too, so it is set apart below. */
+QFrame[validation="error"], QFrame[validation="active-error"] {
+    border: 2px solid $error;
+}
+QFrame[validation="warning"] {
+    border: 2px solid $warning;
+}
+QTabWidget[validation="error"], QTabWidget[validation="warning"],
+QTabWidget[validation="active-error"] {
+    background: transparent;
+}
+QTabWidget[validation="error"] QTabBar, QTabWidget[validation="active-error"] QTabBar {
+    background-color: $error_bg_active;
+    qproperty-drawBase: 0;
+}
+QTabWidget[validation="warning"] QTabBar {
+    background-color: $warning_bg;
+    qproperty-drawBase: 0;
+}
+
+/* A message shown with a field (the North and South ordering note): the
+   state colors its text only. */
+QLabel[validation="error"], QLabel[validation="active-error"] {
+    background: transparent;
+    border: none;
+    color: $error;
+}
+QLabel[validation="warning"] {
+    background: transparent;
+    border: none;
+    color: $warning;
+}
+
+/* The line edit inside an editable combo box or a spin box is part of that
+   control, which draws its own border. */
+QComboBox QLineEdit, QComboBox QLineEdit:focus, QComboBox QLineEdit:disabled,
+QAbstractSpinBox QLineEdit, QAbstractSpinBox QLineEdit:focus,
+QAbstractSpinBox QLineEdit:disabled {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
