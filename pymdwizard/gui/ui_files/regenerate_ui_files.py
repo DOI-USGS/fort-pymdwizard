@@ -31,9 +31,10 @@ Preview.ui becomes UI_Preview.py. A .ui file with no UI_ file yet is skipped
 by --all and --check; name it on the command line to generate it.
 
 --check compares the syntax trees of the generated and the committed code,
-leaving out three kinds of difference that come only from the pyuic version
+leaving out four kinds of difference that come only from the pyuic version
 that wrote the committed files: setContentsMargins(0, 0, 0, 0) calls, the
-"from PyQt5 import ..." line, and the if __name__ == "__main__" block.
+"from PyQt5 import ..." line, the if __name__ == "__main__" block, and the
+order of the statements in retranslateUi (it only sets texts).
 Comments, such as the generator version in the header, are never compared.
 
 UI_Taxonomy.py and UI_taxonomy.py are one file on Windows. After changing it,
@@ -148,6 +149,14 @@ class _Normalizer(ast.NodeTransformer):
         ):
             return None
         return self.generic_visit(node)
+
+    def visit_FunctionDef(self, node):
+        node = self.generic_visit(node)
+        if node.name == "retranslateUi":
+            # It only sets texts, so the order of its statements does not
+            # matter. Sort them so a moved call is not reported as a change.
+            node.body = sorted(node.body, key=ast.dump)
+        return node
 
     def visit_ImportFrom(self, node):
         # The list of names after "from PyQt5 import" depends on the version.

@@ -89,6 +89,24 @@ def test_same_code_ignores_pyuic_version_noise():
     assert regen.same_code(generated, existing)
 
 
+def test_same_code_ignores_the_order_of_retranslate_statements():
+    first = "def retranslateUi(self):\n    self.a.setText('A')\n    self.b.setText('B')\n"
+    second = "def retranslateUi(self):\n    self.b.setText('B')\n    self.a.setText('A')\n"
+    assert regen.same_code(first, second)
+
+
+def test_same_code_still_compares_statement_order_in_setup():
+    first = "def setupUi(self):\n    self.a = 1\n    self.b = 2\n"
+    second = "def setupUi(self):\n    self.b = 2\n    self.a = 1\n"
+    assert not regen.same_code(first, second)
+
+
+def test_same_code_still_compares_retranslate_texts():
+    first = "def retranslateUi(self):\n    self.a.setText('A')\n"
+    second = "def retranslateUi(self):\n    self.a.setText('Z')\n"
+    assert not regen.same_code(first, second)
+
+
 @pytest.mark.parametrize(
     "existing_line",
     [
