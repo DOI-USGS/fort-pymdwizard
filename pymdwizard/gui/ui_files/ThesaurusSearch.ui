@@ -68,14 +68,14 @@
            <item>
             <widget class="QLineEdit" name="search_term">
              <property name="toolTip">
-              <string>terms to search ITIS for</string>
+              <string>terms to search selected Thesauri for</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QPushButton" name="button_search">
              <property name="toolTip">
-              <string>Perform search of ITIS</string>
+              <string>Perform search of selected Thesauri</string>
              </property>
              <property name="text">
               <string>Search</string>
@@ -101,8 +101,11 @@
            </item>
            <item>
             <widget class="QComboBox" name="thesaurus_dropdown">
-             <property name="toolTip">
-              <string>Select a thesaurus to search</string>
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
              </property>
              <item>
               <string>All</string>
