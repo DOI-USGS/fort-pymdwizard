@@ -1,5 +1,6 @@
 """Unittests for gui.ui_files.regenerate_ui_files"""
 import os
+import subprocess
 
 import pytest
 
@@ -35,7 +36,7 @@ def _write_ui(directory, name, text="Hello"):
 def test_generated_name():
     assert regen.generated_name("Preview.ui") == "UI_Preview.py"
     assert regen.generated_name("Preview") == "UI_Preview.py"
-    # Case is kept: UI_Taxonomy.py and UI_taxonomy.py are different names.
+    # The .ui file name is used as it is, including its case.
     assert regen.generated_name("taxoncl.ui") == "UI_taxoncl.py"
 
 
@@ -192,6 +193,29 @@ def test_committed_ui_files_match_their_ui_files():
 
     assert different == []
     assert len(same) > 60
+
+
+def test_no_tracked_files_differ_only_by_case():
+    # Two tracked names that differ only by case are one file on Windows and
+    # on macOS. The in-app updater runs `git merge`, and deleting one of the
+    # two names there deletes the file the other still refers to.
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        listing = subprocess.run(
+            ["git", "ls-files"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("git is not available here")
+
+    by_lower = {}
+    for name in listing.splitlines():
+        by_lower.setdefault(name.lower(), []).append(name)
+
+    assert [names for names in by_lower.values() if len(names) > 1] == []
 
 
 def test_main_needs_names_or_a_flag():

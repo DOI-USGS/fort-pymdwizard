@@ -173,7 +173,7 @@ Baseline findings (2026-11-25), 69 `UI_*.py` files checked by AST comparison wit
 
 Plan:
 - Phase 4a adds a regeneration script (location to be chosen, for example next to the `.ui` files) that runs from `ui_files/` so icon paths stay relative. For each differing file, the hand edit is either moved into the `.ui` file or into the Python widget class (for example, the `QWebView` fallback goes into `Preview.py`), then regenerated. Regeneration commits contain only regeneration.
-- `UI_Taxonomy.py` and `UI_taxonomy.py` are one file on Windows. The workspace rule applies: both index entries must carry the same blob after any change.
+- `UI_Taxonomy.py` and `UI_taxonomy.py` were one file on Windows. They were replaced by `UI_TaxonomyForm.py`, generated from `TaxonomyForm.ui`, so no special procedure is needed any more (tasks.md 4a.5).
 - Phase 4b removes `QFont("Arial")` pins and per-widget font stylesheets from `.ui` files, and replaces bold or italic with a `class` property styled by the theme.
 - Size constraints are adjusted in each section's phase 6 merge request (formerly phase 4c).
 
@@ -195,7 +195,6 @@ The order in `status.md` stands, with these dependencies recorded:
 - Phase 3c (property-based validation) needs 3b first, or hovering still wipes highlights on widgets that keep their own sheet.
 - Phase 7 (Problems panel, inline messages, status bar) needs the sidebar (phase 5) for page counts, and 3c for the property mechanism.
 - Phase 6 (cards, jump bar) needs 3a and 3b so the card look comes from the theme.
-- `UI_Taxonomy.py` / `UI_taxonomy.py` changes need the two-index-entry procedure.
 
 ## 5. Testing
 

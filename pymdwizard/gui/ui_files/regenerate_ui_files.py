@@ -36,10 +36,6 @@ that wrote the committed files: setContentsMargins(0, 0, 0, 0) calls, the
 "from PyQt5 import ..." line, the if __name__ == "__main__" block, and the
 order of the statements in retranslateUi (it only sets texts).
 Comments, such as the generator version in the header, are never compared.
-
-UI_Taxonomy.py and UI_taxonomy.py are one file on Windows. After changing it,
-follow the two-index-entry procedure in .kiro/steering/workflow.md before
-committing.
 """
 
 # Standard python libraries.
