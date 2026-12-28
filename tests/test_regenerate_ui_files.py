@@ -1,0 +1,171 @@
+"""Unittests for gui.ui_files.regenerate_ui_files"""
+import os
+
+import pytest
+
+from pymdwizard.gui.ui_files import regenerate_ui_files as regen
+
+UI_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="label">
+     <property name="text">
+      <string>{text}</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+"""
+
+
+def _write_ui(directory, name, text="Hello"):
+    path = os.path.join(str(directory), name)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(UI_TEMPLATE.format(text=text))
+    return path
+
+
+def test_generated_name():
+    assert regen.generated_name("Preview.ui") == "UI_Preview.py"
+    assert regen.generated_name("Preview") == "UI_Preview.py"
+    # Case is kept: UI_Taxonomy.py and UI_taxonomy.py are different names.
+    assert regen.generated_name("taxoncl.ui") == "UI_taxoncl.py"
+
+
+def test_find_pairs_marks_a_ui_file_without_a_generated_file(tmp_path):
+    _write_ui(tmp_path, "A.ui")
+    _write_ui(tmp_path, "B.ui")
+    (tmp_path / "UI_A.py").write_text("x = 1\n")
+    (tmp_path / "notes.txt").write_text("not a ui file")
+
+    assert regen.find_pairs(str(tmp_path)) == [
+        ("A.ui", "UI_A.py"),
+        ("B.ui", None),
+    ]
+
+
+def test_generate_returns_compilable_code_and_writes_nothing(tmp_path):
+    _write_ui(tmp_path, "A.ui")
+
+    source = regen.generate("A.ui", str(tmp_path))
+
+    assert "class Ui_Form" in source
+    compile(source, "UI_A.py", "exec")
+    assert os.listdir(str(tmp_path)) == ["A.ui"]
+
+
+def test_generate_leaves_the_working_directory_alone(tmp_path):
+    _write_ui(tmp_path, "A.ui")
+    before = os.getcwd()
+
+    regen.generate("A.ui", str(tmp_path))
+
+    assert os.getcwd() == before
+
+
+def test_same_code_ignores_pyuic_version_noise():
+    generated = (
+        "from PyQt5 import QtCore, QtGui, QtWidgets\n"
+        "class Ui_Form(object):\n"
+        "    def setupUi(self, Form):\n"
+        "        self.layout.setContentsMargins(0, 0, 0, 0)\n"
+        "        self.label.setText('Hello')\n"
+    )
+    existing = (
+        "from PyQt5 import QtCore, QtWidgets\n"
+        "class Ui_Form(object):\n"
+        "    def setupUi(self, Form):\n"
+        "        self.label.setText('Hello')\n"
+        "if __name__ == '__main__':\n"
+        "    import sys\n"
+    )
+    assert regen.same_code(generated, existing)
+
+
+@pytest.mark.parametrize(
+    "existing_line",
+    [
+        "self.label.setText('Goodbye')",
+        # A real margin is a layout change, not version noise.
+        "self.label.setContentsMargins(5, 0, 5, 0)",
+    ],
+)
+def test_same_code_detects_real_differences(existing_line):
+    generated = "def f(self):\n    self.label.setText('Hello')\n"
+    existing = "def f(self):\n    " + existing_line + "\n"
+    assert not regen.same_code(generated, existing)
+
+
+def test_same_code_treats_unparseable_code_as_different():
+    assert not regen.same_code("x = 1\n", "def (:\n")
+
+
+def test_regenerate_writes_the_generated_file(tmp_path):
+    _write_ui(tmp_path, "A.ui", text="Hello")
+
+    name = regen.regenerate("A.ui", str(tmp_path))
+
+    assert name == "UI_A.py"
+    text = (tmp_path / "UI_A.py").read_text(encoding="utf-8")
+    assert "Hello" in text
+
+
+def test_check_reports_a_file_that_no_longer_matches_its_ui_file(tmp_path):
+    _write_ui(tmp_path, "A.ui", text="Hello")
+    _write_ui(tmp_path, "B.ui", text="Hello")
+    _write_ui(tmp_path, "C.ui", text="Hello")  # no UI_C.py
+    regen.regenerate("A.ui", str(tmp_path))
+    regen.regenerate("B.ui", str(tmp_path))
+    # Edit the .ui file after generating B, as a Designer change would.
+    _write_ui(tmp_path, "B.ui", text="Changed")
+
+    same, different = regen.check(str(tmp_path))
+
+    assert same == ["A.ui"]
+    assert different == ["B.ui"]
+
+
+def test_main_check_lists_differences_and_writes_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(regen, "check", lambda: (["A.ui", "B.ui"], ["C.ui"]))
+    written = []
+    monkeypatch.setattr(regen, "regenerate", lambda name: written.append(name))
+
+    assert regen.main(["--check"]) == 0
+
+    out = capsys.readouterr().out
+    assert "differs: C.ui" in out
+    assert "2 match, 1 differ" in out
+    assert written == []
+
+
+def test_main_all_skips_a_ui_file_with_no_generated_file(monkeypatch, capsys):
+    monkeypatch.setattr(
+        regen, "find_pairs", lambda: [("A.ui", "UI_A.py"), ("B.ui", None)]
+    )
+    written = []
+    monkeypatch.setattr(regen, "regenerate", lambda name: written.append(name) or "x")
+
+    assert regen.main(["--all"]) == 0
+
+    assert written == ["A.ui"]
+
+
+def test_main_adds_the_extension_to_a_bare_name(monkeypatch):
+    written = []
+    monkeypatch.setattr(regen, "regenerate", lambda name: written.append(name) or "x")
+
+    regen.main(["Preview"])
+
+    assert written == ["Preview.ui"]
+
+
+def test_main_needs_names_or_a_flag():
+    with pytest.raises(SystemExit):
+        regen.main([])
