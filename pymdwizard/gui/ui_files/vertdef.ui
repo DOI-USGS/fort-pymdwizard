@@ -16,11 +16,6 @@
     <verstretch>0</verstretch>
    </sizepolicy>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-   </font>
-  </property>
   <property name="focusPolicy">
    <enum>Qt::WheelFocus</enum>
   </property>
@@ -331,8 +326,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -420,8 +413,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -514,8 +505,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -931,8 +920,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -1020,8 +1007,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -1114,8 +1099,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>

@@ -281,8 +281,6 @@ border-radius: 2px;
                   </property>
                   <property name="font">
                    <font>
-                    <family>Arial</family>
-                    <pointsize>9</pointsize>
                     <weight>50</weight>
                     <italic>false</italic>
                     <bold>false</bold>
@@ -347,8 +345,6 @@ border-radius: 2px;
                     </property>
                     <property name="font">
                      <font>
-                      <family>Arial</family>
-                      <pointsize>9</pointsize>
                       <weight>50</weight>
                       <italic>false</italic>
                       <bold>false</bold>
@@ -386,8 +382,6 @@ border-radius: 2px;
                     </property>
                     <property name="font">
                      <font>
-                      <family>Arial</family>
-                      <pointsize>9</pointsize>
                       <weight>50</weight>
                       <italic>false</italic>
                       <bold>false</bold>
@@ -476,11 +470,6 @@ border-radius: 2px;
              <width>0</width>
              <height>100</height>
             </size>
-           </property>
-           <property name="font">
-            <font>
-             <family>Arial</family>
-            </font>
            </property>
            <property name="styleSheet">
             <string notr="true">QTreeView:item:has-children {

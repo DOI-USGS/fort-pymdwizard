@@ -113,8 +113,6 @@ border-radius: 2px;
                 <widget class="QLabel" name="label_search_term_5">
                  <property name="font">
                   <font>
-                   <family>Arial</family>
-                   <pointsize>9</pointsize>
                    <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
@@ -186,8 +184,6 @@ border-radius: 2px;
                 <widget class="QLabel" name="label_search_term_3">
                  <property name="font">
                   <font>
-                   <family>Arial</family>
-                   <pointsize>9</pointsize>
                    <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
@@ -242,8 +238,6 @@ border-radius: 2px;
               <widget class="QLabel" name="label_search_term_6">
                <property name="font">
                 <font>
-                 <family>Arial</family>
-                 <pointsize>9</pointsize>
                  <weight>50</weight>
                  <italic>false</italic>
                  <bold>false</bold>
@@ -271,8 +265,6 @@ border-radius: 2px;
                   <widget class="QLabel" name="label_search_term_4">
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -301,8 +293,6 @@ border-radius: 2px;
                   <widget class="QLabel" name="label_search_term">
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -396,11 +386,6 @@ border-radius: 2px;
         </item>
         <item>
          <widget class="QTreeView" name="theme">
-          <property name="font">
-           <font>
-            <family>Arial</family>
-           </font>
-          </property>
           <property name="styleSheet">
            <string notr="true">QTreeView:item:has-children {
 

@@ -21,7 +21,6 @@
     <widget class="QLabel" name="label">
      <property name="font">
       <font>
-       <pointsize>10</pointsize>
        <weight>75</weight>
        <bold>true</bold>
       </font>
@@ -58,8 +57,6 @@
        </property>
        <property name="font">
         <font>
-         <family>Arial</family>
-         <pointsize>9</pointsize>
          <weight>50</weight>
          <italic>false</italic>
          <bold>false</bold>
@@ -94,7 +91,6 @@
         <widget class="QLabel" name="label_2">
          <property name="font">
           <font>
-           <pointsize>10</pointsize>
            <weight>50</weight>
            <bold>false</bold>
           </font>
@@ -156,8 +152,6 @@
        </property>
        <property name="font">
         <font>
-         <family>Arial</family>
-         <pointsize>9</pointsize>
          <weight>50</weight>
          <italic>false</italic>
          <bold>false</bold>
@@ -192,7 +186,6 @@
         <widget class="QLabel" name="label_3">
          <property name="font">
           <font>
-           <pointsize>10</pointsize>
            <weight>50</weight>
            <bold>false</bold>
           </font>
@@ -260,8 +253,6 @@
        </property>
        <property name="font">
         <font>
-         <family>Arial</family>
-         <pointsize>9</pointsize>
          <weight>50</weight>
          <italic>false</italic>
          <bold>false</bold>
@@ -296,7 +287,6 @@
         <widget class="QLabel" name="label_4">
          <property name="font">
           <font>
-           <pointsize>10</pointsize>
            <weight>50</weight>
            <bold>false</bold>
           </font>
@@ -344,8 +334,6 @@
        </property>
        <property name="font">
         <font>
-         <family>Arial</family>
-         <pointsize>9</pointsize>
          <weight>50</weight>
          <italic>false</italic>
          <bold>false</bold>
@@ -380,7 +368,6 @@
         <widget class="QLabel" name="label_9">
          <property name="font">
           <font>
-           <pointsize>10</pointsize>
            <weight>50</weight>
            <bold>false</bold>
           </font>
@@ -429,8 +416,6 @@
         </property>
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>50</weight>
           <italic>false</italic>
           <bold>false</bold>

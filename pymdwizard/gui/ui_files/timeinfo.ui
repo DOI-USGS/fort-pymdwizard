@@ -59,8 +59,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>true</italic>
                <bold>false</bold>
@@ -91,8 +89,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <italic>true</italic>
               </font>
              </property>
@@ -129,8 +125,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>false</italic>
                <bold>false</bold>
@@ -211,12 +205,6 @@
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
-           </property>
-           <property name="font">
-            <font>
-             <family>Arial</family>
-             <pointsize>9</pointsize>
-            </font>
            </property>
            <property name="currentIndex">
             <number>0</number>

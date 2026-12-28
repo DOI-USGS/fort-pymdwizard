@@ -82,8 +82,6 @@ color: rgb(60, 60, 60);</string>
         </property>
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>50</weight>
           <italic>false</italic>
           <bold>false</bold>
