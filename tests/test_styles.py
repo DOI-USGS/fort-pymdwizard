@@ -75,19 +75,23 @@ def test_stylesheet_carries_the_font_settings(isolated_settings):
 
     sheet = styles.build_stylesheet()
 
-    assert 'font: %dpt "Courier New"' % platform_font_pt(11) in sheet
+    assert "font-size: %dpt" % platform_font_pt(11) in sheet
     # Group box titles are 3 points bigger and bold.
-    assert 'font: bold %dpt "Courier New"' % platform_font_pt(14) in sheet
+    assert "font-size: %dpt;\n    font-weight: bold" % platform_font_pt(14) in sheet
     assert "$font" not in sheet
 
 
-def test_font_family_cannot_break_out_of_its_quotes(isolated_settings):
+def test_stylesheet_does_not_set_a_font_family(isolated_settings):
+    """The family comes from QApplication.setFont and is inherited, so no UI
+    file or rule pins it. (It also means a family from the settings can never
+    break out of a quoted string in the stylesheet.)"""
     utils.get_settings().setValue("fontfamily", 'A"B\\C')
 
     sheet = styles.build_stylesheet()
 
-    assert '"ABC"' in sheet
-    assert 'A"B' not in sheet
+    assert "font-family" not in sheet
+    assert not re.search(r"font:[^;]*\"", sheet)
+    assert "A\"B" not in sheet
 
 
 def test_get_font_settings_defaults_and_bad_size(isolated_settings):
@@ -204,18 +208,41 @@ result["stylesheet"] = app.styleSheet()
 result["expected_stylesheet"] = styles.build_stylesheet()
 result["app_font"] = font_of(app)
 
-# 2. A label whose font is set in code, the way the generated UI files pin
-#    fonts, inside a group box.
+# 2. A label whose size is set in code, inside a bold group box, plus an
+#    italic set in code and the italic and bold classes.
 box = QGroupBox("Title")
 layout = QVBoxLayout(box)
 label = QLabel("text")
-label.setFont(QFont("Arial", 20))
+pinned = QFont()
+pinned.setPointSize(20)
+label.setFont(pinned)
 layout.addWidget(label)
+italic_in_code = QLabel("italic in code")
+italic_font = QFont()
+italic_font.setItalic(True)
+italic_in_code.setFont(italic_font)
+layout.addWidget(italic_in_code)
+class_italic = QLabel("class italic")
+class_italic.setProperty("class", "italic")
+layout.addWidget(class_italic)
+class_bold = QLabel("class bold")
+class_bold.setProperty("class", "bold")
+layout.addWidget(class_bold)
 box.show()
 settle()
 result["default_label_pt"] = label.font().pointSize()
+result["default_label_family"] = label.font().family()
 result["default_box_pt"] = box.font().pointSize()
 result["default_box_bold"] = box.font().bold()
+result["label_in_box"] = [label.font().bold(), label.font().italic()]
+result["italic_in_code"] = [italic_in_code.font().bold(),
+                            italic_in_code.font().italic()]
+result["class_italic"] = [class_italic.font().bold(),
+                          class_italic.font().italic(),
+                          class_italic.font().pointSize()]
+result["class_bold"] = [class_bold.font().bold(),
+                        class_bold.font().italic(),
+                        class_bold.font().pointSize()]
 
 # 3. A text field keeps its size when it gets the focus.
 window = QWidget()
@@ -340,14 +367,32 @@ def test_apply_theme_without_stylesheet_still_sets_fusion(without_stylesheet):
 # The font
 # ---------------------------------------------------------------------------
 
-def test_stylesheet_font_overrides_a_font_set_in_code(themed):
-    """The generated UI files pin fonts with setFont (20 pt here). The Font
-    Size setting must still reach those widgets."""
+def test_stylesheet_size_overrides_a_size_set_in_code(themed):
+    """A size set with setFont (20 pt here) must not win over the Font Size
+    setting, and the family is inherited from the application font."""
     assert themed["default_label_pt"] == platform_font_pt(
         styles.DEFAULT_FONT_SIZE)
+    assert themed["default_label_family"] == styles.DEFAULT_FONT_FAMILY
     assert themed["default_box_bold"]
     assert themed["default_box_pt"] == platform_font_pt(
         styles.DEFAULT_FONT_SIZE + 3)
+
+
+def test_a_label_in_a_bold_group_box_is_not_bold(themed):
+    assert themed["label_in_box"] == [False, False]
+
+
+def test_italic_set_in_code_is_reset_so_the_class_is_the_way(themed):
+    """The theme sets font-style: normal on labels, as the old font shorthand
+    did, so an italic set with setFont does not show on its own. A label is
+    italic or bold through its "class" property."""
+    assert themed["italic_in_code"] == [False, False]
+
+
+def test_italic_and_bold_classes_style_a_label(themed):
+    size = platform_font_pt(styles.DEFAULT_FONT_SIZE)
+    assert themed["class_italic"] == [False, True, size]
+    assert themed["class_bold"] == [True, False, size]
 
 
 def test_apply_font_uses_the_settings(themed):
@@ -383,6 +428,71 @@ def test_apply_font_defaults_when_nothing_is_saved(themed):
         styles.DEFAULT_FONT_FAMILY,
         platform_font_pt(styles.DEFAULT_FONT_SIZE),
     ]
+
+
+# ---------------------------------------------------------------------------
+# The font reaches every section of the real window (4b)
+# ---------------------------------------------------------------------------
+
+_MAIN_WINDOW_FONT_SCENARIO = '''
+import collections
+from PyQt5.QtWidgets import (QComboBox, QGroupBox, QLabel, QLineEdit,
+                             QPlainTextEdit, QPushButton, QRadioButton,
+                             QTextEdit)
+from pymdwizard.gui import MainWindow
+from pymdwizard.gui.wiz_widget import platform_font_pt
+
+styles.apply_theme(app)
+window = MainWindow.PyMdWizardMainForm()
+window.show()
+app.processEvents()
+
+# The user changes the font in Settings with the window open.
+store = utils.get_settings()
+store.setValue("fontfamily", "Courier New")
+store.setValue("fontsize", 14)
+styles.apply_font(app)
+for _ in range(5):
+    app.processEvents()
+
+wanted = {"size": platform_font_pt(14), "box_size": platform_font_pt(17)}
+total = collections.Counter()
+wrong = collections.defaultdict(list)
+for cls in (QLabel, QLineEdit, QPushButton, QGroupBox, QComboBox,
+            QPlainTextEdit, QTextEdit, QRadioButton):
+    for widget in window.findChildren(cls):
+        total[cls.__name__] += 1
+        font = widget.font()
+        size = wanted["box_size"] if cls is QGroupBox else wanted["size"]
+        if font.family() != "Courier New" or font.pointSize() != size:
+            wrong[cls.__name__].append("%s %s %s" % (
+                widget.objectName() or "?", font.family(), font.pointSize()))
+result["total"] = dict(total)
+result["wrong"] = {name: items[:5] for name, items in wrong.items()}
+'''
+
+
+@pytest.fixture(scope="module")
+def main_window_font(tmp_path_factory):
+    return _run_in_fresh_app(_MAIN_WINDOW_FONT_SCENARIO,
+                             tmp_path_factory.mktemp("window_font"),
+                             timeout=600)
+
+
+def test_font_change_reaches_every_widget_in_the_main_window(main_window_font):
+    """Labels, fields, buttons, combo boxes, radio buttons and group boxes in
+    every section follow the Font Family and Font Size settings. A pinned font
+    in a UI file would show up here as a widget that does not follow."""
+    assert main_window_font["wrong"] == {}
+
+
+def test_the_main_window_font_test_looks_at_many_widgets(main_window_font):
+    # Guards the test above against passing because it found nothing.
+    total = main_window_font["total"]
+    assert total["QLabel"] > 500
+    assert total["QLineEdit"] > 100
+    assert total["QGroupBox"] > 20
+    assert total["QPushButton"] > 20
 
 
 # ---------------------------------------------------------------------------

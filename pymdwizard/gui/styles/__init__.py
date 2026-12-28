@@ -24,15 +24,16 @@ This package is named "styles" because "theme" is already the keyword widget.
 Colors come from the palette wherever Fusion can use one, and from the
 stylesheet only where it can not (shapes, borders, states).
 
-The stylesheet also carries the font family and size from the user's settings.
-A stylesheet font rule overrides a font set in code (setFont) in the generated
-UI files, so the Font Size setting still reaches widgets whose font is pinned
-there. That is why apply_font() sets the stylesheet again after a font change.
-Qt warns that changing an application stylesheet while the program runs can
-leave parts of the previous one behind; that happens when rules are removed,
-and here the same rules are set again with only the font values different. The
-font rules are removed when the pinned fonts are removed from the UI files
-(phase 4b).
+The font family comes from QApplication.setFont (apply_font) and is inherited
+by every widget; no UI file pins a family. The stylesheet carries the font size
+from the user's settings, with the weight and the style, so a widget inside a
+bold group box is not bold and a size set in code does not win over the Font
+Size setting. That is why apply_font() sets the stylesheet again after a font
+change. Qt warns that changing an application stylesheet while the program
+runs can leave parts of the previous one behind; that happens when rules are
+removed, and here the same rules are set again with only the font size
+different. Italic and bold text are the "class" property of a label, styled in
+light.qss.
 
 Widgets that carry their own stylesheet (generated UI files, the highlights
 added by validation) still win over the application stylesheet for any
@@ -141,9 +142,10 @@ def build_stylesheet(fname=None):
             cannot be read. A warning is logged in that case.
 
     Notes:
-        The template can use $font_family, $font_pt (the font size) and
-        $font_pt_plus (the size plus 3, for group box titles). Sizes go
-        through platform_font_pt(), so they are scaled on macOS.
+        The template can use $font_pt (the font size) and $font_pt_plus (the
+        size plus 3, for group box titles). Sizes go through
+        platform_font_pt(), so they are scaled on macOS. The font family is
+        not in the stylesheet; apply_font sets it on the application.
     """
 
     fname = fname or STYLESHEET_FNAME
@@ -160,10 +162,8 @@ def build_stylesheet(fname=None):
     # in most of the GUI.
     from pymdwizard.gui.wiz_widget import platform_font_pt
 
-    family, size = get_font_settings()
+    size = get_font_settings()[1]
     values = dict(TOKENS)
-    # The family goes inside a quoted string in the stylesheet.
-    values["font_family"] = family.replace('"', "").replace("\\", "")
     values["font_pt"] = platform_font_pt(size)
     values["font_pt_plus"] = platform_font_pt(size + 3)
 
@@ -175,7 +175,7 @@ def apply_font(app):
     Description:
         Applies the Font Family and Font Size settings: sets the application
         font and sets the application stylesheet again, because the
-        stylesheet carries the font too.
+        stylesheet carries the font size too.
 
     Passed arguments:
         app (QApplication): The application.

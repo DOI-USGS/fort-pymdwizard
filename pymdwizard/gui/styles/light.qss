@@ -8,10 +8,11 @@
  * because Qt warns that removing rules from an application stylesheet while
  * the program runs can leave parts of the old one behind.
  *
- * $font_family, $font_pt and $font_pt_plus come from the Font Family and Font
- * Size settings. A stylesheet font rule overrides a font set in code, so the
- * font reaches widgets whose font is pinned in the generated UI files. The
- * font rules go when those pins are removed (phase 4b of the spec).
+ * $font_pt and $font_pt_plus come from the Font Size setting. The font family
+ * is not here: it comes from QApplication.setFont (apply_font), and a widget
+ * inherits it. The rules below set the size, the weight and the style, so a
+ * widget inside a bold group box is not bold, and a size set in code does not
+ * win over the Font Size setting.
  *
  * A widget's own stylesheet (the generated UI files, validation highlights)
  * still beats this one for any property both set.
@@ -27,13 +28,14 @@ QToolTip {
 /* The look the sections have had since version 2.0: a bordered group box with
    a bold title, gray labels, and the user's font. These rules replace
    NORMAL_STYLE and FOCUS_STYLE, which every WizardWidget used to set on
-   itself, and swap on mouse enter and leave. The font shorthand (family, size
-   and normal weight and style together) is kept on purpose, so labels and
-   fields look as before. */
+   itself, and swap on mouse enter and leave. Size, weight and style are set
+   together on purpose, so labels and fields look as before. */
 QGroupBox {
     background-color: transparent;
     padding-top: 20px;
-    font: bold ${font_pt_plus}pt "$font_family";
+    font-size: ${font_pt_plus}pt;
+    font-weight: bold;
+    font-style: normal;
     color: rgba(90, 90, 90, 225);
     border: 1px solid gray;
     border-radius: 2px;
@@ -50,16 +52,33 @@ QGroupBox::title {
     padding: 3 3px;
 }
 QLabel {
-    font: ${font_pt}pt "$font_family";
+    font-size: ${font_pt}pt;
+    font-weight: normal;
+    font-style: normal;
     color: rgb(90, 90, 90);
 }
 QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QRadioButton {
-    font: ${font_pt}pt "$font_family";
+    font-size: ${font_pt}pt;
+    font-weight: normal;
+    font-style: normal;
     color: rgb(50, 50, 50);
 }
 QPushButton {
-    font: ${font_pt}pt "$font_family";
+    font-size: ${font_pt}pt;
+    font-weight: normal;
+    font-style: normal;
     padding: 4px 10px;
+}
+
+/* Text style as a class, set on a widget as the "class" property (in Qt
+   Designer, a dynamic property of type string). These are the only places
+   that make a label italic or bold, so a .ui file never carries a font. The
+   attribute selector is more specific than the QLabel rule above, so it wins. */
+QLabel[class="italic"] {
+    font-style: italic;
+}
+QLabel[class="bold"] {
+    font-weight: bold;
 }
 .QFrame {
     color: rgba(90, 90, 90, 225);
