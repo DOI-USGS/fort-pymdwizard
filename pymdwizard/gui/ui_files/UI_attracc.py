@@ -30,7 +30,7 @@ class Ui_Form(object):
         font = QtGui.QFont()
         font.setItalic(True)
         self.label.setFont(font)
-        self.label.setStyleSheet("font: italic;")
+        self.label.setProperty("class", "italic")
         self.label.setWordWrap(True)
         self.label.setObjectName("label")
         self.verticalLayout_2.addWidget(self.label)

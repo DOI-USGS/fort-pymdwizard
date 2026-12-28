@@ -141,7 +141,7 @@ class Ui_theme_list(object):
         sizePolicy.setHeightForWidth(self.frame.sizePolicy().hasHeightForWidth())
         self.frame.setSizePolicy(sizePolicy)
         self.frame.setStyleSheet("QFrame{ \n"
-"font: 75 10pt \"Arial\";\n"
+"font-weight: bold;\n"
 "border: 1px solid black;\n"
 "border-radius: 3px;\n"
 "background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);\n"

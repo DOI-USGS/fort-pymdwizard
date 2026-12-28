@@ -105,7 +105,7 @@ class Ui_spatial_tab(object):
         self.horizontalLayout_5 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_5.setObjectName("horizontalLayout_5")
         self.label = QtWidgets.QLabel(self.widget)
-        self.label.setStyleSheet("font: italic;")
+        self.label.setProperty("class", "italic")
         self.label.setTextFormat(QtCore.Qt.PlainText)
         self.label.setWordWrap(False)
         self.label.setObjectName("label")

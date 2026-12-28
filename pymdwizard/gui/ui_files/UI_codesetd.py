@@ -53,7 +53,7 @@ class Ui_fgdc_attrdomv(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_36.sizePolicy().hasHeightForWidth())
         self.label_36.setSizePolicy(sizePolicy)
-        self.label_36.setStyleSheet("font: italic;")
+        self.label_36.setProperty("class", "italic")
         self.label_36.setObjectName("label_36")
         self.verticalLayout_5.addWidget(self.label_36)
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()

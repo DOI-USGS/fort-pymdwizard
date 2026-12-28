@@ -196,7 +196,7 @@ class Ui_fgdc_distinfo(object):
         self.verticalLayout_4.setObjectName("verticalLayout_4")
         self.label_2 = QtWidgets.QLabel(self.fgdc_distrib)
         self.label_2.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_2.setStyleSheet("font: italic;")
+        self.label_2.setProperty("class", "italic")
         self.label_2.setWordWrap(True)
         self.label_2.setObjectName("label_2")
         self.verticalLayout_4.addWidget(self.label_2)
@@ -207,7 +207,7 @@ class Ui_fgdc_distinfo(object):
         sizePolicy.setHeightForWidth(self.frame.sizePolicy().hasHeightForWidth())
         self.frame.setSizePolicy(sizePolicy)
         self.frame.setStyleSheet("QFrame#frame{ \n"
-"font: 75 10pt \"Arial\";\n"
+"font-weight: bold;\n"
 "border: 1px solid black;\n"
 "border-radius: 3px;\n"
 "background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);\n"
@@ -234,7 +234,7 @@ class Ui_fgdc_distinfo(object):
         sizePolicy.setHeightForWidth(self.label_6.sizePolicy().hasHeightForWidth())
         self.label_6.setSizePolicy(sizePolicy)
         self.label_6.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_6.setStyleSheet("font: italic;")
+        self.label_6.setProperty("class", "italic")
         self.label_6.setWordWrap(False)
         self.label_6.setObjectName("label_6")
         self.horizontalLayout_5.addWidget(self.label_6)
@@ -311,7 +311,7 @@ class Ui_fgdc_distinfo(object):
         sizePolicy.setHeightForWidth(self.label_10.sizePolicy().hasHeightForWidth())
         self.label_10.setSizePolicy(sizePolicy)
         self.label_10.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_10.setStyleSheet("font: italic;")
+        self.label_10.setProperty("class", "italic")
         self.label_10.setWordWrap(True)
         self.label_10.setObjectName("label_10")
         self.verticalLayout_8.addWidget(self.label_10)
@@ -331,7 +331,7 @@ class Ui_fgdc_distinfo(object):
         self.verticalLayout_9.setObjectName("verticalLayout_9")
         self.label_12 = QtWidgets.QLabel(self.group_datafees)
         self.label_12.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_12.setStyleSheet("font: italic;")
+        self.label_12.setProperty("class", "italic")
         self.label_12.setWordWrap(True)
         self.label_12.setObjectName("label_12")
         self.verticalLayout_9.addWidget(self.label_12)

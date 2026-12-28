@@ -31,11 +31,9 @@ class Ui_parent_form(object):
 "subcontrol-position: top left; /* position at the top center */padding: 3 3px;\n"
 "}\n"
 "QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "QLineEdit, QComboBox {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}\n"
 "\n"
@@ -74,10 +72,7 @@ class Ui_parent_form(object):
         self.btn_import_doi.setSizePolicy(sizePolicy)
         self.btn_import_doi.setMinimumSize(QtCore.QSize(75, 60))
         self.btn_import_doi.setMaximumSize(QtCore.QSize(16777215, 16777215))
-        self.btn_import_doi.setStyleSheet("QPushButton{\n"
-"font: 9pt \"Arial\";\n"
-"}\n"
-"QGroupBox{\n"
+        self.btn_import_doi.setStyleSheet("QGroupBox{\n"
 "    background-color: transparent;\n"
 "     subcontrol-position: top left; /* position at the top left*/\n"
 "     padding-top: 20px;\n"
@@ -93,11 +88,9 @@ class Ui_parent_form(object):
 "subcontrol-position: top left; /* position at the top center */padding: 3 3px;\n"
 "}\n"
 "QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "QLineEdit, QComboBox {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}\n"
 "\n"
@@ -129,7 +122,7 @@ class Ui_parent_form(object):
         self.verticalLayout_10.setSpacing(3)
         self.verticalLayout_10.setObjectName("verticalLayout_10")
         self.lbl_dataset_title = QtWidgets.QLabel(self.help_title)
-        self.lbl_dataset_title.setStyleSheet("font: bold;")
+        self.lbl_dataset_title.setProperty("class", "bold")
         self.lbl_dataset_title.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.lbl_dataset_title.setObjectName("lbl_dataset_title")
         self.verticalLayout_10.addWidget(self.lbl_dataset_title)
@@ -139,7 +132,7 @@ class Ui_parent_form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_34.sizePolicy().hasHeightForWidth())
         self.label_34.setSizePolicy(sizePolicy)
-        self.label_34.setStyleSheet("font: italic;")
+        self.label_34.setProperty("class", "italic")
         self.label_34.setObjectName("label_34")
         self.verticalLayout_10.addWidget(self.label_34)
         self.horizontalLayout_4 = QtWidgets.QHBoxLayout()
@@ -151,8 +144,7 @@ class Ui_parent_form(object):
         sizePolicy.setHeightForWidth(self.fgdc_title.sizePolicy().hasHeightForWidth())
         self.fgdc_title.setSizePolicy(sizePolicy)
         self.fgdc_title.setMaximumSize(QtCore.QSize(16777215, 30))
-        self.fgdc_title.setStyleSheet("font: 10pt \"Arial\";\n"
-"color: rgb(50, 50, 50);")
+        self.fgdc_title.setStyleSheet("color: rgb(50, 50, 50);")
         self.fgdc_title.setInputMethodHints(QtCore.Qt.ImhNone)
         self.fgdc_title.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         self.fgdc_title.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -193,12 +185,12 @@ class Ui_parent_form(object):
         self.verticalLayout_2.setSpacing(3)
         self.verticalLayout_2.setObjectName("verticalLayout_2")
         self.label_46 = QtWidgets.QLabel(self.help_pubdate)
-        self.label_46.setStyleSheet("font: bold;")
+        self.label_46.setProperty("class", "bold")
         self.label_46.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.label_46.setObjectName("label_46")
         self.verticalLayout_2.addWidget(self.label_46)
         self.label_38 = QtWidgets.QLabel(self.help_pubdate)
-        self.label_38.setStyleSheet("font: italic;")
+        self.label_38.setProperty("class", "italic")
         self.label_38.setObjectName("label_38")
         self.verticalLayout_2.addWidget(self.label_38)
         self.pubdate_layout = QtWidgets.QHBoxLayout()
@@ -219,7 +211,7 @@ class Ui_parent_form(object):
         self.verticalLayout_13.setSpacing(3)
         self.verticalLayout_13.setObjectName("verticalLayout_13")
         self.label_47 = QtWidgets.QLabel(self.help_origin)
-        self.label_47.setStyleSheet("font: bold;")
+        self.label_47.setProperty("class", "bold")
         self.label_47.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.label_47.setObjectName("label_47")
         self.verticalLayout_13.addWidget(self.label_47)
@@ -245,7 +237,7 @@ class Ui_parent_form(object):
         self.verticalLayout_15.setSpacing(3)
         self.verticalLayout_15.setObjectName("verticalLayout_15")
         self.label_53 = QtWidgets.QLabel(self.help_geoform)
-        self.label_53.setStyleSheet("font: bold;")
+        self.label_53.setProperty("class", "bold")
         self.label_53.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.label_53.setObjectName("label_53")
         self.verticalLayout_15.addWidget(self.label_53)
@@ -255,7 +247,7 @@ class Ui_parent_form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_36.sizePolicy().hasHeightForWidth())
         self.label_36.setSizePolicy(sizePolicy)
-        self.label_36.setStyleSheet("font: italic;")
+        self.label_36.setProperty("class", "italic")
         self.label_36.setObjectName("label_36")
         self.verticalLayout_15.addWidget(self.label_36)
         self.horizontalLayout_14 = QtWidgets.QHBoxLayout()
@@ -303,7 +295,7 @@ class Ui_parent_form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_55.sizePolicy().hasHeightForWidth())
         self.label_55.setSizePolicy(sizePolicy)
-        self.label_55.setStyleSheet("font: bold;")
+        self.label_55.setProperty("class", "bold")
         self.label_55.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
         self.label_55.setObjectName("label_55")
         self.horizontalLayout.addWidget(self.label_55)
@@ -326,7 +318,7 @@ class Ui_parent_form(object):
         self.verticalLayout_17.setSpacing(3)
         self.verticalLayout_17.setObjectName("verticalLayout_17")
         self.label_51 = QtWidgets.QLabel(self.help_onlink)
-        self.label_51.setStyleSheet("font: bold;")
+        self.label_51.setProperty("class", "bold")
         self.label_51.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.label_51.setObjectName("label_51")
         self.verticalLayout_17.addWidget(self.label_51)
@@ -348,7 +340,7 @@ class Ui_parent_form(object):
         self.horizontalLayout_6 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_6.setObjectName("horizontalLayout_6")
         self.label_43 = QtWidgets.QLabel(self.fgdc_serinfo)
-        self.label_43.setStyleSheet("font: bold;")
+        self.label_43.setProperty("class", "bold")
         self.label_43.setObjectName("label_43")
         self.horizontalLayout_6.addWidget(self.label_43)
         spacerItem2 = QtWidgets.QSpacerItem(48, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -367,7 +359,7 @@ class Ui_parent_form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_44.sizePolicy().hasHeightForWidth())
         self.label_44.setSizePolicy(sizePolicy)
-        self.label_44.setStyleSheet("font: italic;")
+        self.label_44.setProperty("class", "italic")
         self.label_44.setObjectName("label_44")
         self.verticalLayout.addWidget(self.label_44)
         self.series_ext = QtWidgets.QWidget(self.fgdc_serinfo)
@@ -455,7 +447,7 @@ class Ui_parent_form(object):
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setObjectName("horizontalLayout_8")
         self.label_49 = QtWidgets.QLabel(self.fgdc_pubinfo)
-        self.label_49.setStyleSheet("font: bold;")
+        self.label_49.setProperty("class", "bold")
         self.label_49.setObjectName("label_49")
         self.horizontalLayout_8.addWidget(self.label_49)
         spacerItem4 = QtWidgets.QSpacerItem(0, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -469,7 +461,7 @@ class Ui_parent_form(object):
         self.horizontalLayout_8.addWidget(self.radio_pubinfono)
         self.verticalLayout_24.addLayout(self.horizontalLayout_8)
         self.label_50 = QtWidgets.QLabel(self.fgdc_pubinfo)
-        self.label_50.setStyleSheet("font: italic;")
+        self.label_50.setProperty("class", "italic")
         self.label_50.setObjectName("label_50")
         self.verticalLayout_24.addWidget(self.label_50)
         self.pub_ext = QtWidgets.QWidget(self.fgdc_pubinfo)
@@ -555,7 +547,7 @@ class Ui_parent_form(object):
         self.verticalLayout_16.setSpacing(3)
         self.verticalLayout_16.setObjectName("verticalLayout_16")
         self.label_54 = QtWidgets.QLabel(self.help_othercit)
-        self.label_54.setStyleSheet("font: bold;")
+        self.label_54.setProperty("class", "bold")
         self.label_54.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignTop)
         self.label_54.setObjectName("label_54")
         self.verticalLayout_16.addWidget(self.label_54)
@@ -578,7 +570,7 @@ class Ui_parent_form(object):
         self.horizontalLayout_28.setSpacing(0)
         self.horizontalLayout_28.setObjectName("horizontalLayout_28")
         self.label_65 = QtWidgets.QLabel(self.fgdc_lworkcit)
-        self.label_65.setStyleSheet("font: bold;")
+        self.label_65.setProperty("class", "bold")
         self.label_65.setObjectName("label_65")
         self.horizontalLayout_28.addWidget(self.label_65)
         spacerItem6 = QtWidgets.QSpacerItem(15, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
@@ -593,7 +585,7 @@ class Ui_parent_form(object):
         spacerItem7 = QtWidgets.QSpacerItem(80, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_28.addItem(spacerItem7)
         self.label_66 = QtWidgets.QLabel(self.fgdc_lworkcit)
-        self.label_66.setStyleSheet("font: italic;")
+        self.label_66.setProperty("class", "italic")
         self.label_66.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
         self.label_66.setObjectName("label_66")
         self.horizontalLayout_28.addWidget(self.label_66)

@@ -16,12 +16,10 @@ class Ui_place_keywords(object):
         place_keywords.setObjectName("place_keywords")
         place_keywords.resize(600, 427)
         place_keywords.setStyleSheet("QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "\n"
 "QLineEdit {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}")
         self.verticalLayout_8 = QtWidgets.QVBoxLayout(place_keywords)
@@ -34,7 +32,6 @@ class Ui_place_keywords(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.fgdc_place.sizePolicy().hasHeightForWidth())
         self.fgdc_place.setSizePolicy(sizePolicy)
-        self.fgdc_place.setStyleSheet("QGroupBox{ font: 11pt } ")
         self.fgdc_place.setObjectName("fgdc_place")
         self.verticalLayout_9 = QtWidgets.QVBoxLayout(self.fgdc_place)
         self.verticalLayout_9.setContentsMargins(3, 3, 3, 3)
@@ -56,7 +53,7 @@ class Ui_place_keywords(object):
         self.horizontalLayout_4.setObjectName("horizontalLayout_4")
         self.label = QtWidgets.QLabel(self.fgdc_keywords)
         self.label.setMinimumSize(QtCore.QSize(0, 20))
-        self.label.setStyleSheet("font: bold;")
+        self.label.setProperty("class", "bold")
         self.label.setObjectName("label")
         self.horizontalLayout_4.addWidget(self.label)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -105,7 +102,7 @@ class Ui_place_keywords(object):
         sizePolicy.setHeightForWidth(self.groupBox_2.sizePolicy().hasHeightForWidth())
         self.groupBox_2.setSizePolicy(sizePolicy)
         self.groupBox_2.setStyleSheet("QGroupBox{ \n"
-"font: 75 10pt \"Arial\";\n"
+"font-weight: bold;\n"
 "border: 1px solid black;\n"
 "border-radius: 3px;\n"
 "background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);\n"

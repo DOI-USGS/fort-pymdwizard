@@ -49,7 +49,7 @@ class Ui_fgdc_sngdate(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.lbl_format.sizePolicy().hasHeightForWidth())
         self.lbl_format.setSizePolicy(sizePolicy)
-        self.lbl_format.setStyleSheet("font: italic;")
+        self.lbl_format.setProperty("class", "italic")
         self.lbl_format.setObjectName("lbl_format")
         self.layout_format.addWidget(self.lbl_format)
         self.verticalLayout.addWidget(self.widget_format)

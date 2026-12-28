@@ -31,7 +31,7 @@ class Ui_ImportUsgsUser(object):
         font.setItalic(True)
         font.setWeight(50)
         self.label.setFont(font)
-        self.label.setStyleSheet("font: italic;")
+        self.label.setProperty("class", "italic")
         self.label.setObjectName("label")
         self.horizontalLayout_2.addWidget(self.label)
         self.le_doi = QtWidgets.QLineEdit(ImportUsgsUser)

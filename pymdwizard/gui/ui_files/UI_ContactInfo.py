@@ -23,12 +23,10 @@ class Ui_USGSContactInfoWidget(object):
         USGSContactInfoWidget.setFocusPolicy(QtCore.Qt.WheelFocus)
         USGSContactInfoWidget.setAcceptDrops(True)
         USGSContactInfoWidget.setStyleSheet("QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "\n"
 "QLineEdit {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}")
         self.verticalLayout_11 = QtWidgets.QVBoxLayout(USGSContactInfoWidget)

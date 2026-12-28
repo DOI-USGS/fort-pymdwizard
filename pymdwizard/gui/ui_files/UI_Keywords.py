@@ -22,8 +22,7 @@ class Ui_keyword_widget(object):
         keyword_widget.setSizePolicy(sizePolicy)
         keyword_widget.setMaximumSize(QtCore.QSize(16777215, 16777215))
         keyword_widget.setAcceptDrops(True)
-        keyword_widget.setStyleSheet("font: 9pt \"Arial\";\n"
-"color: rgb(60, 60, 60);")
+        keyword_widget.setStyleSheet("color: rgb(60, 60, 60);")
         self.verticalLayout_2 = QtWidgets.QVBoxLayout(keyword_widget)
         self.verticalLayout_2.setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
         self.verticalLayout_2.setContentsMargins(3, 3, 3, 3)

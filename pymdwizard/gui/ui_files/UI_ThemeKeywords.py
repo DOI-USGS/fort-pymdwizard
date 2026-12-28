@@ -21,12 +21,10 @@ class Ui_theme_keywords(object):
         sizePolicy.setHeightForWidth(theme_keywords.sizePolicy().hasHeightForWidth())
         theme_keywords.setSizePolicy(sizePolicy)
         theme_keywords.setStyleSheet("QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "\n"
 "QLineEdit {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}")
         self.verticalLayout_8 = QtWidgets.QVBoxLayout(theme_keywords)
@@ -40,14 +38,13 @@ class Ui_theme_keywords(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.fgdc_theme.sizePolicy().hasHeightForWidth())
         self.fgdc_theme.setSizePolicy(sizePolicy)
-        self.fgdc_theme.setStyleSheet("QGroupBox{ font: 11pt } ")
         self.fgdc_theme.setObjectName("fgdc_theme")
         self.verticalLayout_3 = QtWidgets.QVBoxLayout(self.fgdc_theme)
         self.verticalLayout_3.setContentsMargins(3, 3, 3, 3)
         self.verticalLayout_3.setObjectName("verticalLayout_3")
         self.groupBox_2 = QtWidgets.QGroupBox(self.fgdc_theme)
         self.groupBox_2.setStyleSheet("QGroupBox{ \n"
-"font: 75 10pt \"Arial\";\n"
+"font-weight: bold;\n"
 "border: 1px solid black;\n"
 "border-radius: 3px;\n"
 "background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);\n"

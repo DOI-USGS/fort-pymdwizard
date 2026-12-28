@@ -70,7 +70,7 @@ class Ui_Form(object):
         self.verticalLayout_5.setObjectName("verticalLayout_5")
         self.groupBox = QtWidgets.QGroupBox(self.widget)
         self.groupBox.setStyleSheet("QGroupBox{ \n"
-"font: 75 10pt \"Arial\";\n"
+"font-weight: bold;\n"
 "border: 1px solid black;\n"
 "border-radius: 3px;\n"
 "background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);\n"
@@ -84,7 +84,7 @@ class Ui_Form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_34.sizePolicy().hasHeightForWidth())
         self.label_34.setSizePolicy(sizePolicy)
-        self.label_34.setStyleSheet("font: italic;")
+        self.label_34.setProperty("class", "italic")
         self.label_34.setWordWrap(True)
         self.label_34.setObjectName("label_34")
         self.verticalLayout_3.addWidget(self.label_34)
@@ -94,7 +94,7 @@ class Ui_Form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.label_35.sizePolicy().hasHeightForWidth())
         self.label_35.setSizePolicy(sizePolicy)
-        self.label_35.setStyleSheet("font: italic;")
+        self.label_35.setProperty("class", "italic")
         self.label_35.setWordWrap(True)
         self.label_35.setObjectName("label_35")
         self.verticalLayout_3.addWidget(self.label_35)

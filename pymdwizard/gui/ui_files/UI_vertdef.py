@@ -23,12 +23,10 @@ class Ui_Form(object):
         Form.setFocusPolicy(QtCore.Qt.WheelFocus)
         Form.setAcceptDrops(True)
         Form.setStyleSheet("QLabel{\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(90, 90, 90);\n"
 "}\n"
 "\n"
 "QLineEdit {\n"
-"font: 9pt \"Arial\";\n"
 "color: rgb(50, 50, 50);\n"
 "}")
         self.verticalLayout_12 = QtWidgets.QVBoxLayout(Form)
@@ -51,7 +49,7 @@ class Ui_Form(object):
         self.horizontalLayout_27.setObjectName("horizontalLayout_27")
         self.label_15 = QtWidgets.QLabel(self.fgdc_vertdef)
         self.label_15.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_15.setStyleSheet("font: bold;")
+        self.label_15.setProperty("class", "bold")
         self.label_15.setObjectName("label_15")
         self.horizontalLayout_27.addWidget(self.label_15)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -87,7 +85,7 @@ class Ui_Form(object):
         self.horizontalLayout_34.setObjectName("horizontalLayout_34")
         self.label_33 = QtWidgets.QLabel(self.fgdc_altsys)
         self.label_33.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_33.setStyleSheet("font: bold;")
+        self.label_33.setProperty("class", "bold")
         self.label_33.setObjectName("label_33")
         self.horizontalLayout_34.addWidget(self.label_33)
         spacerItem1 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -227,7 +225,7 @@ class Ui_Form(object):
         spacerItem2 = QtWidgets.QSpacerItem(20, 15, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Fixed)
         self.verticalLayout.addItem(spacerItem2)
         self.label_40 = QtWidgets.QLabel(self.content_layout)
-        self.label_40.setStyleSheet("font: italic;")
+        self.label_40.setProperty("class", "italic")
         self.label_40.setObjectName("label_40")
         self.verticalLayout.addWidget(self.label_40)
         spacerItem3 = QtWidgets.QSpacerItem(20, 15, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Fixed)
@@ -247,7 +245,7 @@ class Ui_Form(object):
         self.horizontalLayout_32.setObjectName("horizontalLayout_32")
         self.label_22 = QtWidgets.QLabel(self.fgdc_depthsys)
         self.label_22.setMinimumSize(QtCore.QSize(0, 20))
-        self.label_22.setStyleSheet("font: bold;")
+        self.label_22.setProperty("class", "bold")
         self.label_22.setObjectName("label_22")
         self.horizontalLayout_32.addWidget(self.label_22)
         spacerItem4 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

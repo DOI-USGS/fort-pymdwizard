@@ -155,7 +155,7 @@ class Ui_attribute_widget(object):
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setObjectName("horizontalLayout_8")
         self.label_49 = QtWidgets.QLabel(self.nodata_content)
-        self.label_49.setStyleSheet("font: bold;")
+        self.label_49.setProperty("class", "bold")
         self.label_49.setObjectName("label_49")
         self.horizontalLayout_8.addWidget(self.label_49)
         spacerItem1 = QtWidgets.QSpacerItem(0, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
