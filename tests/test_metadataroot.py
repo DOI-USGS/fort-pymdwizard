@@ -110,10 +110,11 @@ def test_sidebar_starts_on_identification(root):
     assert root.sidebar.selected_index() == 0
 
 
-def test_sidebar_is_at_the_left_edge_and_the_old_buttons_are_hidden(root):
+def test_sidebar_is_at_the_left_edge_and_the_old_buttons_are_gone(root):
     assert root.sidebar_panel.mapTo(root, root.sidebar_panel.rect().topLeft()).x() == 0
     assert root.sidebar_panel.height() == root.height()
-    assert root.ui.frame.isHidden()
+    assert not hasattr(root.ui, "frame")
+    assert not hasattr(root.ui, "idinfo_button")
     # The pages keep the margin the whole widget had, to the right of it.
     stack_left = root.ui.fgdc_metadata.mapTo(root, root.ui.fgdc_metadata.rect().topLeft()).x()
     assert stack_left == root.sidebar_panel.width() + 3

@@ -818,16 +818,6 @@ class WizardWidget(QWidget):
         if action == copy_action:
             if clicked_widget is None:
                 pass
-            elif clicked_widget.objectName() == "idinfo_button":
-                self.idinfo.copy_mime()
-            elif clicked_widget.objectName() == "dataquality_button":
-                self.dataqual.copy_mime()
-            elif clicked_widget.objectName() == "eainfo_button":
-                self.eainfo.copy_mime()
-            elif clicked_widget.objectName() == "distinfo_button":
-                self.distinfo.copy_mime()
-            elif clicked_widget.objectName() == "metainfo_button":
-                self.metainfo.copy_mime()
             else:
                 self.copy_mime()
         elif action == paste_action:
@@ -835,16 +825,6 @@ class WizardWidget(QWidget):
         elif action == clear_action:
             if clicked_widget is None:
                 self.clear_widget()
-            elif clicked_widget.objectName() == "idinfo_button":
-                self.idinfo.clear_widget()
-            elif clicked_widget.objectName() == "dataquality_button":
-                self.dataqual.clear_widget()
-            elif clicked_widget.objectName() == "eainfo_button":
-                self.eainfo.clear_widget()
-            elif clicked_widget.objectName() == "distinfo_button":
-                self.distinfo.clear_widget()
-            elif clicked_widget.objectName() == "metainfo_button":
-                self.metainfo.clear_widget()
             else:
                 self.clear_widget()
         elif help_action is not None and action == help_action:

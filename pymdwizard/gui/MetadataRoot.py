@@ -31,7 +31,7 @@ except ImportError as err:
 # Custom import/libraries.
 try:
     from pymdwizard.core import (utils, xml_utils)
-    from pymdwizard.gui.wiz_widget import WizardWidget, platform_font_pt
+    from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_MetadataRoot
     from pymdwizard.gui.IDInfo import IdInfo
     from pymdwizard.gui.spatial_tab import SpatialTab
@@ -167,16 +167,7 @@ class MetadataRoot(WizardWidget):
         self.ui = self.ui_class()
         self.ui.setupUi(self)
 
-        # The section tabs (Identification, Data Quality, ...) have their
-        # own stylesheet with a fixed 13 pt font. Scale it like the Font
-        # Size setting so the tabs are the same size on macOS as on Windows.
-        tab_style = self.ui.frame.styleSheet()
-        self.ui.frame.setStyleSheet(
-            tab_style.replace("13pt", "%dpt" % platform_font_pt(13))
-        )
-
-        # The sidebar lists the sections. It replaces the row of section
-        # buttons, which stays hidden until nothing refers to it.
+        # The sidebar lists the sections (the row of section buttons is gone).
         self.sidebar_panel = SidebarPanel(self)
         self.sidebar = self.sidebar_panel.sidebar
         self.place_sidebar()
@@ -235,8 +226,6 @@ class MetadataRoot(WizardWidget):
         row.addLayout(column, 1)
         root_layout.addLayout(row)
 
-        self.ui.frame.hide()
-
     def connect_events(self):
         """
         Description:
@@ -250,8 +239,9 @@ class MetadataRoot(WizardWidget):
             None
 
         Workflow:
-            Connects the "pressed" signal of each section button to
-            "self.section_changed".
+            Connects the sidebar to switch_section, the context menu of the
+            sidebar to section_menu, and sets up the Ctrl+1 to Ctrl+6
+            shortcuts.
 
         Notes:
             None
@@ -272,53 +262,8 @@ class MetadataRoot(WizardWidget):
             )
             self.section_shortcuts.append(shortcut)
 
-        # Connect section buttons to the handler function.
-        self.ui.idinfo_button.pressed.connect(self.section_changed)
-        self.ui.dataquality_button.pressed.connect(self.section_changed)
-        self.ui.spatial_button.pressed.connect(self.section_changed)
-        self.ui.eainfo_button.pressed.connect(self.section_changed)
-        self.ui.distinfo_button.pressed.connect(self.section_changed)
-        self.ui.metainfo_button.pressed.connect(self.section_changed)
-
         # The page showing at the start is Identification.
         self.sidebar.select(self.ui.fgdc_metadata.currentIndex())
-
-    def section_changed(self):
-        """
-        Description:
-            Handles the event when a user clicks a top-level section
-            header button, determining the new section index.
-
-        Passed arguments:
-            None
-
-        Returned objects:
-            None
-
-        Workflow:
-            1. Gets the object name of the button that triggered the event.
-            2. Looks up the corresponding index.
-            3. Calls `switch_section` with the new index.
-
-        Notes:
-            Uses "self.sender()" to identify the calling object.
-        """
-
-        # Get the name of the button that was pressed.
-        button_name = self.sender().objectName()
-
-        index_lookup = {
-            "idinfo_button": 0,
-            "dataquality_button": 1,
-            "spatial_button": 2,
-            "eainfo_button": 3,
-            "distinfo_button": 4,
-            "metainfo_button": 5,
-        }
-
-        # Determine the index of the new section.
-        new_index = index_lookup[button_name]
-        self.switch_section(which_index=new_index)
 
     def go_to_section(self, which_index):
         """
@@ -414,20 +359,6 @@ class MetadataRoot(WizardWidget):
 
         # Keep the sidebar selection in step, whoever asked for the section.
         self.sidebar.select(which_index)
-
-        # Update button checked state (exclusive check).
-        if which_index == 0:
-            self.ui.idinfo_button.setChecked(True)
-        elif which_index == 1:
-            self.ui.dataquality_button.setChecked(True)
-        elif which_index == 2:
-            self.ui.spatial_button.setChecked(True)
-        elif which_index == 3:
-            self.ui.eainfo_button.setChecked(True)
-        elif which_index == 4:
-            self.ui.distinfo_button.setChecked(True)
-        elif which_index == 5:
-            self.ui.metainfo_button.setChecked(True)
 
         # Get the old and new widgets for the transition.
         old_widget = self.ui.fgdc_metadata.currentWidget()
