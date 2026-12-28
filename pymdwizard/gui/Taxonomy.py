@@ -27,7 +27,7 @@ from copy import deepcopy
 try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.gui.wiz_widget import WizardWidget
-    from pymdwizard.gui.ui_files import UI_taxonomy
+    from pymdwizard.gui.ui_files import UI_TaxonomyForm
     from pymdwizard.gui import taxonomy_gui
     from pymdwizard.gui.taxoncl import Taxoncl
     from pymdwizard.gui.keywtax import Keywordtax
@@ -85,7 +85,7 @@ class Taxonomy(WizardWidget):
             None
         """
 
-        self.ui = UI_taxonomy.Ui_Taxonomy()
+        self.ui = UI_TaxonomyForm.Ui_Taxonomy()
 
         # Setup the UI defined in the separate class.
         self.ui.setupUi(self)
