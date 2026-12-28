@@ -134,9 +134,9 @@ class DefaultWidget(QWidget):
                 QtCore.QCoreApplication.translate(
                     "",
                     '<html><head/><body><p align="center">'
-                    ('<span style=" font-size:18pt; color:%s;">*'
-                     % TOKENS["required_marker"]) +
-                    "</span></p></body></html>",
+                    + ('<span style=" font-size:18pt; color:%s;">*'
+                       % TOKENS["required_marker"])
+                    + "</span></p></body></html>",
                 )
             )
             self.layout.addWidget(self.required_label)
