@@ -61,12 +61,12 @@ QToolButton{
 	background-color: none;
 	color:rgb(0, 170, 255);
 	border:none;
-	font: 13pt &quot;Arial&quot;;
-}
+	}
 
 QToolButton:Checked, QToolButton:Pressed{
 	background-color: rgb(193, 210, 238);
-	font: bold 13pt &quot;Arial&quot;;
+	font-size: 13pt;
+	font-weight: bold;
     border: 1px solid rgb(60, 127, 177);
 }
 

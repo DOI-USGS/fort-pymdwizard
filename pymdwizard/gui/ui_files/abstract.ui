@@ -77,8 +77,8 @@
             <italic>true</italic>
            </font>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>Provide a description of the dataset.</string>

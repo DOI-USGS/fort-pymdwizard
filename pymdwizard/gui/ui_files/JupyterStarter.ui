@@ -39,8 +39,8 @@
         </property>
         <item>
          <widget class="QLabel" name="label_53">
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>What Directory to Start in:</string>
@@ -58,8 +58,8 @@
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>This is the folder containing the notebooks you want to run. </string>
@@ -126,8 +126,8 @@
         </property>
         <item>
          <widget class="QLabel" name="label_52">
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>What Python Kernel to use:</string>
@@ -145,8 +145,8 @@
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>This is the instance of Python you want to run Jupyter with. In addition to the Python version that was installed with the MetadataWizard, any available Conda environments are listed.</string>
@@ -206,8 +206,8 @@
         </property>
         <item>
          <widget class="QLabel" name="label_55">
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Use JupyterLab?</string>
@@ -225,8 +225,8 @@
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use the new JupyterLab interface instead of the traditional notebook. &lt;/p&gt;&lt;p&gt;If this is greyed out, JupyterLab is not installed. Download and Reinstall the latest version of the MetadataWizard to obtain it. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>

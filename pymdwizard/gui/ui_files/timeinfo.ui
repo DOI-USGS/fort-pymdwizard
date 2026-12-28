@@ -64,8 +64,8 @@
                <bold>false</bold>
               </font>
              </property>
-             <property name="styleSheet">
-              <string notr="true">font: italic;</string>
+             <property name="class" stdset="0">
+              <string notr="true">italic</string>
              </property>
              <property name="text">
               <string>What is the time period represented in the dataset?</string>
@@ -92,8 +92,8 @@
                <italic>true</italic>
               </font>
              </property>
-             <property name="styleSheet">
-              <string notr="true">font: italic;</string>
+             <property name="class" stdset="0">
+              <string notr="true">italic</string>
              </property>
              <property name="text">
               <string>Select one of 'Single', 'Range', or 'Multiple'.</string>

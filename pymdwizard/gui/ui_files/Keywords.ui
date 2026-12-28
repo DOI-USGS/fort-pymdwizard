@@ -29,8 +29,7 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">font: 9pt &quot;Arial&quot;;
-color: rgb(60, 60, 60);</string>
+   <string notr="true">color: rgb(60, 60, 60);</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <property name="spacing">

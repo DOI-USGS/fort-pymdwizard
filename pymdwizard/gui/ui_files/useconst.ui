@@ -69,8 +69,8 @@
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Describe any restrictions or legal prerequisites for USING the dataset. Use Constraints may include restrictions applied to assure the protection of privacy or intellectual property, and any special restrictions or limitations on using the dataset.</string>

@@ -60,8 +60,8 @@
             <height>20</height>
            </size>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Is there a datum or projection used in this dataset?</string>

@@ -42,11 +42,9 @@ subcontrol-origin: padding;
 subcontrol-position: top left; /* position at the top center */padding: 3 3px;
 }
 QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 QLineEdit, QComboBox {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }
 
@@ -173,8 +171,8 @@ subcontrol-position: top left; /* position at the top left*/
            <layout class="QVBoxLayout" name="srcused_layout">
             <item>
              <widget class="QLabel" name="lbl_dataset_title">
-              <property name="styleSheet">
-               <string notr="true">font: bold;</string>
+              <property name="class" stdset="0">
+               <string notr="true">bold</string>
               </property>
               <property name="text">
                <string>Source Used Citation Abbreviation(s)</string>
@@ -192,8 +190,8 @@ subcontrol-position: top left; /* position at the top left*/
                 <verstretch>0</verstretch>
                </sizepolicy>
               </property>
-              <property name="styleSheet">
-               <string notr="true">font: italic;</string>
+              <property name="class" stdset="0">
+               <string notr="true">italic</string>
               </property>
               <property name="text">
                <string>List any data sources used in this step. These can be listed in the sources section below.</string>
@@ -224,8 +222,8 @@ subcontrol-position: top left; /* position at the top left*/
            <layout class="QVBoxLayout" name="srcprod_layout">
             <item>
              <widget class="QLabel" name="lbl_dataset_title_2">
-              <property name="styleSheet">
-               <string notr="true">font: bold;</string>
+              <property name="class" stdset="0">
+               <string notr="true">bold</string>
               </property>
               <property name="text">
                <string>Source Produced Citation Abbreviation(s)</string>
@@ -243,8 +241,8 @@ subcontrol-position: top left; /* position at the top left*/
                 <verstretch>0</verstretch>
                </sizepolicy>
               </property>
-              <property name="styleSheet">
-               <string notr="true">font: italic;</string>
+              <property name="class" stdset="0">
+               <string notr="true">italic</string>
               </property>
               <property name="text">
                <string>List data produced from this step that was used in a subsequent step. These must also be added to the source inputs below. </string>

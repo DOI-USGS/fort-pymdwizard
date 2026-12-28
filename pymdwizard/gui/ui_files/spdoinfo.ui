@@ -87,8 +87,8 @@
             <height>20</height>
            </size>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Is this a spatial (GIS) dataset?</string>
@@ -144,8 +144,8 @@
           <height>20</height>
          </size>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Shapefile, GeoTIFF, geodatabase feature class, etc.</string>

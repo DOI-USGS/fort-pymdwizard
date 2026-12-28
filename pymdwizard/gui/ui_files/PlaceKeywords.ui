@@ -15,12 +15,10 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 
 QLineEdit {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }</string>
   </property>
@@ -47,9 +45,6 @@ color: rgb(50, 50, 50);
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
-     </property>
-     <property name="styleSheet">
-      <string notr="true">QGroupBox{ font: 11pt } </string>
      </property>
      <property name="title">
       <string>Place Keywords (Grouped by Thesaurus):  </string>
@@ -115,8 +110,8 @@ color: rgb(50, 50, 50);
                  <height>20</height>
                 </size>
                </property>
-               <property name="styleSheet">
-                <string notr="true">font: bold;</string>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
                </property>
                <property name="text">
                 <string>Are there any Place Keywords associated with this dataset?</string>
@@ -238,7 +233,7 @@ color: rgb(50, 50, 50);
            </property>
            <property name="styleSheet">
             <string notr="true">QGroupBox{ 
-font: 75 10pt &quot;Arial&quot;;
+font-weight: bold;
 border: 1px solid black;
 border-radius: 3px;
 background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);

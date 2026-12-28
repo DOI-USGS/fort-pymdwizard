@@ -76,8 +76,8 @@
           <property name="whatsThis">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;currentness what's this....&lt;/p&gt;&lt;p&gt;fakls;dfhjl;sakdjfl&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Currentness Reference</string>
@@ -92,8 +92,8 @@
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>Type directly in box below for items not in list.</string>

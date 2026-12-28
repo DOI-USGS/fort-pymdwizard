@@ -335,8 +335,8 @@
           <layout class="QHBoxLayout" name="horizontalLayout_8">
            <item>
             <widget class="QLabel" name="label_49">
-             <property name="styleSheet">
-              <string notr="true">font: bold;</string>
+             <property name="class" stdset="0">
+              <string notr="true">bold</string>
              </property>
              <property name="text">
               <string>Is there a NoData (NaN, etc.) Value?</string>

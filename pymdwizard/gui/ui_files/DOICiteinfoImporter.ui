@@ -37,8 +37,8 @@
          <bold>false</bold>
         </font>
        </property>
-       <property name="styleSheet">
-        <string notr="true">font: italic;</string>
+       <property name="class" stdset="0">
+        <string notr="true">italic</string>
        </property>
        <property name="text">
         <string>Enter a valid (live) publication DOI</string>

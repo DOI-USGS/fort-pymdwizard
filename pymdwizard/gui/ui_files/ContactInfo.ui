@@ -27,12 +27,10 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 
 QLineEdit {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }</string>
   </property>

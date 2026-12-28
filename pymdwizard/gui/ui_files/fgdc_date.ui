@@ -95,8 +95,8 @@
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
-           <property name="styleSheet">
-            <string notr="true">font: italic;</string>
+           <property name="class" stdset="0">
+            <string notr="true">italic</string>
            </property>
            <property name="text">
             <string>YYYYMMDD</string>
