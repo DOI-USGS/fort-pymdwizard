@@ -17,9 +17,9 @@ for, not what it looks like, so changing the look is a change to a value here.
 NOTES
 ------------------------------------------------------------------------------
 The starting values come from the phase 1 prototype (ui-modernization spec,
-design.md 3.1). The sidebar and success colors are not used yet; they are
-defined here so the contrast test covers them before the widgets that use
-them are built.
+design.md 3.1). The sidebar colors are used by gui/sidebar.py. The success
+color is not used yet; it is defined here so the contrast test covers it
+before the widget that uses it is built.
 
 Every color the GUI code (gui/*.py) uses is a token here. The generated
 UI_*.py files still have colors of their own (phases 4 and 6).
