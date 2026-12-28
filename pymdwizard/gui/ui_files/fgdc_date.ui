@@ -44,6 +44,15 @@
       <property name="topMargin">
        <number>2</number>
       </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
        <widget class="QWidget" name="widget_format" native="true">
         <layout class="QHBoxLayout" name="layout_format">
@@ -58,6 +67,9 @@
          </property>
          <property name="rightMargin">
           <number>6</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
          </property>
          <item>
           <spacer name="horizontalSpacer">

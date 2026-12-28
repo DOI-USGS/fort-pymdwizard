@@ -229,6 +229,12 @@ color: rgb(50, 50, 50);
               <property name="bottomMargin">
                <number>0</number>
               </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
               <item>
                <widget class="QLabel" name="label_search_term_5">
                 <property name="sizePolicy">
