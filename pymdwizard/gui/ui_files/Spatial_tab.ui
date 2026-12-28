@@ -68,8 +68,6 @@
           </property>
           <property name="font">
            <font>
-            <family>Arial</family>
-            <pointsize>9</pointsize>
             <weight>50</weight>
             <italic>false</italic>
             <bold>false</bold>
@@ -132,6 +130,12 @@
            <property name="rightMargin">
             <number>5</number>
            </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
            <item>
             <widget class="QLabel" name="label_4">
              <property name="sizePolicy">
@@ -154,8 +158,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>false</italic>
                <bold>false</bold>
@@ -200,8 +202,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>false</italic>
                <bold>false</bold>
@@ -239,8 +239,8 @@
        <layout class="QHBoxLayout" name="horizontalLayout_5">
         <item>
          <widget class="QLabel" name="label">
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>If you have access to the data (*.shp, *.tif, etc.), click below to browse to the data file. This section will be autopopulated with appropriate content pulled from the dataset.</string>

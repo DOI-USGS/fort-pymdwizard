@@ -28,12 +28,6 @@
     <height>16777215</height>
    </size>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-    <pointsize>9</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -75,8 +69,8 @@
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Describe the computer operating system and software (including version) used to produce this data set, in addition to file name and data size. Or, reference the software release and files that contain this information.</string>

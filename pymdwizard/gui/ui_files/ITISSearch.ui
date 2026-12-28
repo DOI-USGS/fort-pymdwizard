@@ -249,11 +249,6 @@
               </property>
               <item>
                <widget class="QLabel" name="label_include_item">
-                <property name="font">
-                 <font>
-                  <pointsize>10</pointsize>
-                 </font>
-                </property>
                 <property name="toolTip">
                  <string>List of taxa to include in the taxonomy section</string>
                 </property>

@@ -28,12 +28,6 @@
     <height>16777215</height>
    </size>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-    <pointsize>9</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -75,8 +69,8 @@
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Describe any restrictions or legal prerequisites for ACCESSING the dataset. Access Constraints may include restrictions applied to assure the protection of privacy or intellectual property, and any special restrictions or limitations to accessing the dataset.</string>

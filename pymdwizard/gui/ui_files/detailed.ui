@@ -62,8 +62,8 @@
          </property>
          <item>
           <widget class="QLabel" name="label">
-           <property name="styleSheet">
-            <string notr="true">font: italic;</string>
+           <property name="class" stdset="0">
+            <string notr="true">italic</string>
            </property>
            <property name="text">
             <string>If you have access to the dataset being documented in this metadata record browse to it by clicking the button below.
@@ -236,8 +236,6 @@ This section will be autopopulated with appropriate content pulled from the data
         </property>
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>50</weight>
           <italic>false</italic>
           <bold>false</bold>
@@ -286,10 +284,13 @@ This section will be autopopulated with appropriate content pulled from the data
            <property name="bottomMargin">
             <number>0</number>
            </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
            <item>
             <widget class="QLabel" name="displayed_label">
-             <property name="styleSheet">
-              <string notr="true">font: bold;</string>
+             <property name="class" stdset="0">
+              <string notr="true">bold</string>
              </property>
              <property name="text">
               <string>0-N of N Columns (attribues) displayed   </string>

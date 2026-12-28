@@ -59,15 +59,13 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>true</italic>
                <bold>false</bold>
               </font>
              </property>
-             <property name="styleSheet">
-              <string notr="true">font: italic;</string>
+             <property name="class" stdset="0">
+              <string notr="true">italic</string>
              </property>
              <property name="text">
               <string>What is the time period represented in the dataset?</string>
@@ -91,13 +89,11 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <italic>true</italic>
               </font>
              </property>
-             <property name="styleSheet">
-              <string notr="true">font: italic;</string>
+             <property name="class" stdset="0">
+              <string notr="true">italic</string>
              </property>
              <property name="text">
               <string>Select one of 'Single', 'Range', or 'Multiple'.</string>
@@ -129,8 +125,6 @@
              </property>
              <property name="font">
               <font>
-               <family>Arial</family>
-               <pointsize>9</pointsize>
                <weight>50</weight>
                <italic>false</italic>
                <bold>false</bold>
@@ -212,12 +206,6 @@
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
-           <property name="font">
-            <font>
-             <family>Arial</family>
-             <pointsize>9</pointsize>
-            </font>
-           </property>
            <property name="currentIndex">
             <number>0</number>
            </property>
@@ -240,6 +228,12 @@
              </property>
              <property name="topMargin">
               <number>9</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
              </property>
              <item>
               <spacer name="verticalSpacer">
@@ -272,6 +266,15 @@
              </property>
              <property name="topMargin">
               <number>9</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
              </property>
              <item>
               <layout class="QVBoxLayout" name="verticalLayout_3">

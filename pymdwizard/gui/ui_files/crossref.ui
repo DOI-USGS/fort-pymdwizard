@@ -42,8 +42,8 @@
         </property>
         <item>
          <widget class="QLabel" name="label_65">
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Are there related data sets or publications that you would like to add a reference for? </string>
@@ -98,8 +98,8 @@
         </item>
         <item>
          <widget class="QLabel" name="label_66">
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string/>

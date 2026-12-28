@@ -36,8 +36,6 @@
        <widget class="QLabel" name="label_5">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>75</weight>
           <bold>true</bold>
          </font>
@@ -51,13 +49,11 @@
        <widget class="QLabel" name="label_2">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Provide a description of the dataset.</string>
@@ -69,12 +65,6 @@
       </item>
       <item>
        <widget class="QPlainTextEdit" name="fgdc_abstract">
-        <property name="font">
-         <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
-         </font>
-        </property>
         <property name="acceptDrops">
          <bool>false</bool>
         </property>
@@ -90,8 +80,6 @@
        <widget class="QLabel" name="label_6">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>75</weight>
           <bold>true</bold>
          </font>
@@ -105,13 +93,11 @@
        <widget class="QLabel" name="label_3">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Why were the data collected? What is an appropriate use of the data?</string>
@@ -123,12 +109,6 @@
       </item>
       <item>
        <widget class="QPlainTextEdit" name="fgdc_purpose">
-        <property name="font">
-         <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
-         </font>
-        </property>
         <property name="acceptDrops">
          <bool>false</bool>
         </property>
@@ -144,8 +124,6 @@
        <widget class="QLabel" name="label_4">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>75</weight>
           <bold>true</bold>
          </font>
@@ -159,13 +137,11 @@
        <widget class="QLabel" name="label">
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Use this optional section to add ANY other details or information about the dataset that may be helpful to future users.</string>
@@ -177,12 +153,6 @@
       </item>
       <item>
        <widget class="QPlainTextEdit" name="fgdc_supplinf">
-        <property name="font">
-         <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
-         </font>
-        </property>
         <property name="acceptDrops">
          <bool>false</bool>
         </property>

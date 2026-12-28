@@ -16,11 +16,6 @@
     <verstretch>0</verstretch>
    </sizepolicy>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-   </font>
-  </property>
   <property name="focusPolicy">
    <enum>Qt::WheelFocus</enum>
   </property>
@@ -32,12 +27,10 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 
 QLineEdit {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }</string>
   </property>
@@ -229,8 +222,6 @@ color: rgb(50, 50, 50);
                   </property>
                   <property name="font">
                    <font>
-                    <family>Arial</family>
-                    <pointsize>9</pointsize>
                     <weight>50</weight>
                     <italic>false</italic>
                     <bold>false</bold>
@@ -320,8 +311,6 @@ Short Name: cntper</string>
                     </property>
                     <property name="font">
                      <font>
-                      <family>Arial</family>
-                      <pointsize>9</pointsize>
                       <weight>50</weight>
                       <italic>false</italic>
                       <bold>false</bold>
@@ -606,8 +595,6 @@ Short Name: cntvoice</string>
                  </property>
                  <property name="font">
                   <font>
-                   <family>Arial</family>
-                   <pointsize>9</pointsize>
                    <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
@@ -955,8 +942,6 @@ Short Name: cntinst</string>
                 </property>
                 <property name="font">
                  <font>
-                  <family>Arial</family>
-                  <pointsize>9</pointsize>
                   <weight>50</weight>
                   <italic>false</italic>
                   <bold>false</bold>
@@ -1037,8 +1022,6 @@ Short Name: address</string>
                   </property>
                   <property name="font">
                    <font>
-                    <family>Arial</family>
-                    <pointsize>9</pointsize>
                     <weight>50</weight>
                     <italic>false</italic>
                     <bold>false</bold>
@@ -1319,8 +1302,6 @@ Short Name: city</string>
                   </property>
                   <property name="font">
                    <font>
-                    <family>Arial</family>
-                    <pointsize>9</pointsize>
                     <weight>50</weight>
                     <italic>false</italic>
                     <bold>false</bold>
@@ -1435,8 +1416,6 @@ Short Name: state</string>
                       </property>
                       <property name="font">
                        <font>
-                        <family>Arial</family>
-                        <pointsize>9</pointsize>
                         <weight>50</weight>
                         <italic>false</italic>
                         <bold>false</bold>
@@ -1551,8 +1530,6 @@ Short Name: postal</string>
                       </property>
                       <property name="font">
                        <font>
-                        <family>Arial</family>
-                        <pointsize>9</pointsize>
                         <weight>50</weight>
                         <italic>false</italic>
                         <bold>false</bold>
@@ -1774,8 +1751,6 @@ Short Name: addrtype</string>
                       </property>
                       <property name="font">
                        <font>
-                        <family>Arial</family>
-                        <pointsize>9</pointsize>
                         <weight>50</weight>
                         <italic>false</italic>
                         <bold>false</bold>

@@ -19,7 +19,6 @@ None
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtGui import QFont
     from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel)
     from PyQt5 import QtCore
     from PyQt5.QtCore import Qt
@@ -116,13 +115,6 @@ class DefaultWidget(QWidget):
         # Add required asterisk if requested.
         if required:
             self.required_label = QLabel(self)
-            font = QFont()
-            font.setFamily("Arial")
-            font.setPointSize(9)
-            font.setBold(False)
-            font.setItalic(False)
-            font.setWeight(50)
-            self.required_label.setFont(font)
             self.required_label.setScaledContents(True)
             self.required_label.setAlignment(
                 QtCore.Qt.AlignHCenter | QtCore.Qt.AlignVCenter

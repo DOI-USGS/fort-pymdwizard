@@ -22,12 +22,6 @@
     <height>16777215</height>
    </size>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-    <pointsize>9</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -57,8 +51,8 @@
           <italic>true</italic>
          </font>
         </property>
-        <property name="styleSheet">
-         <string notr="true">font: italic;</string>
+        <property name="class" stdset="0">
+         <string notr="true">italic</string>
         </property>
         <property name="text">
          <string>Does the actual data match up with the details you have provided about it? Do all values fall within expected ranges? Have you checked for data duplication/omission? Were topology tests conducted to ensure the integrity of geospatial data? See help for more info.</string>

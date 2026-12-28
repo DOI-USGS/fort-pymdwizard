@@ -35,3 +35,24 @@ def test_status_to_xml(qtbot):
 </status>
 """
     )
+
+
+def test_progress_offers_exactly_the_fgdc_values(qtbot):
+    # The text of each item is written to <progress>, so it must be spelled
+    # as the FGDC standard has it ("In work", not "In Work").
+    widget = Status.Status()
+    qtbot.addWidget(widget)
+    box = widget.findChild(QComboBox, "fgdc_progress")
+    items = [box.itemText(i) for i in range(box.count())]
+    assert [i for i in items if i] == ["Complete", "In work", "Planned"]
+
+
+def test_status_in_work_round_trip(qtbot):
+    widget = Status.Status()
+    qtbot.addWidget(widget)
+    status = etree.fromstring(
+        "<status><progress>In work</progress><update>Annually</update></status>"
+    )
+    widget.from_xml(status)
+    assert widget.findChild(QComboBox, "fgdc_progress").currentText() == "In work"
+    assert widget.to_xml().findtext("progress") == "In work"

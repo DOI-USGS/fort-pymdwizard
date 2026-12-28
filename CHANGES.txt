@@ -13,6 +13,8 @@ Other
 --------------
 3. Controls now use the Fusion style on every platform, with a light color palette, so the Metadata Wizard looks the same on Windows and macOS. Text fields have a darker, rounded border.
 4. A field with a validation error now has a thick red bar on its left edge as well as a red tint, so errors are not shown by color alone. The error highlight no longer disappears when the mouse moves over a section, and it is no longer partly transparent.
+5. The Font Family and Font Size settings now apply to every label, field, button, combo box and group box. Many were fixed at Arial 9 or 10 pt before, so about 22 labels and buttons that were 10 pt now follow the Font Size setting.
+6. In the citation section, the Tab key now starts at the Import from DOI button, which is the first control on screen. It was the last in the Tab order.
 
 2.2.1 (11/10/2026)
 -----

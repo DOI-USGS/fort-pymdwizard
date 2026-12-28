@@ -21,12 +21,10 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 
 QLineEdit {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }</string>
   </property>
@@ -53,9 +51,6 @@ color: rgb(50, 50, 50);
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
-       <property name="styleSheet">
-        <string notr="true">QGroupBox{ font: 11pt } </string>
-       </property>
        <property name="title">
         <string>Theme Keywords (Grouped by Thesaurus):  </string>
        </property>
@@ -76,7 +71,7 @@ color: rgb(50, 50, 50);
          <widget class="QGroupBox" name="groupBox_2">
           <property name="styleSheet">
            <string notr="true">QGroupBox{ 
-font: 75 10pt &quot;Arial&quot;;
+font-weight: bold;
 border: 1px solid black;
 border-radius: 3px;
 background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);
@@ -113,8 +108,6 @@ border-radius: 2px;
                 <widget class="QLabel" name="label_search_term_5">
                  <property name="font">
                   <font>
-                   <family>Arial</family>
-                   <pointsize>9</pointsize>
                    <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
@@ -186,8 +179,6 @@ border-radius: 2px;
                 <widget class="QLabel" name="label_search_term_3">
                  <property name="font">
                   <font>
-                   <family>Arial</family>
-                   <pointsize>9</pointsize>
                    <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
@@ -242,8 +233,6 @@ border-radius: 2px;
               <widget class="QLabel" name="label_search_term_6">
                <property name="font">
                 <font>
-                 <family>Arial</family>
-                 <pointsize>9</pointsize>
                  <weight>50</weight>
                  <italic>false</italic>
                  <bold>false</bold>
@@ -271,8 +260,6 @@ border-radius: 2px;
                   <widget class="QLabel" name="label_search_term_4">
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -301,8 +288,6 @@ border-radius: 2px;
                   <widget class="QLabel" name="label_search_term">
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -396,11 +381,6 @@ border-radius: 2px;
         </item>
         <item>
          <widget class="QTreeView" name="theme">
-          <property name="font">
-           <font>
-            <family>Arial</family>
-           </font>
-          </property>
           <property name="styleSheet">
            <string notr="true">QTreeView:item:has-children {
 

@@ -16,11 +16,6 @@
     <verstretch>0</verstretch>
    </sizepolicy>
   </property>
-  <property name="font">
-   <font>
-    <family>Arial</family>
-   </font>
-  </property>
   <property name="focusPolicy">
    <enum>Qt::WheelFocus</enum>
   </property>
@@ -32,12 +27,10 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel{
-font: 9pt &quot;Arial&quot;;
 color: rgb(90, 90, 90);
 }
 
 QLineEdit {
-font: 9pt &quot;Arial&quot;;
 color: rgb(50, 50, 50);
 }</string>
   </property>
@@ -94,8 +87,8 @@ color: rgb(50, 50, 50);
             <height>20</height>
            </size>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Is there a Vertical or Depth Coordinate System?</string>
@@ -195,8 +188,8 @@ color: rgb(50, 50, 50);
                   <height>20</height>
                  </size>
                 </property>
-                <property name="styleSheet">
-                 <string notr="true">font: bold;</string>
+                <property name="class" stdset="0">
+                 <string notr="true">bold</string>
                 </property>
                 <property name="text">
                  <string>Is there a Vertical Coordinate System?</string>
@@ -331,8 +324,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -420,8 +411,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -514,8 +503,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -567,8 +554,8 @@ color: rgb(50, 50, 50);
          </item>
          <item>
           <widget class="QLabel" name="label_40">
-           <property name="styleSheet">
-            <string notr="true">font: italic;</string>
+           <property name="class" stdset="0">
+            <string notr="true">italic</string>
            </property>
            <property name="text">
             <string>One or both of Altitude and Depth must be open and filled.</string>
@@ -628,8 +615,8 @@ color: rgb(50, 50, 50);
                   <height>20</height>
                  </size>
                 </property>
-                <property name="styleSheet">
-                 <string notr="true">font: bold;</string>
+                <property name="class" stdset="0">
+                 <string notr="true">bold</string>
                 </property>
                 <property name="text">
                  <string>Is there a Depth Coordinate System?</string>
@@ -931,8 +918,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -1020,8 +1005,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>
@@ -1114,8 +1097,6 @@ color: rgb(50, 50, 50);
                    </property>
                    <property name="font">
                     <font>
-                     <family>Arial</family>
-                     <pointsize>9</pointsize>
                      <weight>50</weight>
                      <italic>false</italic>
                      <bold>false</bold>

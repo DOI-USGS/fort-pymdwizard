@@ -78,8 +78,6 @@
         </property>
         <property name="font">
          <font>
-          <family>Arial</family>
-          <pointsize>9</pointsize>
           <weight>50</weight>
           <italic>false</italic>
           <bold>false</bold>
@@ -142,6 +140,12 @@
          <property name="rightMargin">
           <number>5</number>
          </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
          <item>
           <widget class="QLabel" name="label_4">
            <property name="sizePolicy">
@@ -164,8 +168,6 @@
            </property>
            <property name="font">
             <font>
-             <family>Arial</family>
-             <pointsize>9</pointsize>
              <weight>50</weight>
              <italic>false</italic>
              <bold>false</bold>
@@ -210,8 +212,6 @@
            </property>
            <property name="font">
             <font>
-             <family>Arial</family>
-             <pointsize>9</pointsize>
              <weight>50</weight>
              <italic>false</italic>
              <bold>false</bold>
@@ -348,8 +348,8 @@
                         <height>20</height>
                        </size>
                       </property>
-                      <property name="styleSheet">
-                       <string notr="true">font: italic;</string>
+                      <property name="class" stdset="0">
+                       <string notr="true">italic</string>
                       </property>
                       <property name="text">
                        <string>Who wrote the metadata? Alternatively, who can be contacted for questions pertaining to the metadata?</string>
@@ -375,8 +375,8 @@
                           <height>20</height>
                          </size>
                         </property>
-                        <property name="styleSheet">
-                         <string notr="true">font: italic;</string>
+                        <property name="class" stdset="0">
+                         <string notr="true">italic</string>
                         </property>
                         <property name="text">
                          <string>Is the Metadata Contact the same as the Dataset Contact?</string>
@@ -478,8 +478,8 @@
                         <height>20</height>
                        </size>
                       </property>
-                      <property name="styleSheet">
-                       <string notr="true">font: italic;</string>
+                      <property name="class" stdset="0">
+                       <string notr="true">italic</string>
                       </property>
                       <property name="text">
                        <string>You probably won't have a need to change this value.</string>
@@ -533,8 +533,6 @@
                         </property>
                         <property name="font">
                          <font>
-                          <family>Arial</family>
-                          <pointsize>9</pointsize>
                           <weight>50</weight>
                           <italic>false</italic>
                           <bold>false</bold>
@@ -579,8 +577,8 @@
                         <height>20</height>
                        </size>
                       </property>
-                      <property name="styleSheet">
-                       <string notr="true">font: italic;</string>
+                      <property name="class" stdset="0">
+                       <string notr="true">italic</string>
                       </property>
                       <property name="text">
                        <string>Select 'FGDC Biological Data Profile of the CSDGM' if your data contains information about a species</string>
@@ -649,8 +647,6 @@
                         </property>
                         <property name="font">
                          <font>
-                          <family>Arial</family>
-                          <pointsize>9</pointsize>
                           <weight>50</weight>
                           <italic>false</italic>
                           <bold>false</bold>

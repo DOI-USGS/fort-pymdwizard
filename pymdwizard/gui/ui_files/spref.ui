@@ -60,8 +60,8 @@
             <height>20</height>
            </size>
           </property>
-          <property name="styleSheet">
-           <string notr="true">font: bold;</string>
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
           <property name="text">
            <string>Is there a datum or projection used in this dataset?</string>
@@ -211,6 +211,9 @@
                    <number>0</number>
                   </property>
                   <property name="rightMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="bottomMargin">
                    <number>0</number>
                   </property>
                   <item row="1" column="0">
@@ -459,6 +462,12 @@
                             </property>
                             <property name="bottomMargin">
                              <number>3</number>
+                            </property>
+                            <property name="leftMargin">
+                             <number>0</number>
+                            </property>
+                            <property name="rightMargin">
+                             <number>0</number>
                             </property>
                             <item row="0" column="0">
                              <layout class="QHBoxLayout" name="horizontalLayout_6"/>

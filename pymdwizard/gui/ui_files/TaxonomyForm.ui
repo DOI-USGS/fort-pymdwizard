@@ -77,8 +77,8 @@
               <height>20</height>
              </size>
             </property>
-            <property name="styleSheet">
-             <string notr="true">font: italic;</string>
+            <property name="class" stdset="0">
+             <string notr="true">italic</string>
             </property>
             <property name="text">
              <string>Does this record contain biological data about particular species or other taxa?</string>
@@ -128,8 +128,8 @@
         </item>
         <item>
          <widget class="QLabel" name="label_bdp_note">
-          <property name="styleSheet">
-           <string notr="true">font: italic;</string>
+          <property name="class" stdset="0">
+           <string notr="true">italic</string>
           </property>
           <property name="text">
            <string>Note: Selecting 'Yes' changes the metadata standard to the FGDC Biological Data Profile (BDP).</string>
@@ -145,7 +145,7 @@
         <item>
          <widget class="QWidget" name="widget_contents" native="true">
           <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+           <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
@@ -185,8 +185,6 @@
                </property>
                <property name="font">
                 <font>
-                 <family>MS Shell Dlg 2</family>
-                 <pointsize>10</pointsize>
                  <weight>50</weight>
                  <italic>false</italic>
                  <bold>false</bold>

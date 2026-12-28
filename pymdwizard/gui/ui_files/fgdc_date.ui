@@ -44,6 +44,15 @@
       <property name="topMargin">
        <number>2</number>
       </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
        <widget class="QWidget" name="widget_format" native="true">
         <layout class="QHBoxLayout" name="layout_format">
@@ -58,6 +67,9 @@
          </property>
          <property name="rightMargin">
           <number>6</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
          </property>
          <item>
           <spacer name="horizontalSpacer">
@@ -83,8 +95,8 @@
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
-           <property name="styleSheet">
-            <string notr="true">font: italic;</string>
+           <property name="class" stdset="0">
+            <string notr="true">italic</string>
            </property>
            <property name="text">
             <string>YYYYMMDD</string>
@@ -144,8 +156,6 @@
           </property>
           <property name="font">
            <font>
-            <family>Arial</family>
-            <pointsize>9</pointsize>
             <weight>50</weight>
             <italic>false</italic>
             <bold>false</bold>

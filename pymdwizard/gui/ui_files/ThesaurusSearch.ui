@@ -54,12 +54,6 @@
            </property>
            <item>
             <widget class="QLabel" name="label_search_term">
-             <property name="font">
-              <font>
-               <family>Arial</family>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Search Term:</string>
              </property>
@@ -68,14 +62,14 @@
            <item>
             <widget class="QLineEdit" name="search_term">
              <property name="toolTip">
-              <string>terms to search ITIS for</string>
+              <string>terms to search selected Thesauri for</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QPushButton" name="button_search">
              <property name="toolTip">
-              <string>Perform search of ITIS</string>
+              <string>Perform search of selected Thesauri</string>
              </property>
              <property name="text">
               <string>Search</string>
@@ -88,12 +82,6 @@
           <layout class="QHBoxLayout" name="horizontalLayout_dropdown">
            <item>
             <widget class="QLabel" name="label_thesaurus">
-             <property name="font">
-              <font>
-               <family>Arial</family>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Thesaurus:</string>
              </property>
@@ -101,8 +89,11 @@
            </item>
            <item>
             <widget class="QComboBox" name="thesaurus_dropdown">
-             <property name="toolTip">
-              <string>Select a thesaurus to search</string>
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
              </property>
              <item>
               <string>All</string>
@@ -124,12 +115,6 @@
           <layout class="QHBoxLayout" name="horizontalLayout_6">
            <item>
             <widget class="QLabel" name="label_search_results">
-             <property name="font">
-              <font>
-               <family>Arial</family>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Results from the ITIS common or scientific name search</string>
              </property>
@@ -202,12 +187,6 @@ QTreeView::item:selected {
           <layout class="QHBoxLayout" name="horizontalLayout_8">
            <item>
             <widget class="QLabel" name="label_search_results_3">
-             <property name="font">
-              <font>
-               <family>Arial</family>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Results from the ITIS common or scientific name search</string>
              </property>
