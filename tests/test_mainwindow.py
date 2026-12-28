@@ -158,6 +158,39 @@ def test_goto_error_shows_the_active_error_state(qtbot, mocker):
     assert first.styleSheet() == "" and second.styleSheet() == ""
 
 
+def test_goto_error_shows_the_section_and_selects_its_sidebar_entry(qtbot):
+    """Clicking an error moves to the page that holds the element, and the
+    sidebar follows."""
+    from PyQt5.QtWidgets import QListWidgetItem
+
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+    sidebar = widget.metadata_root.sidebar
+
+    for xpath, index in [
+        ("metadata/distinfo/stdorder", 4),
+        ("metadata/idinfo/spdom/bounding/westbc", 2),
+        ("metadata/dataqual/logic", 1),
+        ("metadata/idinfo/citation/citeinfo/title", 0),
+    ]:
+        item = QListWidgetItem("an error")
+        item.setData(1, xpath)
+        widget.goto_error(item)
+        assert widget.metadata_root.ui.fgdc_metadata.currentIndex() == index, xpath
+        assert sidebar.selected_index() == index, xpath
+
+def test_window_fits_at_its_default_width_with_the_sidebar(qtbot):
+    """The 284 px sidebar takes width from the pages. A single line of text
+    that cannot wrap (the Spatial tab's instruction had one) made the window
+    need 1,416 px, more than the 1,300 px it opens at and than many laptop
+    screens. Every page must fit beside the sidebar at the default width."""
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+    widget.resize(1300, 700)
+    widget.show()
+
+    assert widget.minimumSizeHint().width() <= 1300
+
 def test_splash(qtbot):
 
     MainWindow.show_splash()

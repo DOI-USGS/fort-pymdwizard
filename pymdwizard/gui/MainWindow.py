@@ -81,7 +81,7 @@ try:
     from pymdwizard.gui.content_loss_dialog import ContentLossDialog
     from pymdwizard.gui.error_list import ErrorList
     from pymdwizard.gui.jupyterstarter import JupyterStarter
-    from pymdwizard.gui.MetadataRoot import MetadataRoot
+    from pymdwizard.gui.MetadataRoot import MetadataRoot, section_index_for_xpath
     from pymdwizard.gui.Preview import Preview
     from pymdwizard.gui.sb_locator import SBLocator
     from pymdwizard.gui.settings import Settings
@@ -1709,27 +1709,9 @@ class PyMdWizardMainForm(QMainWindow):
         except Exception:
             return
 
-        try:
-            section = xpath.split("/")[1]
-        except Exception:
-            section = ""
-
-        if section == "idinfo":
-            subsection = xpath.split("/")[2] if len(xpath.split("/")) > 2 else ""
-            if subsection == "spdom":
-                parent_section = self.metadata_root.switch_section(2)
-            else:
-                parent_section = self.metadata_root.switch_section(0)
-        elif section == "dataqual":
-            parent_section = self.metadata_root.switch_section(1)
-        elif section in ("spdoinfo", "spref"):
-            parent_section = self.metadata_root.switch_section(2)
-        elif section == "eainfo":
-            parent_section = self.metadata_root.switch_section(3)
-        elif section == "distinfo":
-            parent_section = self.metadata_root.switch_section(4)
-        elif section == "metainfo":
-            parent_section = self.metadata_root.switch_section(5)
+        section_index = section_index_for_xpath(xpath)
+        if section_index is not None:
+            parent_section = self.metadata_root.switch_section(section_index)
 
         # Clear previous super-highlight safely.
         if self.last_highlight is not None and qwidget_is_valid(self.last_highlight):
