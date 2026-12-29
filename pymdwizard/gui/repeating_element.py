@@ -19,9 +19,10 @@ None
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel)
+    from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel,
+                                 QLayout, QWidgetItem)
     from PyQt5 import QtCore
-    from PyQt5.QtCore import Qt
+    from PyQt5.QtCore import QPoint, QRect, QSize, Qt
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -33,6 +34,184 @@ try:
     from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
+
+
+# Narrowest width, in pixels, that the description may get beside the buttons.
+LABEL_MIN_WIDTH = 120
+
+
+class ButtonRowLayout(QLayout):
+    """
+    Description:
+        The row above a repeating element: a description, then the add and
+        remove buttons. With room, the buttons sit to the right of the
+        description and the description takes the rest of the width. When the
+        description would get narrower than LABEL_MIN_WIDTH, the description
+        takes the full width and the buttons go on the rows below it, so the
+        row never needs more width than its widest button.
+    Passed arguments:
+        parent (QWidget): The widget that gets the layout.
+        spacing (int, optional): Space between items, in pixels.
+    Notes:
+        Add the description first, then the buttons. The description must be
+        a QLabel; an empty one takes no room.
+    """
+
+    def __init__(self, parent=None, spacing=6):
+        super().__init__(parent)
+        self._items = []
+        self._spacing = spacing
+
+    # -- QLayout interface -------------------------------------------------
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, index):
+        return self._items[index] if 0 <= index < len(self._items) else None
+
+    def takeAt(self, index):
+        return self._items.pop(index) if 0 <= index < len(self._items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientations()
+
+    def hasHeightForWidth(self):
+        return True
+
+    def insertWidget(self, index, widget):
+        """Puts a widget at a position, as QBoxLayout.insertWidget does (the
+        description is at 0, so an extra button goes at 1 or later)."""
+        self.addChildWidget(widget)
+        self._items.insert(index, QWidgetItem(widget))
+        self.invalidate()
+
+    # -- the parts ---------------------------------------------------------
+    def _label(self):
+        """The description label, or None when it has no text or is hidden."""
+        if not self._items:
+            return None
+        label = self._items[0].widget()
+        if label is None or self._items[0].isEmpty() or not label.text():
+            return None
+        return label
+
+    def _buttons(self):
+        return [item for item in self._items[1:] if not item.isEmpty()]
+
+    def _buttons_width(self):
+        """The width of all the buttons in one row, with a space before each."""
+        buttons = self._buttons()
+        return sum(item.sizeHint().width() + self._spacing for item in buttons)
+
+    def _beside(self, width):
+        """Whether the buttons fit beside the description at this width."""
+        label = self._label()
+        wanted = LABEL_MIN_WIDTH if label is not None else 0
+        return width - self._buttons_width() >= wanted
+
+    # -- sizes -------------------------------------------------------------
+    def _margins_size(self):
+        margins = self.contentsMargins()
+        return QSize(margins.left() + margins.right(),
+                     margins.top() + margins.bottom())
+
+    def _wrapped_rows(self, width, place=None, top=0):
+        """
+        Lays the buttons out left to right, wrapping at width. Returns the
+        height used. With place (a QPoint offset), also sets the geometry.
+        """
+        x, y, row_height = 0, 0, 0
+        for item in self._buttons():
+            hint = item.sizeHint()
+            if x + hint.width() > width and row_height > 0:
+                x, y, row_height = 0, y + row_height + self._spacing, 0
+            if place is not None:
+                item.setGeometry(QRect(place + QPoint(x, y + top), hint))
+            x += hint.width() + self._spacing
+            row_height = max(row_height, hint.height())
+        return y + row_height
+
+    def heightForWidth(self, width):
+        inner = width - self._margins_size().width()
+        label = self._label()
+        button_height = max(
+            (item.sizeHint().height() for item in self._buttons()), default=0
+        )
+        if self._beside(inner):
+            label_height = (
+                max(label.heightForWidth(inner - self._buttons_width()), 0)
+                if label is not None
+                else 0
+            )
+            height = max(label_height, button_height)
+        else:
+            height = self._wrapped_rows(inner)
+            if label is not None:
+                height += max(label.heightForWidth(inner), 0) + self._spacing
+        return height + self._margins_size().height()
+
+    def sizeHint(self):
+        label = self._label()
+        width = self._buttons_width() - (self._spacing if self._buttons() else 0)
+        if label is not None:
+            width += label.sizeHint().width() + self._spacing
+        width += self._margins_size().width()
+        return QSize(width, self.heightForWidth(width))
+
+    def minimumSize(self):
+        """The widest button, or the description's narrowest width."""
+        widest = max(
+            (item.sizeHint().width() for item in self._buttons()), default=0
+        )
+        label = self._label()
+        if label is not None:
+            widest = max(widest, label.minimumSizeHint().width())
+        size = QSize(widest, 0) + self._margins_size()
+        return QSize(size.width(), self.heightForWidth(size.width()))
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        margins = self.contentsMargins()
+        origin = QPoint(rect.x() + margins.left(), rect.y() + margins.top())
+        width = rect.width() - self._margins_size().width()
+        label = self._label()
+        if self._items and label is None and not self._items[0].isEmpty():
+            self._items[0].setGeometry(QRect(origin, QSize(0, 0)))
+        buttons = self._buttons()
+        if self._beside(width):
+            buttons_width = self._buttons_width()
+            label_width = max(width - buttons_width, 0)
+            label_height = (
+                max(label.heightForWidth(label_width), 0) if label else 0
+            )
+            row_height = max(
+                [label_height] + [item.sizeHint().height() for item in buttons]
+            )
+            if label is not None:
+                self._items[0].setGeometry(
+                    QRect(origin, QSize(label_width, label_height))
+                )
+            x = origin.x() + label_width
+            for item in buttons:
+                hint = item.sizeHint()
+                x += self._spacing
+                item.setGeometry(QRect(
+                    QPoint(x, origin.y() + (row_height - hint.height()) // 2),
+                    hint,
+                ))
+                x += hint.width()
+        else:
+            top = 0
+            if label is not None:
+                label_height = max(label.heightForWidth(width), 0)
+                self._items[0].setGeometry(
+                    QRect(origin, QSize(width, label_height))
+                )
+                top = label_height + self._spacing
+            self._wrapped_rows(width, place=origin, top=top)
 
 
 class DefaultWidget(QWidget):
@@ -381,6 +560,22 @@ class RepeatingElement(QWidget):
 
         self.ui = UI_repeating_element.Ui_Form()
         self.ui.setupUi(self)
+
+        # The description and the two buttons wrap, so the row never needs
+        # more width than its widest button.
+        row = self.ui.button_widget
+        old = row.layout()
+        margins, spacing = old.contentsMargins(), old.spacing()
+        while old.count():
+            old.takeAt(0)   # the widgets are kept below, the spacer is dropped
+        QWidget().setLayout(old)    # a throw-away widget deletes the old layout
+        layout = ButtonRowLayout(row, spacing)
+        layout.setContentsMargins(margins)
+        for widget in (self.ui.italic_label, self.ui.addAnother, self.ui.popOff):
+            layout.addWidget(widget)
+        # Code that adds a button to the row (the theme keywords) finds the
+        # layout under the name the .ui file gave to the one it replaces.
+        self.ui.horizontalLayout = layout
 
         # Ensure no gap between vertically stacked widgets.
         self.ui.vertical_widget.layout().setSpacing(0)
