@@ -140,6 +140,33 @@ QGroupBox[card="true"] QGroupBox {
     padding-top: 22px;
 }
 
+/* The jump bar buttons (gui/jump_bar.py): a pill per card. The one that is
+   checked is the card in view. The size, weight and style are set here, as for
+   the other controls, so the font setting reaches them. */
+QToolButton[class="jump"] {
+    font-size: ${font_pt}pt;
+    font-weight: normal;
+    font-style: normal;
+    background: $surface;
+    color: $muted;
+    border: 1px solid $border;
+    border-radius: 15px;
+    padding: 5px 14px;
+}
+QToolButton[class="jump"]:hover {
+    background: $accent_soft;
+    color: $text;
+}
+QToolButton[class="jump"]:checked {
+    background: $accent;
+    color: $on_accent;
+    border: 1px solid $accent;
+}
+QToolButton[class="jump"]:focus {
+    border: 2px solid $focus;
+    padding: 4px 13px;
+}
+
 /* Text fields. Fusion draws the resting border of a field in a light gray that
    is about 2.2:1 against white, below the 3:1 needed for a control edge, so
    the border is drawn here. A stylesheet border replaces Fusion's own focus

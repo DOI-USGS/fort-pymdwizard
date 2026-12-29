@@ -1064,3 +1064,67 @@ def test_a_validation_error_still_shows_on_a_card(card_look):
 def test_turning_a_card_off_gives_the_plain_look_back(card_look):
     assert card_look["card_off_background"] != tokens.TOKENS["surface"]
 
+
+# ---------------------------------------------------------------------------
+# The jump bar buttons
+# ---------------------------------------------------------------------------
+
+def test_jump_bar_rules_are_in_the_stylesheet(isolated_settings):
+    sheet = styles.build_stylesheet()
+
+    assert 'QToolButton[class="jump"]' in sheet
+    assert 'QToolButton[class="jump"]:checked' in sheet
+    assert 'QToolButton[class="jump"]:focus' in sheet
+
+
+_JUMP_SCENARIO = '''
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import QToolButton, QVBoxLayout, QWidget
+
+styles.apply_theme(app)
+
+window = QWidget()
+layout = QVBoxLayout(window)
+resting = QToolButton()
+resting.setText("Citation")
+resting.setCheckable(True)
+resting.setProperty("class", "jump")
+current = QToolButton()
+current.setText("Keywords")
+current.setCheckable(True)
+current.setChecked(True)
+current.setProperty("class", "jump")
+layout.addWidget(resting)
+layout.addWidget(current)
+window.show()
+for _ in range(5):
+    app.processEvents()
+    QTest.qWait(20)
+
+
+def pixel(widget, x, y):
+    return widget.grab().toImage().pixelColor(x, y).name().upper()
+
+
+result["resting_background"] = pixel(resting, 12, resting.height() // 2)
+result["current_background"] = pixel(current, 12, current.height() // 2)
+result["resting_size"] = resting.font().pointSize()
+'''
+
+
+@pytest.fixture(scope="module")
+def jump_look(tmp_path_factory):
+    return _run_in_fresh_app(_JUMP_SCENARIO, tmp_path_factory.mktemp("jump"))
+
+
+def test_the_jump_button_of_the_card_in_view_is_accent_colored(jump_look):
+    assert jump_look["current_background"] == tokens.TOKENS["accent"]
+
+
+def test_the_other_jump_buttons_are_plain(jump_look):
+    assert jump_look["resting_background"] == tokens.TOKENS["surface"]
+
+
+def test_jump_buttons_follow_the_font_size_setting(jump_look):
+    assert jump_look["resting_size"] == platform_font_pt(styles.DEFAULT_FONT_SIZE)
+
