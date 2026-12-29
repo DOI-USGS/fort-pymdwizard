@@ -295,3 +295,39 @@ class JumpBar(QWidget):
     def current_index(self):
         """The index of the highlighted entry, or -1 if there is none."""
         return self.group.checkedId()
+
+
+def _holds(item, widget):
+    """Whether a layout item is the widget, or a layout that holds it."""
+    if item.widget() is widget:
+        return True
+    layout = item.layout()
+    return layout is not None and any(
+        _holds(layout.itemAt(i), widget) for i in range(layout.count())
+    )
+
+
+def add_jump_bar(page_layout, scroll_area, entries, parent=None, margins=None):
+    """
+    Description:
+        Puts a jump bar in a page's layout, directly above the item that holds
+        the scroll area, so the bar does not scroll away.
+    Passed arguments:
+        page_layout (QBoxLayout): The page's top vertical layout.
+        scroll_area (QScrollArea): The page's scroll area, in page_layout or in
+            a layout inside it.
+        entries (list of (str, QWidget)): The label and card of each button.
+        parent (QWidget, optional): The parent widget of the bar.
+        margins (tuple of int, optional): left, top, right and bottom space
+            around the bar.
+    Returned objects:
+        JumpBar: The bar.
+    """
+    bar = JumpBar(scroll_area, entries, parent=parent)
+    if margins is not None:
+        bar.setContentsMargins(*margins)
+    for index in range(page_layout.count()):
+        if _holds(page_layout.itemAt(index), scroll_area):
+            page_layout.insertWidget(index, bar)
+            return bar
+    raise ValueError("The scroll area is not in the page layout")

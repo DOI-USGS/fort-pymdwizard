@@ -25,7 +25,7 @@ from copy import deepcopy
 try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.gui.wiz_widget import WizardWidget
-    from pymdwizard.gui.card_columns import CardColumns
+    from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import JumpBar
     from pymdwizard.gui.styles import cards
     from pymdwizard.gui.ui_files import UI_IdInfo
@@ -45,9 +45,6 @@ try:
     from pymdwizard.gui.crossref_list import Crossref_list
 except ImportError as err:
     raise ImportError(err, __file__)
-
-# Space around the cards and the jump bar, in pixels (left, top, right, bottom).
-PAGE_MARGINS = (12, 12, 12, 12)
 
 
 class IdInfo(WizardWidget):

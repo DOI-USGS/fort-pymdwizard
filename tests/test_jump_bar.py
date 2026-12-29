@@ -3,6 +3,7 @@ import pytest
 from PyQt5.QtCore import QRect, QSize
 from PyQt5.QtWidgets import (
     QGroupBox,
+    QHBoxLayout,
     QLineEdit,
     QScrollArea,
     QSpacerItem,
@@ -444,3 +445,34 @@ def test_the_bar_gets_shorter_when_the_window_gets_wider(qtbot):
 
     stack.resize(1500, 700)
     qtbot.waitUntil(lambda: bar.height() < narrow, timeout=2000)
+
+def _page_with_nested_scroll_area(qtbot):
+    """A header, then a horizontal layout that holds the scroll area, the way
+    the .ui pages are built."""
+    page = QWidget()
+    qtbot.addWidget(page)
+    layout = QVBoxLayout(page)
+    layout.addWidget(QLineEdit("header"))
+    row = QHBoxLayout()
+    scroll = QScrollArea()
+    row.addWidget(scroll)
+    layout.addLayout(row)
+    card = _card("Card", 60)
+    return page, layout, scroll, [("Card", card)]
+
+
+def test_add_jump_bar_puts_the_bar_above_the_item_that_holds_the_scroll_area(qtbot):
+    page, layout, scroll, entries = _page_with_nested_scroll_area(qtbot)
+
+    bar = jump_bar.add_jump_bar(layout, scroll, entries, parent=page, margins=(1, 2, 3, 4))
+
+    assert layout.indexOf(bar) == 1
+    assert layout.itemAt(2).layout() is not None
+    assert (bar.contentsMargins().left(), bar.contentsMargins().top()) == (1, 2)
+
+
+def test_add_jump_bar_rejects_a_scroll_area_that_is_not_in_the_layout(qtbot):
+    page, layout, _scroll, entries = _page_with_nested_scroll_area(qtbot)
+
+    with pytest.raises(ValueError):
+        jump_bar.add_jump_bar(layout, QScrollArea(), entries, parent=page)

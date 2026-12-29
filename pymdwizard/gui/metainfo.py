@@ -34,6 +34,9 @@ try:
     from pymdwizard.gui.ui_files import UI_metainfo
     from pymdwizard.gui.ContactInfo import ContactInfo
     from pymdwizard.gui.fgdc_date import FGDCDate
+    from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
+    from pymdwizard.gui.jump_bar import add_jump_bar
+    from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -113,6 +116,29 @@ class MetaInfo(WizardWidget):
         # Add child widgets to the layout containers.
         self.ui.help_metd.layout().addWidget(self.metd)
         self.ui.fgdc_metc.layout().addWidget(self.contactinfo)
+
+        # The group boxes are the cards, in page order: in one column on a
+        # narrow window and two columns on a wide one. They move out of the
+        # fixed two-column block of the .ui file, which is then removed.
+        self.card_entries = [
+            ("Metadata Contact", self.ui.fgdc_metc),
+            ("Standard Version", self.ui.help_metstdv),
+            ("Standard Name", self.ui.help_metstdn),
+            ("Metadata Date", self.ui.help_metd),
+        ]
+        cards.set_cards([card for _label, card in self.card_entries])
+        self.card_columns = CardColumns(
+            [card for _label, card in self.card_entries],
+            parent=self.ui.idinfo_main_widget,
+        )
+        page = self.ui.idinfo_main_widget.layout()
+        page.setContentsMargins(*PAGE_MARGINS)
+        page.replaceWidget(self.ui.two_column, self.card_columns)
+        self.ui.two_column.deleteLater()
+        self.jump_bar = add_jump_bar(
+            self.ui.verticalLayout_2, self.ui.idinfo_scroll_area,
+            self.card_entries, parent=self, margins=PAGE_MARGINS,
+        )
 
     def connect_events(self):
         """

@@ -112,6 +112,16 @@ Identification stays one entry (Requirement 6). The sidebar takes its entries fr
 
 **Yes/No sections (7.5).** Nothing changes in `PointOfContact`, `proccont`, `citeinfo` and similar. The radio still drives `show()`/`hide()` and `has_content()`.
 
+**Card page recipe (added 2026-12-29, after Identification).** Every section page is converted the same way, in one pass, against this target. Measure with `screenshots-20261211\audit_page.py <section>` (outside the repo, real fonts, theme applied; never `QT_QPA_PLATFORM=offscreen`, which has no fonts and measures text about three times too wide).
+1. **Target.** At 1300 px the page area is 949 px wide. A page needs no sideways scroll there, and no card has a minimum width above 450 px, so two cards fit side by side from 1060 px. (Identification's Citation card is 924 px and Keywords and Point of Contact are over 600, so two columns start only above about 1590 px there; closing that is optional.)
+2. **Page structure.** The page's cards are the section widgets in page order, in a `CardColumns` inside the scroll area, with a `JumpBar` above the scroll area (`IDInfo.build_ui` is the model). The fixed `two_column`, `two_column_left` and `two_column_right` containers are removed from the `.ui` file. Each section's outermost group box is a card (`styles.cards.top_level_group_boxes`).
+3. **Labels.** Instruction text and Yes/No question labels have `wordWrap` on. A label in a row with the Yes and No radio buttons is the usual cause of a 500 px minimum.
+4. **Rows.** A row of side-by-side fields that is wider than 450 px must wrap or be split into rows. `RepeatingElement` already wraps its button row (`ButtonRowLayout`).
+5. **Fixed sizes.** No fixed minimum or maximum width on a section widget or a button (for example 1000 px on `fgdc_citeinfo`, 310 px on Status, 150 px on `button_use_sb`). A fixed width on a single field, such as a date, is fine.
+6. **Header.** The intro line above the page sits in a row with a fixed height, so a wrapped label shows only its first line. Leave it unwrapped (the audit lists it under LABELS; ignore it when it is under about 930 px), or shorten the text.
+7. **Checks.** Run the audit before and after. Test: cards are in page order and marked as cards, the jump bar has one button per card, the old containers are gone, and `test_to_xml_matches_snapshot` still passes. Run only the changed modules' tests locally; the pipeline runs the full suite.
+8. **Entity and Attribute** keeps its attribute columns side by side and scrolls sideways by design (theme only, no jump bar).
+
 ### 3.5 Validation, inline messages and Problems panel (Requirements 4, 8, 10)
 
 **Property-based highlighting (Req. 4).**
