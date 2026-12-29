@@ -30,6 +30,7 @@ class Ui_fgdc_spref(object):
         self.label_13 = QtWidgets.QLabel(self.fgdc_horizsys)
         self.label_13.setMinimumSize(QtCore.QSize(0, 20))
         self.label_13.setProperty("class", "bold")
+        self.label_13.setWordWrap(True)
         self.label_13.setObjectName("label_13")
         self.horizontalLayout_3.addWidget(self.label_13)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

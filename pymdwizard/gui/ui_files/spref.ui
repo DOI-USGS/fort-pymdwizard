@@ -66,6 +66,9 @@
           <property name="text">
            <string>Is there a datum or projection used in this dataset?</string>
           </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>

@@ -50,6 +50,7 @@ class Ui_Form(object):
         self.label_15 = QtWidgets.QLabel(self.fgdc_vertdef)
         self.label_15.setMinimumSize(QtCore.QSize(0, 20))
         self.label_15.setProperty("class", "bold")
+        self.label_15.setWordWrap(True)
         self.label_15.setObjectName("label_15")
         self.horizontalLayout_27.addWidget(self.label_15)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

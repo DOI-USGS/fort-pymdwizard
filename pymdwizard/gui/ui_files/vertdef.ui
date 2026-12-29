@@ -93,6 +93,9 @@ color: rgb(50, 50, 50);
           <property name="text">
            <string>Is there a Vertical or Depth Coordinate System?</string>
           </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>

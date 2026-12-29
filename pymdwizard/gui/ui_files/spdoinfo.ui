@@ -93,6 +93,9 @@
           <property name="text">
            <string>Is this a spatial (GIS) dataset?</string>
           </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
@@ -149,6 +152,9 @@
         </property>
         <property name="text">
          <string>Shapefile, GeoTIFF, geodatabase feature class, etc.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
         </property>
        </widget>
       </item>

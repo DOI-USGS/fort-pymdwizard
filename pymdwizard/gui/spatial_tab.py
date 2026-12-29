@@ -33,6 +33,9 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_spatial_tab
     from pymdwizard.gui import (spref, spdoinfo, spdom)
+    from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
+    from pymdwizard.gui.jump_bar import add_jump_bar
+    from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -127,6 +130,29 @@ class SpatialTab(WizardWidget):
         # Initialize and embed SpdoInfo (Spatial Data Organization).
         self.spdoinfo = spdoinfo.SpdoInfo()
         self.ui.two_column_right.layout().insertWidget(0, self.spdoinfo)
+
+        # The sections are the cards, in page order: in one column on a narrow
+        # window and two columns on a wide one. They move out of the fixed
+        # two-column block of the .ui file, which is then removed.
+        self.card_entries = [
+            ("Spatial Domain", self.spdom),
+            ("Spatial Reference", self.spref),
+            ("Data Organization", self.spdoinfo),
+        ]
+        for _label, section in self.card_entries:
+            cards.set_cards(cards.top_level_group_boxes(section))
+        self.card_columns = CardColumns(
+            [section for _label, section in self.card_entries],
+            parent=self.ui.spatial_main_widget,
+        )
+        page = self.ui.spatial_main_widget.layout()
+        page.setContentsMargins(*PAGE_MARGINS)
+        page.replaceWidget(self.ui.two_column, self.card_columns)
+        self.ui.two_column.deleteLater()
+        self.jump_bar = add_jump_bar(
+            self.ui.verticalLayout_2, self.ui.spatial_scroll_area,
+            self.card_entries, parent=self, margins=PAGE_MARGINS,
+        )
 
         # Connect the browse button to the file selector.
         self.ui.btn_browse.clicked.connect(self.browse)
