@@ -107,10 +107,18 @@ def test_flow_layout_keeps_buttons_on_one_row_when_there_is_room(qtbot):
 
 
 def test_flow_layout_wraps_onto_more_rows_when_narrow(qtbot):
-    holder, _, buttons = _flow(qtbot, LABELS, 200)
+    # The width comes from the buttons, not a number of pixels, because their
+    # size depends on the fonts of the machine the test runs on. Room for the
+    # widest button and a little more is room for one button per row.
+    probe_holder, _, probe = _flow(qtbot, LABELS, 2000)
+    widest = max(button.sizeHint().width() for button in probe)
+    width = widest + 10
+
+    holder, _, buttons = _flow(qtbot, LABELS, width)
+
     assert len({button.y() for button in buttons}) > 1
     # No button sticks out of the layout on the right.
-    assert all(button.x() + button.width() <= 200 for button in buttons)
+    assert all(button.x() + button.width() <= width for button in buttons)
 
 
 def test_flow_layout_needs_more_height_when_narrower(qtbot):
