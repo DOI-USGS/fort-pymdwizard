@@ -275,9 +275,13 @@ def test_dismissed_menu_changes_nothing(root, mocker):
 def test_right_click_on_the_sidebar_does_not_open_the_whole_record_menu(root, mocker):
     """The sidebar takes the right click, so the record's own menu (copy,
     paste, clear content for the whole record) is not opened."""
-    menu = mocker.patch.object(MetadataRoot.WizardWidget, "contextMenuEvent")
     from PyQt5.QtGui import QContextMenuEvent
-    from PyQt5.QtWidgets import QApplication
+    from PyQt5.QtWidgets import QApplication, QMenu
+
+    record_menu = mocker.patch.object(MetadataRoot.WizardWidget, "contextMenuEvent")
+    # The sidebar's own menu is shown. Its exec_ blocks until the user picks
+    # something, so a test must never let it run (see testing-conventions).
+    section_menu = mocker.patch.object(QMenu, "exec_", return_value=None)
 
     position = root.sidebar.visualItemRect(root.sidebar.item(2)).center()
     event = QContextMenuEvent(
@@ -285,7 +289,8 @@ def test_right_click_on_the_sidebar_does_not_open_the_whole_record_menu(root, mo
     )
     QApplication.sendEvent(root.sidebar.viewport(), event)
 
-    menu.assert_not_called()
+    record_menu.assert_not_called()
+    section_menu.assert_called_once()
 
 @pytest.mark.parametrize(
     "xpath, index",
