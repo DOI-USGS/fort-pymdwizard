@@ -147,6 +147,55 @@ def test_one_column_does_not_switch_early(qtbot, columns):
 
 
 # ---------------------------------------------------------------------------
+# A card that is too wide for half the width
+# ---------------------------------------------------------------------------
+
+def test_narrow_cards_leave_the_threshold_at_the_minimum(columns):
+    assert columns.two_column_threshold() == card_columns.TWO_COLUMN_MIN
+
+
+def test_a_wide_card_raises_the_threshold(columns):
+    columns.cards[1].setMinimumWidth(700)
+
+    assert columns.two_column_threshold() == 2 * 700 + card_columns.GAP
+
+
+def test_a_wide_card_keeps_the_page_in_one_column_until_two_fit(qtbot, columns):
+    columns.cards[1].setMinimumWidth(700)
+    threshold = columns.two_column_threshold()
+
+    _resize_and_wait(qtbot, columns, card_columns.TWO_COLUMN_MIN + 100, 1)
+    qtbot.wait(100)
+    assert columns.column_count == 1
+
+    _resize_and_wait(qtbot, columns, threshold, 2)
+
+
+def test_no_card_is_narrower_than_its_minimum_in_two_columns(qtbot, columns):
+    columns.cards[1].setMinimumWidth(700)
+
+    _resize_and_wait(qtbot, columns, columns.two_column_threshold(), 2)
+
+    for card in columns.cards:
+        assert card.width() >= card.minimumWidth()
+
+
+def test_a_hidden_wide_card_is_not_counted(columns):
+    columns.cards[1].setMinimumWidth(700)
+    columns.cards[1].hide()
+
+    assert columns.two_column_threshold() == card_columns.TWO_COLUMN_MIN
+
+
+def test_a_card_that_grows_wide_moves_the_page_back_to_one_column(qtbot, columns):
+    _resize_and_wait(qtbot, columns, 1200, 2)
+
+    columns.cards[1].setMinimumWidth(700)
+
+    qtbot.waitUntil(lambda: columns.column_count == 1, timeout=2000)
+
+
+# ---------------------------------------------------------------------------
 # Cards survive
 # ---------------------------------------------------------------------------
 

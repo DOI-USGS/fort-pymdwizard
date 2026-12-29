@@ -50,7 +50,9 @@ cards at the top.
 # Non-standard python libraries.
 try:
     from PyQt5.QtCore import QPoint, QRect, QSize, Qt, QTimer
-    from PyQt5.QtWidgets import QButtonGroup, QLayout, QToolButton, QWidget
+    from PyQt5.QtWidgets import (
+        QButtonGroup, QLayout, QSizePolicy, QToolButton, QWidget,
+    )
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -154,6 +156,16 @@ class JumpBar(QWidget):
         self.entries = list(entries)
         self._pinned = None             # (index, scroll value) after a click
 
+        # The bar needs exactly the height of its rows at its width. Without
+        # this, a parent layout takes the size hint (every button in its own
+        # row) and gives the bar a share of the spare height.
+        # (A stacked widget between the bar and the window does not pass a
+        # height for width on, so the size hint is made to match the width too.)
+        policy = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+        self._hint_height = -1
+
         layout = FlowLayout(self, 8, 8)
         layout.setContentsMargins(0, 0, 0, 0)
         self.group = QButtonGroup(self)
@@ -180,6 +192,23 @@ class JumpBar(QWidget):
         bar.rangeChanged.connect(lambda _minimum, _maximum: self.update_visibility())
         self.refresh()
 
+    # -- size ----------------------------------------------------------------
+    def sizeHint(self):
+        """The widest button, and the height the rows need at the current width."""
+        layout = self.layout()
+        width = max(self.width(), layout.minimumSize().width())
+        return QSize(layout.minimumSize().width(), self.heightForWidth(width))
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        height = self.sizeHint().height()
+        if height != self._hint_height:
+            self._hint_height = height
+            self.updateGeometry()
+
     # -- which entries count -------------------------------------------------
     def _content(self):
         return self.scroll_area.widget()
@@ -198,6 +227,7 @@ class JumpBar(QWidget):
         shown = set(self.visible_entries())
         for index, button in enumerate(self.buttons):
             button.setVisible(index in shown)
+        self.updateGeometry()
         self.update_visibility()
         self.update_current()
 

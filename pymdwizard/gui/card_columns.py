@@ -32,7 +32,10 @@ layouts. (The first sketch put each card in the shorter column, which mixes up
 the order.)
 
 The container switches to two columns at TWO_COLUMN_MIN pixels and back to one
-column below TWO_COLUMN_MIN - HYSTERESIS. The gap keeps the layout from flipping
+column below TWO_COLUMN_MIN - HYSTERESIS. When the widest card has a minimum
+width of more than half of TWO_COLUMN_MIN, the threshold is raised to two of
+those cards side by side, so no card is squeezed below its minimum width.
+The gap keeps the layout from flipping
 back and forth when the page height changes and a scroll bar appears or
 disappears, which changes the width by about 15 pixels.
 
@@ -43,7 +46,7 @@ resize.
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtCore import Qt, QTimer
+    from PyQt5.QtCore import QEvent, Qt, QTimer
     from PyQt5.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -164,20 +167,49 @@ class CardColumns(QWidget):
     def wanted_columns(self):
         """
         The number of columns the current width calls for. Two from
-        two_column_min; back to one only below two_column_min - HYSTERESIS.
+        two_column_threshold(); back to one only below that minus HYSTERESIS.
         """
-
-        if self.width() >= self.two_column_min:
+        threshold = self.two_column_threshold()
+        if self.width() >= threshold:
             return 2
-        if self.column_count == 2 and self.width() >= self.two_column_min - HYSTERESIS:
+        if self.column_count == 2 and self.width() >= threshold - HYSTERESIS:
             return 2
         return 1
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
+    def two_column_threshold(self):
+        """
+        The width at which two columns start: two_column_min, or more when
+        the widest card could not fit in half the width. A card is never
+        squeezed below its minimum width, which would make the page scroll
+        sideways, so a page with a wide card stays in one column until the
+        window is wide enough for two columns of that card.
+        """
+        widest = max(
+            (
+                max(card.minimumSizeHint().width(), card.minimumWidth())
+                for card in self.cards
+                if not card.isHidden()
+            ),
+            default=0,
+        )
+        return max(self.two_column_min, 2 * widest + GAP)
+
+    def _schedule_apply(self):
         if self.wanted_columns() != self.column_count and not self._apply_scheduled:
             self._apply_scheduled = True
             QTimer.singleShot(0, self._apply)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._schedule_apply()
+
+    def event(self, event):
+        # A card can get wider or narrower without the container being resized
+        # (a card shown or hidden, text added to a card).
+        handled = super().event(event)
+        if event.type() == QEvent.LayoutRequest:
+            self._schedule_apply()
+        return handled
 
     def _apply(self):
         self._apply_scheduled = False

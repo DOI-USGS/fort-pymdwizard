@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import (
     QLineEdit,
     QScrollArea,
     QSpacerItem,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -258,7 +259,10 @@ def test_the_first_button_scrolls_back_to_the_top(qtbot):
 
     page.jump.buttons[0].click()
 
-    assert page.bar.value() == 0
+    # The first card is at the top (less the margin kept above a card). Its own
+    # distance from the top of the page depends on the style in use, which an
+    # earlier test may have left applied.
+    assert page.bar.value() == max(0, page.top(page.cards[0]) - jump_bar.JUMP_MARGIN)
     assert page.jump.current_index() == 0
 
 
@@ -396,3 +400,47 @@ def test_a_long_row_of_buttons_does_not_widen_the_page(qtbot):
 
     widest = max(button.sizeHint().width() for button in bar.buttons)
     assert bar.minimumSizeHint().width() <= widest + 4
+
+def _bar_in_a_stack(qtbot, width, height=700):
+    """The bar above a scroll area, inside a stacked widget the way the pages
+    are. A stacked widget passes no height for width on to its parent."""
+    labels = ["A fairly long card title number %d" % n for n in range(14)]
+    cards = [_card(label, 60) for label in labels]
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    content = QWidget()
+    content_layout = QVBoxLayout(content)
+    for card in cards:
+        content_layout.addWidget(card)
+    scroll.setWidget(content)
+    bar = JumpBar(scroll, list(zip(labels, cards)))
+    page = QWidget()
+    layout = QVBoxLayout(page)
+    layout.addWidget(bar)
+    layout.addWidget(scroll)
+    stack = QStackedWidget()
+    stack.addWidget(page)
+    qtbot.addWidget(stack)
+    stack.resize(width, height)
+    stack.show()
+    qtbot.wait(60)
+    return bar, scroll, stack
+
+
+@pytest.mark.parametrize("width", [500, 900, 1500])
+def test_the_bar_is_as_tall_as_its_rows_in_a_stacked_page(qtbot, width):
+    """It must not take a share of the spare height (it did, 395 px for a
+    two-row bar, when the layout used the size hint of one button per row)."""
+    bar, scroll, stack = _bar_in_a_stack(qtbot, width)
+
+    assert bar.height() == bar.heightForWidth(bar.width())
+    # No height is left unused between the bar and the scroll area.
+    assert scroll.height() >= stack.height() - bar.height() - 40
+
+
+def test_the_bar_gets_shorter_when_the_window_gets_wider(qtbot):
+    bar, _scroll, stack = _bar_in_a_stack(qtbot, 500)
+    narrow = bar.height()
+
+    stack.resize(1500, 700)
+    qtbot.waitUntil(lambda: bar.height() < narrow, timeout=2000)
