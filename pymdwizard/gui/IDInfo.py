@@ -21,16 +21,13 @@ None
 # Standard python libraries.
 from copy import deepcopy
 
-# Non-standard python libraries.
-try:
-    from PyQt5.QtWidgets import QHBoxLayout
-except ImportError as err:
-    raise ImportError(err, __file__)
-
 # Custom import/libraries.
 try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.gui.wiz_widget import WizardWidget
+    from pymdwizard.gui.card_columns import CardColumns
+    from pymdwizard.gui.jump_bar import JumpBar
+    from pymdwizard.gui.styles import cards
     from pymdwizard.gui.ui_files import UI_IdInfo
     from pymdwizard.gui.PointOfContact import ContactInfoPointOfContact
     from pymdwizard.gui.Taxonomy import Taxonomy
@@ -48,6 +45,9 @@ try:
     from pymdwizard.gui.crossref_list import Crossref_list
 except ImportError as err:
     raise ImportError(err, __file__)
+
+# Space around the cards and the jump bar, in pixels (left, top, right, bottom).
+PAGE_MARGINS = (12, 12, 12, 12)
 
 
 class IdInfo(WizardWidget):
@@ -143,33 +143,45 @@ class IdInfo(WizardWidget):
         self.supplinf = SupplInf(parent=self)
         self.native = Native(parent=self)
 
-        # --- Layout Arrangement ---
-        # Add citation widget directly to its container.
-        self.ui.fgdc_citation.layout().addWidget(self.citation)
-
-        # Combine status and timeperd into a horizontal box.
-        time_hbox = QHBoxLayout()
-        time_hbox.addWidget(self.status)
-        time_hbox.addWidget(self.timeperd)
-
-        # Insert widgets into the left column (bottom to top).
-        self.ui.two_column_left.layout().insertWidget(0, self.native)
-        self.ui.two_column_left.layout().insertLayout(0, time_hbox)
-        self.ui.two_column_left.layout().insertWidget(0, self.datacredit)
-        self.ui.two_column_left.layout().insertWidget(0, self.taxonomy)
-        self.ui.two_column_left.layout().insertWidget(0, self.ptcontac)
-        self.ui.two_column_left.layout().insertWidget(0, self.useconst)
-        self.ui.two_column_left.layout().insertWidget(0, self.accconst)
-
-        # Insert widgets into the right column (bottom to top).
-        self.ui.two_column_right.layout().insertWidget(0, self.supplinf)
-        self.ui.two_column_right.layout().insertWidget(0, self.keywords)
-        self.ui.two_column_right.layout().insertWidget(0, self.purpose)
-        self.ui.two_column_right.layout().insertWidget(0, self.descript)
-
-        # Add the cross-reference list to its container.
         self.crossref_list = Crossref_list()
-        self.ui.help_crossref.layout().addWidget(self.crossref_list)
+
+        # --- Layout Arrangement ---
+        # Each section is a card. The cards are in page order, in one column
+        # on a narrow window and two columns on a wide one.
+        self.card_entries = [
+            ("Citation", self.citation),
+            ("Abstract", self.descript),
+            ("Purpose", self.purpose),
+            ("Supplemental Information", self.supplinf),
+            ("Keywords", self.keywords),
+            ("Status", self.status),
+            ("Time Period", self.timeperd),
+            ("Access Constraints", self.accconst),
+            ("Use Constraints", self.useconst),
+            ("Point of Contact", self.ptcontac),
+            ("Taxonomy", self.taxonomy),
+            ("Data Credit", self.datacredit),
+            ("Native Environment", self.native),
+            ("Cross Reference", self.crossref_list),
+        ]
+        for _label, section in self.card_entries:
+            cards.set_cards(cards.top_level_group_boxes(section))
+
+        page = self.ui.verticalLayout_3
+        page.setContentsMargins(*PAGE_MARGINS)
+        self.card_columns = CardColumns(
+            [section for _label, section in self.card_entries],
+            parent=self.ui.idinfo_main_widget,
+        )
+        page.addWidget(self.card_columns)
+        page.addStretch(1)
+
+        # The jump bar stays above the scroll area, so it does not scroll away.
+        self.jump_bar = JumpBar(
+            self.ui.idinfo_scroll_area, self.card_entries, parent=self
+        )
+        self.jump_bar.setContentsMargins(*PAGE_MARGINS)
+        self.ui.verticalLayout.insertWidget(0, self.jump_bar)
 
     def children(self):
         """

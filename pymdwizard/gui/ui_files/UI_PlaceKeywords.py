@@ -54,6 +54,7 @@ class Ui_place_keywords(object):
         self.label = QtWidgets.QLabel(self.fgdc_keywords)
         self.label.setMinimumSize(QtCore.QSize(0, 20))
         self.label.setProperty("class", "bold")
+        self.label.setWordWrap(True)
         self.label.setObjectName("label")
         self.horizontalLayout_4.addWidget(self.label)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

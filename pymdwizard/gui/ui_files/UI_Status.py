@@ -15,8 +15,6 @@ class Ui_Form(object):
     def setupUi(self, Form):
         Form.setObjectName("Form")
         Form.resize(310, 142)
-        Form.setMinimumSize(QtCore.QSize(310, 0))
-        Form.setMaximumSize(QtCore.QSize(310, 16777215))
         self.verticalLayout = QtWidgets.QVBoxLayout(Form)
         self.verticalLayout.setContentsMargins(3, 3, 3, 3)
         self.verticalLayout.setObjectName("verticalLayout")
@@ -74,6 +72,7 @@ class Ui_Form(object):
         sizePolicy.setHeightForWidth(self.label_36.sizePolicy().hasHeightForWidth())
         self.label_36.setSizePolicy(sizePolicy)
         self.label_36.setProperty("class", "italic")
+        self.label_36.setWordWrap(True)
         self.label_36.setObjectName("label_36")
         self.verticalLayout_2.addWidget(self.label_36)
         self.horizontalLayout_2 = QtWidgets.QHBoxLayout()

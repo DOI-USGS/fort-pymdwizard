@@ -83,6 +83,9 @@
             <property name="text">
              <string>Does this record contain biological data about particular species or other taxa?</string>
             </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item>

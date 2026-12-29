@@ -44,6 +44,7 @@ class Ui_Taxonomy(object):
         self.label_3 = QtWidgets.QLabel(self.fgdc_taxonomy)
         self.label_3.setMinimumSize(QtCore.QSize(0, 20))
         self.label_3.setProperty("class", "italic")
+        self.label_3.setWordWrap(True)
         self.label_3.setObjectName("label_3")
         self.horizontalLayout.addWidget(self.label_3)
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

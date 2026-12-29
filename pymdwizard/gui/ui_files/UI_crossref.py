@@ -28,6 +28,7 @@ class Ui_Form(object):
         self.horizontalLayout_28.setObjectName("horizontalLayout_28")
         self.label_65 = QtWidgets.QLabel(self.help_crossref)
         self.label_65.setProperty("class", "bold")
+        self.label_65.setWordWrap(True)
         self.label_65.setObjectName("label_65")
         self.horizontalLayout_28.addWidget(self.label_65)
         spacerItem = QtWidgets.QSpacerItem(15, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)

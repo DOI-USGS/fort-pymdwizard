@@ -73,3 +73,29 @@ def set_cards(widgets, on=True):
     """Shows each group box of a list as a card (see set_card)."""
     for widget in widgets:
         set_card(widget, on)
+
+
+def top_level_group_boxes(widget):
+    """
+    Description:
+        Finds the group boxes of a section widget that are not inside another
+        group box. A section widget (for example the Abstract widget) wraps its
+        group box, and that group box is the card.
+    Passed arguments:
+        widget (QWidget): The section widget.
+    Returned objects:
+        list of QGroupBox: The outermost group boxes, in the order Qt finds
+            them. The widget itself, if it is a group box.
+    """
+    if isinstance(widget, QGroupBox):
+        return [widget]
+    outermost = []
+    for box in widget.findChildren(QGroupBox):
+        parent = box.parentWidget()
+        while parent is not None and parent is not widget:
+            if isinstance(parent, QGroupBox):
+                break
+            parent = parent.parentWidget()
+        else:
+            outermost.append(box)
+    return outermost

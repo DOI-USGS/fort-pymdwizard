@@ -948,6 +948,36 @@ def test_set_cards_marks_each_group_box_of_a_list(qtbot):
     assert all(cards.is_card(box) for box in boxes)
 
 
+def test_top_level_group_boxes_skips_boxes_inside_boxes(qtbot):
+    from PyQt5.QtWidgets import QGroupBox, QVBoxLayout, QWidget
+    from pymdwizard.gui.styles import cards
+
+    section = QWidget()
+    qtbot.addWidget(section)
+    layout = QVBoxLayout(section)
+    outer = QGroupBox("Outer", section)
+    layout.addWidget(outer)
+    inner_layout = QVBoxLayout(outer)
+    inner = QGroupBox("Inner", outer)
+    inner_layout.addWidget(inner)
+    second = QGroupBox("Second", section)
+    layout.addWidget(second)
+
+    found = cards.top_level_group_boxes(section)
+
+    assert sorted(box.title() for box in found) == ["Outer", "Second"]
+
+
+def test_top_level_group_boxes_of_a_group_box_is_the_box_itself(qtbot):
+    from PyQt5.QtWidgets import QGroupBox
+    from pymdwizard.gui.styles import cards
+
+    box = QGroupBox("Only")
+    qtbot.addWidget(box)
+
+    assert cards.top_level_group_boxes(box) == [box]
+
+
 def test_set_card_repolishes_the_widget(qtbot, mocker):
     from PyQt5.QtWidgets import QGroupBox
     from pymdwizard.gui.styles import cards

@@ -70,12 +70,6 @@ subcontrol-position: top left; /* position at the top left*/
    </property>
    <item>
     <widget class="QGroupBox" name="fgdc_citeinfo">
-     <property name="minimumSize">
-      <size>
-       <width>1000</width>
-       <height>360</height>
-      </size>
-     </property>
      <property name="title">
       <string>Citation</string>
      </property>
@@ -217,6 +211,9 @@ DOI</string>
                <property name="text">
                 <string>A good title includes 'What', 'Where', and 'When'. (Example: Point Locations of Wind Turbines in Colorado, Derived from 2010 NAIP Imagery)</string>
                </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
               </widget>
              </item>
              <item>
@@ -347,6 +344,9 @@ DOI</string>
              </property>
              <property name="text">
               <string>Date published or otherwise made available for release</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
@@ -482,6 +482,9 @@ DOI</string>
                 </property>
                 <property name="text">
                  <string>Type directly in box below for items not in list.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
                 </property>
                </widget>
               </item>
@@ -782,6 +785,9 @@ DOI</string>
              <property name="text">
               <string> Is it a release with an assigned issue number (e.g. USGS Data Report)</string>
              </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
             </widget>
            </item>
            <item>
@@ -992,6 +998,9 @@ DOI</string>
                <property name="text">
                 <string>Can you provide more publication information about this dataset?</string>
                </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
               </widget>
              </item>
              <item>
@@ -1036,6 +1045,9 @@ DOI</string>
              </property>
              <property name="text">
               <string>More details are always helpful for finding and properly referencing data.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
@@ -1287,6 +1299,9 @@ DOI</string>
              <property name="text">
               <string>Is this dataset associated with a larger work?</string>
              </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
             </widget>
            </item>
            <item>
@@ -1348,6 +1363,9 @@ DOI</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
              </property>
             </widget>
            </item>

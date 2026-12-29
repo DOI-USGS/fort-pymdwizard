@@ -104,6 +104,9 @@
             <property name="text">
              <string>Is there a contact person or agency for this dataset?</string>
             </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item>
@@ -165,6 +168,9 @@
             </property>
             <property name="text">
              <string>This is someone who could be contacted for questions about the dataset.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
             </property>
            </widget>
           </item>

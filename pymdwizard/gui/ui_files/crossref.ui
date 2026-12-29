@@ -48,6 +48,9 @@
           <property name="text">
            <string>Are there related data sets or publications that you would like to add a reference for? </string>
           </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
