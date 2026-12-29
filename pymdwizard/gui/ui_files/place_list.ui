@@ -116,6 +116,9 @@ color: rgb(50, 50, 50);
                <property name="text">
                 <string>Are there any Place Keywords associated with this dataset?</string>
                </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
               </widget>
              </item>
              <item>

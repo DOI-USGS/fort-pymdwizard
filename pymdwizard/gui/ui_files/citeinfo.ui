@@ -467,6 +467,9 @@ DOI</string>
                 <property name="alignment">
                  <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
                 </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
                </widget>
               </item>
               <item>
@@ -737,6 +740,9 @@ DOI</string>
                <property name="text">
                 <string>Is this dataset part of a series?</string>
                </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
               </widget>
              </item>
              <item>
@@ -890,6 +896,9 @@ DOI</string>
                    <widget class="QLabel" name="help_issue">
                     <property name="text">
                      <string>Issue Name / Number within Series</string>
+                    </property>
+                    <property name="wordWrap">
+                     <bool>true</bool>
                     </property>
                    </widget>
                   </item>
