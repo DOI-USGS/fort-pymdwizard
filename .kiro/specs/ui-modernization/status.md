@@ -4,6 +4,14 @@ Read this file first when resuming. It records decisions made while planning, th
 
 Last updated: 2026-12-28.
 
+## Handoff for the next session (2026-12-29)
+
+- **Merged:** phase 4 (!89, `d24d1e5`) and phase 5 (!90, merge `774767e` on `feature/ui-modernization`; the `feature/ui-sidebar` source branch was deleted on GitLab).
+- **Local branches:** `feature/ui-sidebar` at `0300112` is merged; delete it only after the user confirms the merge is complete. `feature/ui-cards-jump-bar` is rebased onto `774767e` with three unpushed commits: `b803254` (6.1, card container and card look), `127bf29` (6.2, jump bar), `8db40e3` (test fixes). A stash on that branch holds an old `exec_` fix that is already in `774767e`; drop it once the merge is confirmed.
+- **Not yet re-run after the rebase:** `tests/test_card_columns.py`, `tests/test_jump_bar.py`, `tests/test_metadataroot.py`.
+- **Next:** 6.3, Identification first, on a branch from `feature/ui-cards-jump-bar` until 6.1 and 6.2 are merged. Sideways scroll to fix in the 6.3 merge requests at 1300x700: Identification 274 px (`fgdc_citeinfo` has a 1000 px minimum width in `citeinfo.ui`), Distribution 353 px, Data Quality 82 px.
+- **Reminders:** approve each commit message before committing; approve each push and merge request; the runner must be running for a pipeline; the full suite runs in the pipeline, not locally.
+
 ## Where things stand (2026-12-28)
 
 - **Where things stand (2026-12-28, end of day).** Phase 5 is complete in merge request !90 (`feature/ui-sidebar`, three commits pushed). Its first pipeline (887486) was canceled after it hung at `test_right_click_on_the_sidebar_does_not_open_the_whole_record_menu`: that test let a real `QMenu.exec_` run in CI, which blocks in a headless run. The fix (patch `QMenu.exec_` in that test) is **uncommitted, on `feature/ui-cards-jump-bar`**, and belongs on `feature/ui-sidebar` before !90 can pass. Phase 6 is on `feature/ui-cards-jump-bar`, two commits on top of !90: 6.1 (`CardColumns`, the card look) and 6.2 (`JumpBar`). Uncommitted there: the fix above, a property-based test for the Spatial instruction wrap (`test_mainwindow.py`), and a wrap test that sizes its buttons from their own widths (`test_jump_bar.py`). Those last two were checked only in part before the day ended; the last run was interrupted. Sideways scroll at 1300x700 that still needs fixing in 6.3: Identification 274 px, Distribution 353 px, Data Quality 82 px.
