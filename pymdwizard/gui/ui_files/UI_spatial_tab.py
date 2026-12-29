@@ -107,7 +107,7 @@ class Ui_spatial_tab(object):
         self.label = QtWidgets.QLabel(self.widget)
         self.label.setProperty("class", "italic")
         self.label.setTextFormat(QtCore.Qt.PlainText)
-        self.label.setWordWrap(False)
+        self.label.setWordWrap(True)
         self.label.setObjectName("label")
         self.horizontalLayout_5.addWidget(self.label)
         self.verticalLayout_6.addLayout(self.horizontalLayout_5)

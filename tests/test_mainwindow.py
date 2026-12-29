@@ -158,6 +158,44 @@ def test_goto_error_shows_the_active_error_state(qtbot, mocker):
     assert first.styleSheet() == "" and second.styleSheet() == ""
 
 
+def test_goto_error_shows_the_section_and_selects_its_sidebar_entry(qtbot):
+    """Clicking an error moves to the page that holds the element, and the
+    sidebar follows."""
+    from PyQt5.QtWidgets import QListWidgetItem
+
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+    sidebar = widget.metadata_root.sidebar
+
+    for xpath, index in [
+        ("metadata/distinfo/stdorder", 4),
+        ("metadata/idinfo/spdom/bounding/westbc", 2),
+        ("metadata/dataqual/logic", 1),
+        ("metadata/idinfo/citation/citeinfo/title", 0),
+    ]:
+        item = QListWidgetItem("an error")
+        item.setData(1, xpath)
+        widget.goto_error(item)
+        assert widget.metadata_root.ui.fgdc_metadata.currentIndex() == index, xpath
+        assert sidebar.selected_index() == index, xpath
+
+def test_the_spatial_instruction_wraps_so_the_window_can_be_narrow(qtbot):
+    """The 284 px sidebar takes width from the pages. The Spatial tab's
+    instruction was one line of about 180 characters that could not wrap, and
+    it made the window need 1,416 px, more than the 1,300 px it opens at and
+    than many laptop screens. It must be able to wrap.
+
+    This checks the property and not the width in pixels, because the width
+    depends on the fonts of the machine (the test runner has none, and the
+    window then reports 2,560 px)."""
+    widget = MainWindow.PyMdWizardMainForm()
+    qtbot.addWidget(widget)
+
+    instruction = widget.metadata_root.spatial_tab.ui.label
+
+    assert "browse to the data file" in instruction.text()
+    assert instruction.wordWrap()
+
 def test_splash(qtbot):
 
     MainWindow.show_splash()

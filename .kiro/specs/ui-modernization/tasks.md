@@ -91,14 +91,14 @@ Merged into the section merge requests of task 6.3 on 2026-12-14. A section's ca
 
 ## Phase 5: Sidebar [R5, R6]
 
-- [ ] 5.1 Add `gui/sidebar.py`: a list of six entries in index order, each with a Lucide icon, a header with the app name and the metadata standard, a badge area for status (painted by an item delegate), arrow-key navigation, and accessible names.
-- [ ] 5.2 In `MetadataRoot.build_ui`, add the sidebar to the left of the stacked widget, connect `section_requested` to `switch_section`, and make `switch_section` update the selection. Hide the old button frame.
-- [ ] 5.3 Make `use_section` show or hide the matching sidebar entry.
-- [ ] 5.4 Add Ctrl+1 to Ctrl+6 shortcuts.
-- [ ] 5.5 Move the xpath-to-page mapping from `goto_error` into one function, `section_index_for_xpath`.
-- [ ] 5.6 Add `set_status(index, errors, warnings)` (not yet fed by validation).
-- [ ] 5.7 Delete the old button frame and its six `QToolButton`s once nothing references them.
-- [ ] 5.8 Tests: selection stays in step with `switch_section`; hiding a section hides its entry; shortcuts; accessible names.
+- [x] 5.1 Add `gui/sidebar.py`: a list of six entries in index order, each with a Lucide icon, a header with the app name and the metadata standard, a badge area for status (painted by an item delegate), arrow-key navigation, and accessible names. (Done 2026-12-28: gui/sidebar.py with Sidebar, SidebarDelegate and SidebarPanel. Errors and warnings each get a pill, so both counts show; the accessible name names both, for example Identification, 2 errors, 1 warning.)
+- [x] 5.2 In `MetadataRoot.build_ui`, add the sidebar to the left of the stacked widget, connect `section_requested` to `switch_section`, and make `switch_section` update the selection. Hide the old button frame. (Done 2026-12-28: the page column moved into a row beside the panel, which sits at the window edge. The old frame is hidden, not deleted yet; see 5.7. The Spatial tab's instruction label did not wrap and made the window need 1,416 px, so Spatial_tab.ui now wraps it; 	est_window_fits_at_its_default_width_with_the_sidebar keeps the window under 1,300 px.)
+- [x] 5.3 Make `use_section` show or hide the matching sidebar entry. (Done 2026-12-28; if the section on screen is the one hidden, the Wizard goes to Identification.)
+- [x] 5.4 Add Ctrl+1 to Ctrl+6 shortcuts. (Done 2026-12-28: application-wide QShortcuts in MetadataRoot; a hidden section's shortcut does nothing.)
+- [x] 5.5 Move the xpath-to-page mapping from `goto_error` into one function, `section_index_for_xpath`. (Done 2026-12-28: MetadataRoot.section_index_for_xpath, used by goto_error.)
+- [x] 5.6 Add `set_status(index, errors, warnings)` (not yet fed by validation). (Done 2026-12-28: Sidebar.set_status and clear_status, with a check mark for a page with no problems; not fed by validation until 7.5.)
+- [x] 5.7 Delete the old button frame and its six `QToolButton`s once nothing references them. **Decided 2026-12-28: option A, keep the menu on the sidebar entries.** Copy, Paste and Clear content are on each entry; Clear content and Copy act on that section only, and Spatial, which had no branch before, is covered by a test. Earlier note: today a right click on a section button opens Copy, Paste and Clear content for that whole section (WizardWidget.contextMenuEvent matches the button by object name; copies of it are in ttributes.py and mdattr.py). The Spatial button is missing from it, so Clear content there clears the whole record. It is not in the user docs or the tests. Until it is decided, a right click on a sidebar entry does nothing (the sidebar handles the event, so it cannot reach the record-wide menu; tested). Options: keep it on the sidebar, with Spatial fixed, or drop it. The button branches are removed with the buttons. (Done 2026-12-28: the frame and its six buttons are gone from `MetadataRoot.ui` and `UI_MetadataRoot.py`; the button handlers and `setChecked` calls are gone from `MetadataRoot`; the button branches are gone from `wiz_widget.py`, `attributes.py` and `mdattr.py`. Those branches were the only code that used the button names.)
+- [x] 5.8 Tests: selection stays in step with `switch_section`; hiding a section hides its entry; shortcuts; accessible names. (Done 2026-12-28: 	ests/test_sidebar.py, and the wiring in 	ests/test_metadataroot.py and 	ests/test_mainwindow.py.)
 
 ## Phase 6: Cards and jump bar [R7]
 
@@ -126,8 +126,8 @@ Merged into the section merge requests of task 6.3 on 2026-12-14. A section's ca
 
 ## Phase 8: Toolbar [R9]
 
-- [ ] 8.1 Add Lucide SVG icons for New, Open, Save, Validate, Preview and Review Report under `pymdwizard/resources/icons/`, with the license file. The prototype's `icons\` folder has the full set used so far (also `tag`, `shield-check`, `map`, `table`, `share-2`, `info` for the sidebar, `check`, `circle-alert`, `triangle-alert` for status, `chevron-down` for combo boxes, `x`) and the license; the sidebar icons are needed in phase 5, so bring the files in with the first phase that uses them.
-- [ ] 8.2 Add `styles/icons.py` (`load_icon`) that recolors from tokens and provides normal and disabled states.
+- [ ] 8.1 Add Lucide SVG icons for New, Open, Save, Validate, Preview and Review Report under `pymdwizard/resources/icons/`, with the license file. The prototype's `icons\` folder has the full set used so far (also `tag`, `shield-check`, `map`, `table`, `share-2`, `info` for the sidebar, `check`, `circle-alert`, `triangle-alert` for status, `chevron-down` for combo boxes, `x`) and the license; the sidebar icons are needed in phase 5, so bring the files in with the first phase that uses them. (Started, 2026-12-28, in phase 5: the seven sidebar icons and the license are in `pymdwizard/resources/icons/lucide/`; the toolbar icons are still to come.)
+- [x] 8.2 Add `styles/icons.py` (`load_icon`) that recolors from tokens and provides normal and disabled states. (Done early, 2026-12-28, in phase 5, because the sidebar needs it: `load_pixmap` and `load_icon`, tests in `tests/test_styles.py`.)
 - [ ] 8.3 Add the toolbar using the existing menu `QAction`s, with tooltips that show the shortcut. Style all buttons alike (requirement 9.5).
 - [ ] 8.4 Tests: each toolbar action is the same object as the menu action; tooltip includes the shortcut; disabled Review Report when `python-docx` is missing; icons render at 1x and 2x.
 

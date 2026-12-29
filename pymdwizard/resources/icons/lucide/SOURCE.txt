@@ -1,0 +1,1 @@
+Lucide icons (1.90.0), ISC license, see LICENSE.txt. Source: https://lucide.dev (downloaded through the lucide-static npm package).

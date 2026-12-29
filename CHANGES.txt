@@ -15,6 +15,8 @@ Other
 4. A field with a validation error now has a thick red bar on its left edge as well as a red tint, so errors are not shown by color alone. The error highlight no longer disappears when the mouse moves over a section, and it is no longer partly transparent.
 5. The Font Family and Font Size settings now apply to every label, field, button, combo box and group box. Many were fixed at Arial 9 or 10 pt before, so about 22 labels and buttons that were 10 pt now follow the Font Size setting.
 6. In the citation section, the Tab key now starts at the Import from DOI button, which is the first control on screen. It was the last in the Tab order.
+7. The sections (Identification, Data Quality, Spatial, Entity and Attribute, Distribution, Metadata Reference) are now listed down the left of the window, in place of the row of buttons across the top. Ctrl+1 to Ctrl+6 open them in order. An optional section you turn off under Advanced > Include Sections is removed from the list.
+8. The instruction at the top of the Spatial tab now wraps onto a second line in a narrow window, so the window can be narrower.
 
 2.2.1 (11/10/2026)
 -----

@@ -22,16 +22,16 @@ None
 # Non-standard python libraries.
 try:
     from lxml import etree
-    from PyQt5.QtGui import (QPainter, QPixmap)
-    from PyQt5.QtWidgets import QWidget
-    from PyQt5.QtCore import QTimeLine
+    from PyQt5.QtGui import (QKeySequence, QPainter, QPixmap)
+    from PyQt5.QtWidgets import QHBoxLayout, QMenu, QShortcut, QWidget
+    from PyQt5.QtCore import Qt, QTimeLine
 except ImportError as err:
     raise ImportError(err, __file__)
 
 # Custom import/libraries.
 try:
     from pymdwizard.core import (utils, xml_utils)
-    from pymdwizard.gui.wiz_widget import WizardWidget, platform_font_pt
+    from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_MetadataRoot
     from pymdwizard.gui.IDInfo import IdInfo
     from pymdwizard.gui.spatial_tab import SpatialTab
@@ -39,8 +39,51 @@ try:
     from pymdwizard.gui.DataQuality import DataQuality
     from pymdwizard.gui.metainfo import MetaInfo
     from pymdwizard.gui.distinfo import DistInfo
+    from pymdwizard.gui.sidebar import SidebarPanel
 except ImportError as err:
     raise ImportError(err, __file__)
+
+# The page index of each optional section, for use_section.
+OPTIONAL_SECTION_INDEX = {"dataqual": 1, "spatial": 2, "eainfo": 3, "distinfo": 4}
+
+# What the sidebar header says for each schema.
+STANDARD_NAMES = {"fgdc": "FGDC CSDGM", "bdp": "FGDC Biological Data Profile"}
+
+
+def section_index_for_xpath(xpath):
+    """
+    Description:
+        Gives the index of the page (section) that shows the element at an
+        xpath of the record.
+
+    Passed arguments:
+        xpath (str): The xpath of an element, such as
+            "metadata/idinfo/citation/citeinfo/title". The first segment is
+            the root, the second the section.
+
+    Returned objects:
+        int: 0 Identification, 1 Data Quality, 2 Spatial, 3 Entity and
+            Attribute, 4 Distribution, 5 Metadata Reference. None if the
+            xpath is not in any section.
+
+    Notes:
+        The bounding coordinates (idinfo/spdom) are part of idinfo in the
+        record but are shown on the Spatial page.
+    """
+
+    parts = str(xpath).split("/")
+    section = parts[1] if len(parts) > 1 else ""
+    if section == "idinfo":
+        subsection = parts[2] if len(parts) > 2 else ""
+        return 2 if subsection == "spdom" else 0
+    return {
+        "dataqual": 1,
+        "spdoinfo": 2,
+        "spref": 2,
+        "eainfo": 3,
+        "distinfo": 4,
+        "metainfo": 5,
+    }.get(section)
 
 
 class MetadataRoot(WizardWidget):
@@ -124,13 +167,10 @@ class MetadataRoot(WizardWidget):
         self.ui = self.ui_class()
         self.ui.setupUi(self)
 
-        # The section tabs (Identification, Data Quality, ...) have their
-        # own stylesheet with a fixed 13 pt font. Scale it like the Font
-        # Size setting so the tabs are the same size on macOS as on Windows.
-        tab_style = self.ui.frame.styleSheet()
-        self.ui.frame.setStyleSheet(
-            tab_style.replace("13pt", "%dpt" % platform_font_pt(13))
-        )
+        # The sidebar lists the sections (the row of section buttons is gone).
+        self.sidebar_panel = SidebarPanel(self)
+        self.sidebar = self.sidebar_panel.sidebar
+        self.place_sidebar()
 
         # Enable drag and drop functionality.
         self.setup_dragdrop(self, enable=True)
@@ -154,11 +194,43 @@ class MetadataRoot(WizardWidget):
         self.distinfo = DistInfo(root_widget=self)
         self.ui.page_distinfo.layout().addWidget(self.distinfo)
 
+    def place_sidebar(self):
+        """
+        Description:
+            Puts the sidebar to the left of the pages, at the edge of the
+            widget, and hides the old row of section buttons.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Notes:
+            The pages keep the margins the whole widget had, so they look
+            the same as before.
+        """
+
+        root_layout = self.layout()
+        column = self.ui.verticalLayout_2
+        margins = root_layout.contentsMargins()
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        column.setContentsMargins(margins)
+        root_layout.takeAt(root_layout.indexOf(column))
+        column.setParent(None)
+
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        row.addWidget(self.sidebar_panel)
+        row.addLayout(column, 1)
+        root_layout.addLayout(row)
+
     def connect_events(self):
         """
         Description:
-            Connects the top-level section header buttons to the
-            "section_changed" handler.
+            Connects the sidebar and the top-level section header buttons
+            to the section handlers, and sets up Ctrl+1 to Ctrl+6.
 
         Passed arguments:
             None
@@ -167,57 +239,102 @@ class MetadataRoot(WizardWidget):
             None
 
         Workflow:
-            Connects the "pressed" signal of each section button to
-            "self.section_changed".
+            Connects the sidebar to switch_section, the context menu of the
+            sidebar to section_menu, and sets up the Ctrl+1 to Ctrl+6
+            shortcuts.
 
         Notes:
             None
         """
 
-        # Connect section buttons to the handler function.
-        self.ui.idinfo_button.pressed.connect(self.section_changed)
-        self.ui.dataquality_button.pressed.connect(self.section_changed)
-        self.ui.spatial_button.pressed.connect(self.section_changed)
-        self.ui.eainfo_button.pressed.connect(self.section_changed)
-        self.ui.distinfo_button.pressed.connect(self.section_changed)
-        self.ui.metainfo_button.pressed.connect(self.section_changed)
+        # The sidebar asks for a section; switch_section keeps it selected.
+        self.sidebar.section_requested.connect(self.switch_section)
+        self.sidebar.context_menu_requested.connect(self.section_menu)
 
-    def section_changed(self):
+        # Ctrl+1 to Ctrl+6 open the sections in order. (Ctrl+N is File >
+        # New.) A hidden section's shortcut does nothing.
+        self.section_shortcuts = []
+        for index in range(self.sidebar.count()):
+            shortcut = QShortcut(QKeySequence("Ctrl+%d" % (index + 1)), self)
+            shortcut.setContext(Qt.ApplicationShortcut)
+            shortcut.activated.connect(
+                lambda index=index: self.go_to_section(index)
+            )
+            self.section_shortcuts.append(shortcut)
+
+        # The page showing at the start is Identification.
+        self.sidebar.select(self.ui.fgdc_metadata.currentIndex())
+
+    def go_to_section(self, which_index):
         """
         Description:
-            Handles the event when a user clicks a top-level section
-            header button, determining the new section index.
+            Shows a section, unless it is hidden (an optional section that
+            is not included). Used by the Ctrl+1 to Ctrl+6 shortcuts.
 
         Passed arguments:
-            None
+            which_index (int): The index of the section.
 
         Returned objects:
             None
-
-        Workflow:
-            1. Gets the object name of the button that triggered the event.
-            2. Looks up the corresponding index.
-            3. Calls `switch_section` with the new index.
-
-        Notes:
-            Uses "self.sender()" to identify the calling object.
         """
 
-        # Get the name of the button that was pressed.
-        button_name = self.sender().objectName()
+        if self.sidebar.is_entry_visible(which_index):
+            self.switch_section(which_index)
 
-        index_lookup = {
-            "idinfo_button": 0,
-            "dataquality_button": 1,
-            "spatial_button": 2,
-            "eainfo_button": 3,
-            "distinfo_button": 4,
-            "metainfo_button": 5,
-        }
+    def section_widget(self, which_index):
+        """
+        Description:
+            The section widget shown on the page with this index.
 
-        # Determine the index of the new section.
-        new_index = index_lookup[button_name]
-        self.switch_section(which_index=new_index)
+        Passed arguments:
+            which_index (int): 0 to 5, in page order.
+
+        Returned objects:
+            WizardWidget: the section (IdInfo, DataQuality, SpatialTab, EA,
+                DistInfo or MetaInfo).
+        """
+
+        return [
+            self.idinfo,
+            self.dataqual,
+            self.spatial_tab,
+            self.eainfo,
+            self.metainfo,
+            self.distinfo,
+        ][which_index]
+
+    def section_menu(self, which_index, global_position):
+        """
+        Description:
+            Shows the menu for a right click on a sidebar entry: Copy, Paste
+            and Clear content. Copy and Clear content act on that section
+            only. Paste puts the content on the clipboard into the record,
+            as it did from the section buttons.
+
+        Passed arguments:
+            which_index (int): The sidebar entry that was clicked.
+            global_position (QPoint): Where to show the menu.
+
+        Returned objects:
+            None
+        """
+
+        section = self.section_widget(which_index)
+        menu = QMenu(self)
+        copy_action = menu.addAction("&Copy")
+        copy_action.setStatusTip("Copy to the Clipboard")
+        paste_action = menu.addAction("&Paste")
+        paste_action.setStatusTip("Paste from the Clipboard")
+        menu.addSeparator()
+        clear_action = menu.addAction("Clear content")
+
+        action = menu.exec_(global_position)
+        if action == copy_action:
+            section.copy_mime()
+        elif action == paste_action:
+            self.paste_mime()
+        elif action == clear_action:
+            section.clear_widget()
 
     def switch_section(self, which_index):
         """
@@ -240,19 +357,8 @@ class MetadataRoot(WizardWidget):
             None
         """
 
-        # Update button checked state (exclusive check).
-        if which_index == 0:
-            self.ui.idinfo_button.setChecked(True)
-        elif which_index == 1:
-            self.ui.dataquality_button.setChecked(True)
-        elif which_index == 2:
-            self.ui.spatial_button.setChecked(True)
-        elif which_index == 3:
-            self.ui.eainfo_button.setChecked(True)
-        elif which_index == 4:
-            self.ui.distinfo_button.setChecked(True)
-        elif which_index == 5:
-            self.ui.metainfo_button.setChecked(True)
+        # Keep the sidebar selection in step, whoever asked for the section.
+        self.sidebar.select(which_index)
 
         # Get the old and new widgets for the transition.
         old_widget = self.ui.fgdc_metadata.currentWidget()
@@ -287,6 +393,7 @@ class MetadataRoot(WizardWidget):
         """
 
         self.schema = schema
+        self.sidebar_panel.set_standard(STANDARD_NAMES.get(schema, schema))
 
         # Propagate the schema change to child widgets.
         self.idinfo.switch_schema(schema)
@@ -413,6 +520,14 @@ class MetadataRoot(WizardWidget):
         if which == "distinfo":
             self.use_distinfo = value
             self.distinfo.setVisible(value)
+
+        # Show or hide the sidebar entry. If the section on screen is the one
+        # that was hidden, go to Identification.
+        index = OPTIONAL_SECTION_INDEX.get(which)
+        if index is not None:
+            self.sidebar.set_entry_visible(index, value)
+            if not value and self.ui.fgdc_metadata.currentIndex() == index:
+                self.switch_section(0)
 
     def to_xml(self):
         """

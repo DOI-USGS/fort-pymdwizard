@@ -461,6 +461,8 @@ wrong = collections.defaultdict(list)
 for cls in (QLabel, QLineEdit, QPushButton, QGroupBox, QComboBox,
             QPlainTextEdit, QTextEdit, QRadioButton):
     for widget in window.findChildren(cls):
+        if widget.objectName() == "sidebar_brand":
+            continue    # the application name is 3 points larger, on purpose
         total[cls.__name__] += 1
         font = widget.font()
         size = wanted["box_size"] if cls is QGroupBox else wanted["size"]
@@ -789,3 +791,114 @@ def test_clearing_validation_returns_to_the_normal_look(validation_look):
 def test_group_box_and_frame_get_the_error_border(validation_look):
     assert validation_look["box_error"]["left"] == tokens.TOKENS["error"]
     assert validation_look["frame_error"]["left"] == tokens.TOKENS["error"]
+
+# ---------------------------------------------------------------------------
+# Icons (styles/icons.py)
+# ---------------------------------------------------------------------------
+
+def _most_opaque_pixel(pixmap):
+    """The color of the most opaque pixel of a pixmap (the stroke of an icon)."""
+    image = pixmap.toImage()
+    best = None
+    for x in range(image.width()):
+        for y in range(image.height()):
+            color = image.pixelColor(x, y)
+            if best is None or color.alpha() > best.alpha():
+                best = color
+    return best
+
+
+def test_every_sidebar_icon_file_exists():
+    from pymdwizard.gui import sidebar
+    from pymdwizard.gui.styles import icons
+
+    for _name, icon in sidebar.SECTIONS + [("", "check")]:
+        assert os.path.exists(icons.icon_path(icon)), icon
+
+
+@pytest.mark.parametrize("bad", ["../tokens", "Tag", "tag.svg", "a b", "", "-tag"])
+def test_an_icon_name_cannot_point_outside_the_icon_folder(bad):
+    from pymdwizard.gui.styles import icons
+
+    with pytest.raises(ValueError):
+        icons.icon_path(bad)
+
+
+def test_an_icon_is_drawn_in_the_color_asked_for(qtbot):
+    from pymdwizard.gui.styles import icons
+
+    pixmap = icons.load_pixmap("tag", "#FF0000", 20)
+
+    assert not pixmap.isNull()
+    stroke = _most_opaque_pixel(pixmap)
+    assert (stroke.red(), stroke.green(), stroke.blue()) == (255, 0, 0)
+    assert stroke.alpha() > 200
+
+
+def test_an_icon_has_the_size_asked_for_at_the_screen_ratio(qtbot):
+    from PyQt5.QtGui import QGuiApplication
+    from pymdwizard.gui.styles import icons
+
+    ratio = QGuiApplication.primaryScreen().devicePixelRatio()
+    pixmap = icons.load_pixmap("map", "#000000", 24)
+
+    assert pixmap.width() == int(24 * ratio)
+    assert pixmap.devicePixelRatio() == ratio
+
+
+def test_an_icon_defaults_to_the_text_color(qtbot):
+    from pymdwizard.gui.styles import icons
+
+    stroke = _most_opaque_pixel(icons.load_pixmap("info"))
+
+    assert stroke.name().upper() == tokens.TOKENS["text"]
+
+
+def test_an_icon_is_drawn_once_per_color_and_size(qtbot):
+    from pymdwizard.gui.styles import icons
+
+    icons.clear_cache()
+    first = icons.load_pixmap("table", "#112233", 20)
+
+    assert icons.load_pixmap("table", "#112233", 20) is first
+    assert icons.load_pixmap("table", "#112233", 24) is not first
+    assert icons.load_pixmap("table", "#445566", 20) is not first
+
+
+def test_a_missing_icon_is_logged_and_empty(qtbot, caplog):
+    from pymdwizard.gui.styles import icons
+
+    with caplog.at_level(logging.WARNING, logger=icons.__name__):
+        pixmap = icons.load_pixmap("no-such-icon", "#000000", 20)
+
+    assert pixmap.isNull()
+    assert "Could not read the icon" in caplog.text
+
+
+def test_an_icon_that_is_not_an_svg_is_logged_and_empty(qtbot, caplog, tmp_path,
+                                                        monkeypatch):
+    from pymdwizard.gui.styles import icons
+
+    bad = tmp_path / "bad.svg"
+    bad.write_text("this is not an image", encoding="utf-8")
+    monkeypatch.setattr(icons, "icon_path", lambda name: str(bad))
+    icons.clear_cache()
+
+    with caplog.at_level(logging.WARNING, logger=icons.__name__):
+        pixmap = icons.load_pixmap("bad", "#000000", 20)
+
+    assert pixmap.isNull()
+    assert "not a valid SVG" in caplog.text
+
+
+def test_an_icon_has_a_disabled_look(qtbot):
+    from PyQt5.QtCore import QSize
+    from PyQt5.QtGui import QIcon
+    from pymdwizard.gui.styles import icons
+
+    icon = icons.load_icon("tag", "#FF0000", 20)
+
+    normal = _most_opaque_pixel(icon.pixmap(QSize(20, 20), QIcon.Normal))
+    disabled = _most_opaque_pixel(icon.pixmap(QSize(20, 20), QIcon.Disabled))
+    assert (normal.red(), normal.green(), normal.blue()) == (255, 0, 0)
+    assert disabled.name().upper() == tokens.TOKENS["disabled"]
