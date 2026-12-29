@@ -79,6 +79,9 @@ subcontrol-position: top left; /* position at the top left*/
         <property name="text">
          <string>Describe the processing step or method below:</string>
         </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
        </widget>
       </item>
       <item>
@@ -180,6 +183,9 @@ subcontrol-position: top left; /* position at the top left*/
               <property name="alignment">
                <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
               </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
              </widget>
             </item>
             <item>
@@ -230,6 +236,9 @@ subcontrol-position: top left; /* position at the top left*/
               </property>
               <property name="alignment">
                <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
               </property>
              </widget>
             </item>

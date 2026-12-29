@@ -104,6 +104,9 @@
             <property name="text">
              <string>Is there a contact person or agency for this processing step?</string>
             </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item>
@@ -168,6 +171,9 @@
             </property>
             <property name="text">
              <string>This is a resource for questions regarding the process undertaken.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
             </property>
            </widget>
           </item>

@@ -32,10 +32,23 @@
       <item>
        <widget class="QRadioButton" name="radio_sourceno_2">
         <property name="text">
-         <string>No Sources were used. The dataset represents 100% original content, derived first-hand (e.g. field collection, lab experiments, etc.)</string>
+         <string>No Sources were used.</string>
         </property>
         <property name="checked">
          <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="label_sourceno_note">
+        <property name="text">
+         <string>The dataset represents 100% original content, derived first-hand (e.g. field collection, lab experiments, etc.)</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="indent">
+         <number>22</number>
         </property>
        </widget>
       </item>

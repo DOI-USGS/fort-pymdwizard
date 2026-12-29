@@ -32,6 +32,9 @@ try:
     from pymdwizard.gui.PositionalAccuracy import PositionalAccuracy
     from pymdwizard.gui.sourceinput import SourceInput
     from pymdwizard.gui.procstep import ProcStep
+    from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
+    from pymdwizard.gui.jump_bar import add_jump_bar
+    from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -116,6 +119,32 @@ class DataQuality(WizardWidget):
 
         # Add processing step to the lineage group box.
         self.ui.fgdc_lineage.layout().addWidget(self.procstep)
+        # The sections are the cards, in page order: in one column on a narrow
+        # window and two columns on a wide one. They move out of the fixed
+        # two-column block of the .ui file, which is then removed.
+        self.card_entries = [
+            ("Attribute Accuracy", self.attraccr),
+            ("Logical Accuracy", self.logic),
+            ("Completeness", self.complete),
+            ("Positional Accuracy", self.posacc),
+            ("Lineage", self.ui.fgdc_lineage),
+            ("Source Inputs", self.sourceinput),
+        ]
+        for _label, section in self.card_entries:
+            cards.set_cards(cards.top_level_group_boxes(section))
+        self.card_columns = CardColumns(
+            [section for _label, section in self.card_entries],
+            parent=self.ui.dataqual_main_widget,
+        )
+        page = self.ui.dataqual_main_widget.layout()
+        page.setContentsMargins(*PAGE_MARGINS)
+        page.replaceWidget(self.ui.two_column, self.card_columns)
+        self.ui.two_column.deleteLater()
+        self.jump_bar = add_jump_bar(
+            self.ui.verticalLayout_2, self.ui.idinfo_scroll_area,
+            self.card_entries, parent=self, margins=PAGE_MARGINS,
+        )
+
         self.scroll_area = self.ui.idinfo_scroll_area
 
     def clear_widget(self):
