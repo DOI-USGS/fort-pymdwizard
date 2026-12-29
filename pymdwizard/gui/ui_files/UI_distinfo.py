@@ -235,7 +235,7 @@ class Ui_fgdc_distinfo(object):
         self.label_6.setSizePolicy(sizePolicy)
         self.label_6.setMinimumSize(QtCore.QSize(0, 20))
         self.label_6.setProperty("class", "italic")
-        self.label_6.setWordWrap(False)
+        self.label_6.setWordWrap(True)
         self.label_6.setObjectName("label_6")
         self.horizontalLayout_5.addWidget(self.label_6)
         spacerItem3 = QtWidgets.QSpacerItem(0, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)

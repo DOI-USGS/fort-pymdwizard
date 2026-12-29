@@ -35,6 +35,9 @@ try:
     from pymdwizard.gui.ContactInfo import ContactInfo
     from pymdwizard.gui.metainfo import MetaInfo
     from pymdwizard.gui.repeating_element import RepeatingElement
+    from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
+    from pymdwizard.gui.jump_bar import add_jump_bar
+    from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -144,6 +147,29 @@ class DistInfo(WizardWidget):
 
         # Add the container to the layout.
         self.ui.horizontalLayout_6.addWidget(online_container)
+
+        # The group boxes are the cards, in page order: in one column on a
+        # narrow window and two columns on a wide one. They move out of the
+        # fixed two-column block of the .ui file, which is then removed.
+        self.card_entries = [
+            ("Distribution Contact", self.ui.fgdc_distrib),
+            ("Access to the Data", self.ui.groupBox_3),
+            ("Liability", self.ui.groupBox),
+            ("Data Fees", self.ui.group_datafees),
+        ]
+        cards.set_cards([card for _label, card in self.card_entries])
+        self.card_columns = CardColumns(
+            [card for _label, card in self.card_entries],
+            parent=self.ui.widget_distinfo,
+        )
+        page = self.ui.widget_distinfo.layout()
+        page.setContentsMargins(*PAGE_MARGINS)
+        page.replaceWidget(self.ui.two_column, self.card_columns)
+        self.ui.two_column.deleteLater()
+        self.jump_bar = add_jump_bar(
+            self.ui.verticalLayout_10, self.ui.scrollArea,
+            self.card_entries, parent=self, margins=PAGE_MARGINS,
+        )
 
     def connect_events(self):
         """
