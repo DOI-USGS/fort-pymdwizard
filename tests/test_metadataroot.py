@@ -337,3 +337,33 @@ def test_each_page_header_has_a_title_an_intro_and_the_legend(root, attr, title)
     assert ui.label_5.text().startswith("Provide")
     assert (ui.label_4.text(), ui.label_3.text()) == ("*", "Required")
     assert ui.label_4.property("class") == ui.label_3.property("class") == "legend"
+
+def test_every_page_header_is_laid_out_alike(qtbot, root):
+    """The title, "*" and "Required" are at the same place on every page, and
+    "*" is as wide as its text (on one page it stretched and left a gap)."""
+    from PyQt5.QtCore import QPoint
+
+    places = {}
+    for index, attr in [(0, "idinfo"), (1, "dataqual"), (2, "spatial_tab"),
+                        (4, "distinfo"), (5, "metainfo")]:
+        root.switch_section(index)
+        qtbot.wait(400)     # a page is laid out when it is shown
+        page = getattr(root, attr)
+        assert page.ui.page_title.isVisible(), attr
+        container = page.parentWidget()
+        ui = page.ui
+
+        def at(widget):
+            point = widget.mapTo(container, QPoint(0, 0))
+            return point.x(), point.y()
+
+        star_right = at(ui.label_4)[0] + ui.label_4.width()
+        places[attr] = (
+            at(ui.page_title),
+            at(ui.label_5)[1] - at(ui.page_title)[1] - ui.page_title.height(),
+            at(ui.label_4)[1],
+            at(ui.label_3)[0] - star_right,
+            ui.label_4.width() <= ui.label_4.sizeHint().width(),
+        )
+
+    assert len(set(places.values())) == 1, places

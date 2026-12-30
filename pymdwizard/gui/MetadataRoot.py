@@ -40,6 +40,7 @@ try:
     from pymdwizard.gui.metainfo import MetaInfo
     from pymdwizard.gui.distinfo import DistInfo
     from pymdwizard.gui.sidebar import SidebarPanel
+    from pymdwizard.gui.page_header import tidy_page
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -193,6 +194,17 @@ class MetadataRoot(WizardWidget):
 
         self.distinfo = DistInfo(root_widget=self)
         self.ui.page_distinfo.layout().addWidget(self.distinfo)
+
+        # The same header layout and outer margins on every page that has
+        # the title and "* Required" header (Entity and Attribute has none).
+        for container, page in (
+            (self.ui.page_idinfo, self.idinfo),
+            (self.ui.page_dataqual, self.dataqual),
+            (self.ui.page_spatial, self.spatial_tab),
+            (self.ui.page_metainfo, self.metainfo),
+            (self.ui.page_distinfo, self.distinfo),
+        ):
+            tidy_page(container, page)
 
     def place_sidebar(self):
         """
