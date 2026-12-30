@@ -146,7 +146,7 @@
        <item>
         <widget class="QScrollArea" name="idinfo_scroll_area">
          <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
@@ -189,7 +189,7 @@
             <widget class="QWidget" name="two_column" native="true">
              <layout class="QHBoxLayout" name="horizontalLayout_4">
               <property name="spacing">
-               <number>12</number>
+               <number>16</number>
               </property>
               <property name="leftMargin">
                <number>0</number>
@@ -224,16 +224,22 @@
                     <string>Metadata Contact</string>
                    </property>
                    <layout class="QVBoxLayout" name="verticalLayout_7">
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
                     <item>
                      <widget class="QLabel" name="label_2">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>20</height>
-                       </size>
-                      </property>
                       <property name="class" stdset="0">
-                       <string notr="true">italic</string>
+                       <string notr="true">muted</string>
                       </property>
                       <property name="text">
                        <string>Who wrote the metadata? Alternatively, who can be contacted for questions pertaining to the metadata?</string>
@@ -246,50 +252,25 @@
                     <item>
                      <layout class="QHBoxLayout" name="horizontalLayout_5">
                       <property name="spacing">
-                       <number>0</number>
-                      </property>
-                      <property name="leftMargin">
-                       <number>6</number>
+                       <number>8</number>
                       </property>
                       <item>
                        <widget class="QLabel" name="label_6">
-                        <property name="minimumSize">
-                         <size>
-                          <width>0</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                        <property name="class" stdset="0">
-                         <string notr="true">italic</string>
-                        </property>
                         <property name="text">
                          <string>Is the Metadata Contact the same as the Dataset Contact?</string>
                         </property>
                         <property name="wordWrap">
-                         <bool>true</bool>
+                         <bool>false</bool>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <spacer name="horizontalSpacer_4">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
                        <widget class="QPushButton" name="button_use_dataset">
-                        <property name="minimumSize">
-                         <size>
-                          <width>150</width>
-                          <height>0</height>
-                         </size>
+                        <property name="cursor">
+                         <cursorShape>PointingHandCursor</cursorShape>
+                        </property>
+                        <property name="class" stdset="0">
+                         <string notr="true">link</string>
                         </property>
                         <property name="text">
                          <string>Use Dataset Contact Info</string>
@@ -303,8 +284,8 @@
                         </property>
                         <property name="sizeHint" stdset="0">
                          <size>
-                          <width>40</width>
-                          <height>20</height>
+                          <width>0</width>
+                          <height>0</height>
                          </size>
                         </property>
                        </spacer>
@@ -349,214 +330,231 @@
                   <number>0</number>
                  </property>
                  <item>
-                  <widget class="QGroupBox" name="help_metstdv">
+                  <widget class="QGroupBox" name="group_standard">
                    <property name="title">
-                    <string>Metadata Standard Version</string>
+                    <string>Metadata Standard</string>
                    </property>
                    <layout class="QVBoxLayout" name="verticalLayout_6">
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
                     <item>
-                     <widget class="QLabel" name="label_9">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>20</height>
-                       </size>
-                      </property>
-                      <property name="class" stdset="0">
-                       <string notr="true">italic</string>
-                      </property>
-                      <property name="text">
-                       <string>You probably won't have a need to change this value.</string>
-                      </property>
-                      <property name="wordWrap">
-                       <bool>true</bool>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_6">
-                      <item>
-                       <widget class="QComboBox" name="fgdc_metstdv">
-                        <property name="editable">
-                         <bool>true</bool>
-                        </property>
-                        <property name="currentIndex">
-                         <number>0</number>
-                        </property>
-                        <item>
-                         <property name="text">
-                          <string>FGDC-STD-001-1998</string>
+                     <widget class="QWidget" name="help_metstdn" native="true">
+                      <layout class="QVBoxLayout" name="verticalLayout_8">
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="label_row_metstdn">
+                         <property name="spacing">
+                          <number>4</number>
                          </property>
-                        </item>
-                        <item>
-                         <property name="text">
-                          <string>FGDC-STD-001.1-1999</string>
+                         <item>
+                          <widget class="QLabel" name="lbl_metstdn">
+                           <property name="class" stdset="0">
+                            <string notr="true">bold</string>
+                           </property>
+                           <property name="text">
+                            <string>Metadata Standard Name</string>
+                           </property>
+                           <property name="buddy">
+                            <cstring>fgdc_metstdn</cstring>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="req_metstdn">
+                           <property name="toolTip">
+                            <string>Required</string>
+                           </property>
+                           <property name="class" stdset="0">
+                            <string notr="true">req</string>
+                           </property>
+                           <property name="text">
+                            <string notr="true">*</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="spacer_metstdn">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>0</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="label_10">
+                         <property name="class" stdset="0">
+                          <string notr="true">muted</string>
                          </property>
-                        </item>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLabel" name="label_7">
-                        <property name="sizePolicy">
-                         <sizepolicy hsizetype="Fixed" vsizetype="Minimum">
-                          <horstretch>0</horstretch>
-                          <verstretch>0</verstretch>
-                         </sizepolicy>
-                        </property>
-                        <property name="minimumSize">
-                         <size>
-                          <width>15</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16777215</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <italic>false</italic>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="toolTip">
-                         <string>Required</string>
-                        </property>
-                        <property name="text">
-                         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:18pt; color:#55aaff;"&gt;*&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                        </property>
-                        <property name="scaledContents">
-                         <bool>true</bool>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignHCenter|Qt::AlignTop</set>
-                        </property>
-                        <property name="margin">
-                         <number>0</number>
-                        </property>
-                        <property name="indent">
-                         <number>0</number>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                   </layout>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QGroupBox" name="help_metstdn">
-                   <property name="title">
-                    <string>Metadata Standard Name</string>
-                   </property>
-                   <layout class="QVBoxLayout" name="verticalLayout_8">
-                    <item>
-                     <widget class="QLabel" name="label_10">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>20</height>
-                       </size>
-                      </property>
-                      <property name="class" stdset="0">
-                       <string notr="true">italic</string>
-                      </property>
-                      <property name="text">
-                       <string>Select 'FGDC Biological Data Profile of the CSDGM' if your data contains information about a species</string>
-                      </property>
-                      <property name="wordWrap">
-                       <bool>true</bool>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_7">
-                      <item>
-                       <widget class="QComboBox" name="fgdc_metstdn">
-                        <property name="sizePolicy">
-                         <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                          <horstretch>0</horstretch>
-                          <verstretch>0</verstretch>
-                         </sizepolicy>
-                        </property>
-                        <property name="minimumSize">
-                         <size>
-                          <width>375</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="editable">
-                         <bool>true</bool>
-                        </property>
-                        <property name="currentText">
-                         <string>FGDC Content Standard for Digital Geospatial Metadata</string>
-                        </property>
-                        <property name="currentIndex">
-                         <number>0</number>
-                        </property>
-                        <item>
                          <property name="text">
+                          <string>Select 'FGDC Biological Data Profile of the CSDGM' if your data contains information about a species</string>
+                         </property>
+                         <property name="wordWrap">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="fgdc_metstdn">
+                         <property name="sizePolicy">
+                          <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
+                           <horstretch>0</horstretch>
+                           <verstretch>0</verstretch>
+                          </sizepolicy>
+                         </property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>375</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                         <property name="editable">
+                          <bool>true</bool>
+                         </property>
+                         <property name="currentText">
                           <string>FGDC Content Standard for Digital Geospatial Metadata</string>
                          </property>
-                        </item>
-                        <item>
-                         <property name="text">
-                          <string>FGDC Biological Data Profile of the Content Standard for Digital Geospatial Metadata</string>
+                         <property name="currentIndex">
+                          <number>0</number>
                          </property>
-                        </item>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLabel" name="label_8">
-                        <property name="sizePolicy">
-                         <sizepolicy hsizetype="Fixed" vsizetype="Minimum">
-                          <horstretch>0</horstretch>
-                          <verstretch>0</verstretch>
-                         </sizepolicy>
-                        </property>
-                        <property name="minimumSize">
-                         <size>
-                          <width>15</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16777215</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <italic>false</italic>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="toolTip">
-                         <string>Required</string>
-                        </property>
-                        <property name="text">
-                         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:18pt; color:#55aaff;"&gt;*&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                        </property>
-                        <property name="scaledContents">
-                         <bool>true</bool>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignHCenter|Qt::AlignTop</set>
-                        </property>
-                        <property name="margin">
-                         <number>0</number>
-                        </property>
-                        <property name="indent">
-                         <number>0</number>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
+                         <item>
+                          <property name="text">
+                           <string>FGDC Content Standard for Digital Geospatial Metadata</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>FGDC Biological Data Profile of the Content Standard for Digital Geospatial Metadata</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="help_metstdv" native="true">
+                      <layout class="QVBoxLayout" name="verticalLayout_10">
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="label_row_metstdv">
+                         <property name="spacing">
+                          <number>4</number>
+                         </property>
+                         <item>
+                          <widget class="QLabel" name="lbl_metstdv">
+                           <property name="class" stdset="0">
+                            <string notr="true">bold</string>
+                           </property>
+                           <property name="text">
+                            <string>Metadata Standard Version</string>
+                           </property>
+                           <property name="buddy">
+                            <cstring>fgdc_metstdv</cstring>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="req_metstdv">
+                           <property name="toolTip">
+                            <string>Required</string>
+                           </property>
+                           <property name="class" stdset="0">
+                            <string notr="true">req</string>
+                           </property>
+                           <property name="text">
+                            <string notr="true">*</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="spacer_metstdv">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>0</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="label_9">
+                         <property name="class" stdset="0">
+                          <string notr="true">muted</string>
+                         </property>
+                         <property name="text">
+                          <string>You probably won't have a need to change this value.</string>
+                         </property>
+                         <property name="wordWrap">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="fgdc_metstdv">
+                         <property name="editable">
+                          <bool>true</bool>
+                         </property>
+                         <property name="currentIndex">
+                          <number>0</number>
+                         </property>
+                         <item>
+                          <property name="text">
+                           <string>FGDC-STD-001-1998</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>FGDC-STD-001.1-1999</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
                     </item>
                    </layout>
                   </widget>
@@ -566,7 +564,73 @@
                    <property name="title">
                     <string>Metadata Date</string>
                    </property>
-                   <layout class="QVBoxLayout" name="verticalLayout_9"/>
+                   <layout class="QVBoxLayout" name="verticalLayout_9">
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <item>
+                     <layout class="QHBoxLayout" name="label_row_metd">
+                      <property name="spacing">
+                       <number>4</number>
+                      </property>
+                      <item>
+                       <widget class="QLabel" name="lbl_metd">
+                        <property name="class" stdset="0">
+                         <string notr="true">bold</string>
+                        </property>
+                        <property name="text">
+                         <string>Date</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="req_metd">
+                        <property name="toolTip">
+                         <string>Required</string>
+                        </property>
+                        <property name="class" stdset="0">
+                         <string notr="true">req</string>
+                        </property>
+                        <property name="text">
+                         <string notr="true">*</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <spacer name="spacer_metd">
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                         <size>
+                          <width>0</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                       </spacer>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lbl_metd_format">
+                      <property name="class" stdset="0">
+                       <string notr="true">muted</string>
+                      </property>
+                      <property name="text">
+                       <string notr="true">YYYYMMDD</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
                   </widget>
                  </item>
                  <item>

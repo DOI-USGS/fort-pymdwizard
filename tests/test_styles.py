@@ -1332,3 +1332,45 @@ def test_tidy_card_twice_changes_nothing(qtbot):
 
     assert [card.layout().itemAt(i).widget()
             for i in range(card.layout().count())] == first
+
+def test_tidy_card_treats_a_label_with_an_asterisk_as_a_label(qtbot):
+    from PyQt5.QtWidgets import QGroupBox, QHBoxLayout, QLineEdit, QVBoxLayout
+    from pymdwizard.gui.styles import spacing
+
+    card = QGroupBox("Card")
+    layout = QVBoxLayout(card)
+    row = QHBoxLayout()
+    row.addWidget(_label("Name", "bold"))
+    row.addWidget(_label("*", "req"))
+    layout.addLayout(row)
+    field = QLineEdit()
+    layout.addWidget(field)
+    qtbot.addWidget(card)
+
+    spacing.tidy_card(card)
+
+    group = card.layout().itemAt(0).widget()
+    assert card.layout().count() == 1
+    assert field.parentWidget() is group
+    assert _gaps(group.layout()) == [spacing.LABEL_TO_FIELD]
+
+
+def test_tidy_card_spaces_the_inside_of_a_help_container(qtbot):
+    from PyQt5.QtWidgets import QComboBox, QVBoxLayout, QWidget
+    from pymdwizard.gui.styles import spacing
+
+    first, second = QWidget(), QWidget()
+    for name, box in (("help_metstdn", first), ("help_metstdv", second)):
+        box.setObjectName(name)
+        inner = QVBoxLayout(box)
+        inner.addWidget(_label("Label", "bold"))
+        inner.addWidget(_label("Help", "muted"))
+        inner.addWidget(QComboBox())
+    card = _card_with(first, second)
+    qtbot.addWidget(card)
+
+    spacing.tidy_card(card)
+
+    assert card.layout().spacing() == spacing.BETWEEN_FIELDS
+    assert first.parentWidget() is card     # the help box keeps its name and place
+    assert _gaps(first.layout()) == [spacing.LABEL_TO_HELP, spacing.HELP_TO_FIELD]

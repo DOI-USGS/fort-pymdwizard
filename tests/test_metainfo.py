@@ -7,10 +7,10 @@ from pymdwizard.gui.card_columns import CardColumns
 from pymdwizard.gui.jump_bar import JumpBar
 from pymdwizard.gui.styles import cards
 
+# The standard's name and version are one card.
 CARD_LABELS = [
     "Metadata Contact",
-    "Standard Version",
-    "Standard Name",
+    "Metadata Standard",
     "Metadata Date",
 ]
 

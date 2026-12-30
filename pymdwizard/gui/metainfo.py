@@ -36,9 +36,12 @@ try:
     from pymdwizard.gui.fgdc_date import FGDCDate
     from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import add_jump_bar
-    from pymdwizard.gui.styles import cards
+    from pymdwizard.gui.styles import cards, spacing
 except ImportError as err:
     raise ImportError(err, __file__)
+
+# Width of the metadata date field: an eight-digit date with room to spare.
+DATE_FIELD_WIDTH = 180
 
 
 class MetaInfo(WizardWidget):
@@ -111,7 +114,14 @@ class MetaInfo(WizardWidget):
 
         # Initialize child widgets.
         self.contactinfo = ContactInfo(parent=self)
-        self.metd = FGDCDate(parent=self, fgdc_name="fgdc_metd")
+        # The card has the date's label and format line above the field, so
+        # the date widget shows only its field. A date is short; the field
+        # is as wide as a date with room to spare.
+        self.metd = FGDCDate(parent=self, show_format=False,
+                             fgdc_name="fgdc_metd")
+        self.metd.ui.label.hide()
+        self.metd.ui.fgdc_caldate.setFixedWidth(DATE_FIELD_WIDTH)
+        self.ui.lbl_metd.setBuddy(self.metd.ui.fgdc_caldate)
 
         # Add child widgets to the layout containers.
         self.ui.help_metd.layout().addWidget(self.metd)
@@ -120,13 +130,17 @@ class MetaInfo(WizardWidget):
         # The group boxes are the cards, in page order: in one column on a
         # narrow window and two columns on a wide one. They move out of the
         # fixed two-column block of the .ui file, which is then removed.
+        # The standard's name and version are one card: the name decides the
+        # version.
         self.card_entries = [
             ("Metadata Contact", self.ui.fgdc_metc),
-            ("Standard Version", self.ui.help_metstdv),
-            ("Standard Name", self.ui.help_metstdn),
+            ("Metadata Standard", self.ui.group_standard),
             ("Metadata Date", self.ui.help_metd),
         ]
         cards.set_cards([card for _label, card in self.card_entries])
+        # The gaps inside the cards (labels, help lines, fields).
+        for _label, card in self.card_entries:
+            spacing.tidy_card(card)
         self.card_columns = CardColumns(
             [card for _label, card in self.card_entries],
             parent=self.ui.idinfo_main_widget,

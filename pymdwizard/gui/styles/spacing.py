@@ -37,7 +37,7 @@ keep their insides until they are redesigned.
 try:
     from PyQt5.QtGui import QFont, QFontMetrics, QGuiApplication
     from PyQt5.QtWidgets import (
-        QFrame, QLabel, QRadioButton, QVBoxLayout, QWidget,
+        QFrame, QGroupBox, QLabel, QRadioButton, QVBoxLayout, QWidget,
     )
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -206,6 +206,68 @@ def _inner_gap(group_kind, before, after):
     return 0
 
 
+def _layout_kind(layout):
+    """A label row (a bold label first, then a "*") counts as a label."""
+    for index in range(layout.count()):
+        widget = layout.itemAt(index).widget()
+        if widget is not None:
+            return "label" if _kind(widget) == "label" else "other"
+    return "other"
+
+
+def _is_field_container(widget):
+    """A plain widget that holds one field, named help_<element> so the
+    right-click help finds it (a group box is a card or a box of its own)."""
+    return (
+        not isinstance(widget, QGroupBox)
+        and widget.objectName().startswith("help_")
+        and isinstance(widget.layout(), QVBoxLayout)
+    )
+
+
+def _take_entries(layout):
+    """Empties a layout. Returns (entries, stretch_at_end); spacer items are
+    dropped, a stretch at the end is remembered."""
+    entries = []
+    stretch_at_end = False
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            entries.append((item, widget, _kind(widget)))
+        elif item.layout() is not None:
+            entries.append((item, None, _layout_kind(item.layout())))
+        else:
+            stretch_at_end = not layout.count()
+    return entries, stretch_at_end
+
+
+def _add_members(layout, group_kind, members):
+    """Adds the members of a group to a layout with the gaps between them."""
+    previous = None
+    for item, widget, kind in members:
+        if previous is not None:
+            layout.addSpacing(_inner_gap(group_kind, previous, kind))
+        if widget is not None:
+            layout.addWidget(widget, 0, item.alignment())
+        else:
+            layout.addLayout(item.layout())
+        previous = kind
+
+
+def _tidy_field_container(widget):
+    """Spaces the label, help line and field inside a help_ container."""
+    layout = widget.layout()
+    entries, stretch_at_end = _take_entries(layout)
+    layout.setSpacing(0)
+    for number, (group_kind, members) in enumerate(_groups(entries)):
+        if number:
+            layout.addSpacing(BETWEEN_FIELDS)
+        _add_members(layout, group_kind, members)
+    if stretch_at_end:
+        layout.addStretch(1)
+
+
 def tidy_card(card):
     """
     Description:
@@ -219,12 +281,15 @@ def tidy_card(card):
 
     Workflow:
         1. Takes the card layout's items in order (spacer items are dropped:
-           the gaps replace them; a stretch at the end is kept).
-        2. Groups them (_groups) and puts each group of more than one item
-           into a container with the gaps inside it.
-        3. Puts the groups back with BETWEEN_FIELDS between them, and
-           HELP_TO_CONTENT after the card's help line. With no help line
-           first, the top margin makes TITLE_TO_CONTENT below the title.
+           the gaps replace them; a stretch at the end is kept). A label row
+           (bold label and "*") counts as a label.
+        2. Spaces the inside of each help_ field container the same way.
+        3. Groups the items (_groups) and puts each group of more than one
+           item into a container with the gaps inside it.
+        4. Puts the groups back with BETWEEN_FIELDS between them, which is
+           also HELP_TO_CONTENT after the card's help line. With no help
+           line or option row first, the top margin makes TITLE_TO_CONTENT
+           below the title.
 
     Notes:
         The widgets keep their object names and stay descendants of the
@@ -237,54 +302,31 @@ def tidy_card(card):
         return
     card.setProperty("tidy", "true")
 
-    entries = []
-    stretch_at_end = False
-    while layout.count():
-        item = layout.takeAt(0)
-        widget = item.widget()
-        if widget is not None:
-            entries.append((item, widget, _kind(widget)))
-        elif item.layout() is not None:
-            entries.append((item, None, "other"))
-        else:
-            stretch_at_end = not layout.count()   # spacer items are dropped
+    entries, stretch_at_end = _take_entries(layout)
+    for _item, widget, _kind_of in entries:
+        if widget is not None and _is_field_container(widget):
+            _tidy_field_container(widget)
 
     layout.setSpacing(BETWEEN_FIELDS)
     groups = _groups(entries)
     margins = layout.contentsMargins()
-    first_is_help = bool(groups) and groups[0][0] == "help"
-    # Option rows have their own padding above their title, which already
-    # gives the gap below the card title.
-    first_is_option = bool(groups) and groups[0][0] == "options"
-    top = 0 if (first_is_help or first_is_option) else (
-        TITLE_TO_CONTENT - TITLE_TO_HELP)
+    # A help line first is TITLE_TO_HELP below the title (the card padding);
+    # option rows have their own padding above their title.
+    first = groups[0][0] if groups else None
+    top = 0 if first in ("help", "options") else TITLE_TO_CONTENT - TITLE_TO_HELP
     layout.setContentsMargins(margins.left(), top, margins.right(),
                               margins.bottom())
 
-    # The gap after the card's help line (HELP_TO_CONTENT) is the layout's
-    # gap, BETWEEN_FIELDS; the two are equal.
     for group_kind, members in groups:
         if len(members) == 1 and group_kind != "options":
-            item, widget, _ = members[0]
-            if widget is not None:
-                layout.addWidget(widget, 0, item.alignment())
-            else:
-                layout.addLayout(item.layout())
+            _add_members(layout, group_kind, members)
         else:
             box = QWidget(card)
             box.setObjectName(GROUP_NAME)
             inner = QVBoxLayout(box)
             inner.setContentsMargins(0, 0, 0, 0)
             inner.setSpacing(0)
-            previous = None
-            for item, widget, kind in members:
-                if previous is not None:
-                    inner.addSpacing(_inner_gap(group_kind, previous, kind))
-                if widget is not None:
-                    inner.addWidget(widget, 0, item.alignment())
-                else:
-                    inner.addLayout(item.layout())
-                previous = kind
+            _add_members(inner, group_kind, members)
             layout.addWidget(box)
     if stretch_at_end:
         layout.addStretch(1)
