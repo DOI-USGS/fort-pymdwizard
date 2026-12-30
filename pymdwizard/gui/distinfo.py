@@ -38,7 +38,7 @@ try:
     from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import add_jump_bar
     from pymdwizard.gui.option_rows import make_option_rows
-    from pymdwizard.gui.styles import cards
+    from pymdwizard.gui.styles import cards, spacing
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -188,6 +188,9 @@ class DistInfo(WizardWidget):
         ]
         cards.set_cards([self.ui.group_shared])
         cards.set_cards([card for _label, card in self.card_entries])
+        # The gaps inside the cards (labels, help lines, fields, choices).
+        for card in [self.ui.group_shared] + [c for _l, c in self.card_entries]:
+            spacing.tidy_card(card)
         self.card_columns = CardColumns(
             [card for _label, card in self.card_entries],
             parent=self.ui.widget_distinfo,
@@ -198,6 +201,8 @@ class DistInfo(WizardWidget):
             cards_layout.takeAt(0)      # the cards stay alive, children of the widget
         cards_layout.addWidget(self.card_columns)
         self.ui.verticalLayout_3.setContentsMargins(*PAGE_MARGINS)
+        # The sharing card and the cards below it are as far apart as cards.
+        self.ui.verticalLayout_3.setSpacing(spacing.CARD_GAP)
         self.jump_bar = add_jump_bar(
             self.ui.verticalLayout_10, self.ui.scrollArea,
             self.card_entries, parent=self, margins=PAGE_MARGINS,

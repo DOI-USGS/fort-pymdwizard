@@ -329,3 +329,18 @@ def test_organization_and_person_are_a_segmented_control(qtbot):
     widget.ui.rbtn_orgp.click()
     assert widget.ui.rbtn_orgp.isChecked() and not widget.ui.rbtn_perp.isChecked()
     assert widget.ui.primary_cell.indexOf(widget.ui.fgdc_cntorg) >= 0
+
+
+def test_the_mailing_address_has_a_divider_and_the_grids_share_the_spacing(qtbot):
+    from pymdwizard.gui.styles import spacing
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+    layout = widget.ui.verticalLayout_7
+    divider = layout.indexOf(widget.ui.divider_mailing)
+    heading = layout.indexOf(widget.ui.lbl_mailing)
+    assert widget.ui.lbl_mailing.property("class") == "subhead"
+    assert 0 <= divider < heading
+    for grid in (widget.ui.grid_cntperp, widget.ui.grid_basics,
+                 widget.ui.grid_cntaddr):
+        assert grid.verticalSpacing() == spacing.GRID_ROW_GAP
+        assert grid.horizontalSpacing() == spacing.GRID_COLUMN_GAP

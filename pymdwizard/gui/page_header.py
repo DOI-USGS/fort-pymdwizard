@@ -42,11 +42,12 @@ except ImportError as err:
     raise ImportError(err, __file__)
 
 # Space around the header text: left and right match the cards below it.
-HEADER_MARGINS = (PAGE_MARGINS[0], 12, PAGE_MARGINS[2], 4)
+HEADER_MARGINS = (PAGE_MARGINS[0], PAGE_MARGINS[1], PAGE_MARGINS[2], 4)
 # Space between "*" and "Required".
 LEGEND_SPACING = 4
-# Space between the title and the intro line.
-TITLE_SPACING = 6
+# Space between the title and the intro line, as between a card title and its
+# help line.
+TITLE_SPACING = 4
 
 
 def tidy_page(container, page):

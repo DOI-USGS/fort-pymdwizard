@@ -21,7 +21,7 @@ None
 # Non-standard python libraries.
 try:
     from PyQt5.QtWidgets import (QDialog, QMessageBox, QLineEdit, QComboBox,
-                                 QRadioButton)
+                                 QFrame, QRadioButton)
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -30,6 +30,7 @@ try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.core.xml_utils import xml_node
     from pymdwizard.gui.wiz_widget import WizardWidget
+    from pymdwizard.gui.styles import spacing
     from pymdwizard.gui.ui_files import (UI_ContactInfo,
                                          UI_USGSContactImporter)
 except ImportError as err:
@@ -63,6 +64,84 @@ class ContactInfo(WizardWidget):
     acceptable_tags = ["ptcontac", "cntinfo"]
 
     ui_class = UI_ContactInfo.Ui_USGSContactInfoWidget
+
+    def build_ui(self):
+        """
+        Description:
+            Builds the form from the .ui file, then spaces it (space_form).
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+        """
+
+        super().build_ui()
+        self.space_form()
+
+    def space_form(self):
+        """
+        Description:
+            Sets the gaps between the blocks of the form and adds a divider
+            above "Mailing address". The values are in styles/spacing.py.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. Gives the three grids of fields their row and column gaps.
+            2. Shows "Mailing address" as a subheading.
+            3. Rebuilds the gaps of the form's main layout: the toggle row,
+               the two grids of names and numbers (one grid to the eye), a
+               divider, the subheading, the address grid and the
+               instructions.
+
+        Notes:
+            A .ui layout has one spacing, so the gaps that differ are set
+            here. No block of the form is ever hidden, so fixed gaps cannot
+            leave a hole.
+        """
+
+        ui = self.ui
+        for grid in (ui.grid_cntperp, ui.grid_basics, ui.grid_cntaddr):
+            grid.setHorizontalSpacing(spacing.GRID_COLUMN_GAP)
+            grid.setVerticalSpacing(spacing.GRID_ROW_GAP)
+
+        ui.lbl_mailing.setProperty("class", "subhead")
+        divider = QFrame(ui.fgdc_cntinfo)
+        divider.setObjectName("divider_mailing")
+        divider.setProperty("class", "divider")
+        ui.divider_mailing = divider
+
+        layout = ui.verticalLayout_7
+        items = []
+        while layout.count():
+            items.append(layout.takeAt(0))
+        layout.setSpacing(0)
+        # The gap above each block; the order is the .ui file's.
+        gaps = {
+            "fgdc_cntperp": spacing.BETWEEN_FIELDS,
+            "contact_basics": spacing.GRID_ROW_GAP,
+            "lbl_mailing": spacing.SUBHEAD_ABOVE,
+            "fgdc_cntaddr": spacing.SUBHEAD_BELOW,
+            "cell_cntinst": spacing.GRID_ROW_GAP,
+        }
+        for item in items:
+            widget = item.widget()
+            name = widget.objectName() if widget else item.layout().objectName()
+            if name == "lbl_mailing":
+                layout.addSpacing(spacing.DIVIDER_ABOVE)
+                layout.addWidget(divider)
+            if name in gaps:
+                layout.addSpacing(gaps[name])
+            if widget is not None:
+                layout.addWidget(widget, 0, item.alignment())
+            else:
+                layout.addLayout(item.layout())
 
     def connect_events(self):
         """

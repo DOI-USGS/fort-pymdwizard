@@ -286,15 +286,30 @@ QGroupBox[card="true"] {
     background: $surface;
     border: 1px solid $border;
     border-radius: 10px;
-    padding: 54px 18px 18px 18px;
+    /* The values are in styles/spacing.py. The top padding holds the title:
+       the space above it, its line height and the gap below it. */
+    padding: ${card_pad_top}px ${card_pad_side}px ${card_pad_bottom}px ${card_pad_side}px;
     color: $text;
 }
 QGroupBox[card="true"]::title {
     subcontrol-origin: padding;
     subcontrol-position: top left;
-    left: 18px;
-    top: 16px;
+    left: ${card_title_left}px;
+    top: ${card_title_top}px;
     padding: 0;
+}
+/* A subheading in a card ("Mailing address" in the contact form), below a
+   divider line. */
+QLabel[class="subhead"] {
+    font-size: ${font_pt_subhead}pt;
+    font-weight: bold;
+    color: $text;
+}
+QFrame[class="divider"] {
+    background: $border;
+    border: none;
+    min-height: 1px;
+    max-height: 1px;
 }
 QGroupBox[card="true"] QGroupBox {
     background: transparent;

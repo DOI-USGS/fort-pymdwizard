@@ -143,8 +143,10 @@ def build_stylesheet(fname=None):
 
     Notes:
         The template can use $font_pt (the font size), $font_pt_plus (the
-        size plus 3, for group box titles) and $font_pt_title (the size plus
-        7, for the page title). Sizes go through
+        size plus 3, for group box titles), $font_pt_title (the size plus
+        7, for the page title), $font_pt_subhead (the size plus 1, for a
+        subheading in a card) and the card spacing from
+        spacing.stylesheet_values ($card_pad_side and the others). Sizes go through
         platform_font_pt(), so they are scaled on macOS. The font family is
         not in the stylesheet; apply_font sets it on the application.
     """
@@ -168,6 +170,12 @@ def build_stylesheet(fname=None):
     values["font_pt"] = platform_font_pt(size)
     values["font_pt_plus"] = platform_font_pt(size + 3)
     values["font_pt_title"] = platform_font_pt(size + 7)
+    values["font_pt_subhead"] = platform_font_pt(size + 1)
+    # The card padding and title position. The space above a card's content
+    # includes the title's line height, so it follows the font size.
+    from pymdwizard.gui.styles import spacing
+    values.update(spacing.stylesheet_values(values["font_pt_plus"],
+                                            get_font_settings()[0]))
     values["chevron"] = colored_icon("chevron-down", TOKENS["muted"])
     values["chevron_disabled"] = colored_icon("chevron-down", TOKENS["disabled"])
 

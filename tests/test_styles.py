@@ -468,6 +468,8 @@ for cls in (QLabel, QLineEdit, QPushButton, QGroupBox, QComboBox,
         size = wanted["box_size"] if cls is QGroupBox else wanted["size"]
         if widget.objectName() == "page_title":
             size = wanted["size"] + 7   # the page title is larger, on purpose
+        if widget.property("class") == "subhead":
+            size = platform_font_pt(15)  # a subheading is 1 point larger
         if font.family() != "Courier New" or font.pointSize() != size:
             wrong[cls.__name__].append("%s %s %s" % (
                 widget.objectName() or "?", font.family(), font.pointSize()))
@@ -1172,10 +1174,28 @@ def test_a_field_has_room_above_and_below_its_text(isolated_settings):
     assert "padding: 4px 7px;" in sheet
 
 
-def test_a_card_title_has_room_before_the_first_line(isolated_settings):
+def test_a_card_title_has_room_before_the_first_line(qtbot, isolated_settings):
+    from pymdwizard.gui.styles import spacing
+    from pymdwizard.gui.wiz_widget import platform_font_pt
+
     sheet = styles.build_stylesheet()
 
-    assert "padding: 54px 18px 18px 18px;" in sheet
+    title = spacing.card_title_height(
+        platform_font_pt(styles.DEFAULT_FONT_SIZE + 3),
+        styles.DEFAULT_FONT_FAMILY)
+    top = spacing.CARD_PAD_TOP + title + spacing.TITLE_TO_HELP
+    side, bottom = spacing.CARD_PAD_SIDE, spacing.CARD_PAD_BOTTOM
+    assert "padding: %dpx %dpx %dpx %dpx;" % (top, side, bottom, side) in sheet
+    assert "top: %dpx;" % spacing.CARD_PAD_TOP in sheet
+
+
+def test_the_space_above_card_content_follows_the_title_size(qtbot):
+    from pymdwizard.gui.styles import spacing
+
+    small = spacing.stylesheet_values(10)["card_pad_top"]
+    large = spacing.stylesheet_values(20)["card_pad_top"]
+
+    assert large > small
 
 
 def test_the_link_style_is_in_the_stylesheet(isolated_settings):
@@ -1213,3 +1233,102 @@ def test_colored_icon_writes_the_color_into_the_file_name(qtbot):
 
 def test_colored_icon_returns_nothing_for_a_missing_icon(qtbot, caplog):
     assert styles.colored_icon("no-such-icon", "#123456") == ""
+
+
+# ---------------------------------------------------------------------------
+# Spacing inside a card (spacing.tidy_card)
+# ---------------------------------------------------------------------------
+
+
+def _card_with(*widgets):
+    from PyQt5.QtWidgets import QGroupBox, QVBoxLayout
+
+    card = QGroupBox("Card")
+    layout = QVBoxLayout(card)
+    for widget in widgets:
+        layout.addWidget(widget)
+    return card
+
+
+def _label(text, cls):
+    from PyQt5.QtWidgets import QLabel
+
+    label = QLabel(text)
+    label.setProperty("class", cls)
+    return label
+
+
+def _gaps(layout):
+    """The fixed spacings between the widgets of a layout, in order."""
+    return [layout.itemAt(i).spacerItem().sizeHint().height()
+            for i in range(layout.count()) if layout.itemAt(i).spacerItem()]
+
+
+def test_tidy_card_groups_a_label_its_help_and_its_field(qtbot):
+    from PyQt5.QtWidgets import QLineEdit
+    from pymdwizard.gui.styles import spacing
+
+    label, help_line, field = (_label("Name", "bold"), _label("Help", "muted"),
+                               QLineEdit())
+    other_label, other_field = _label("Other", "bold"), QLineEdit()
+    card = _card_with(label, help_line, field, other_label, other_field)
+    qtbot.addWidget(card)
+
+    spacing.tidy_card(card)
+
+    groups = [card.layout().itemAt(i).widget() for i in range(card.layout().count())]
+    assert len(groups) == 2
+    assert card.layout().spacing() == spacing.BETWEEN_FIELDS
+    assert _gaps(groups[0].layout()) == [spacing.LABEL_TO_HELP, spacing.HELP_TO_FIELD]
+    assert _gaps(groups[1].layout()) == [spacing.LABEL_TO_FIELD]
+    assert field.parentWidget() is groups[0]
+
+
+def test_tidy_card_leaves_room_below_the_title_unless_a_help_line_is_first(qtbot):
+    from PyQt5.QtWidgets import QLineEdit
+    from pymdwizard.gui.styles import spacing
+
+    plain = _card_with(_label("Name", "bold"), QLineEdit())
+    helped = _card_with(_label("About the card", "muted"), QLineEdit())
+    for card in (plain, helped):
+        qtbot.addWidget(card)
+        spacing.tidy_card(card)
+
+    extra = spacing.TITLE_TO_CONTENT - spacing.TITLE_TO_HELP
+    assert plain.layout().contentsMargins().top() == extra
+    assert helped.layout().contentsMargins().top() == 0
+
+
+def test_tidy_card_keeps_option_rows_touching(qtbot):
+    from PyQt5.QtWidgets import QFrame
+    from pymdwizard.gui.styles import spacing
+
+    rows = []
+    for _ in range(3):
+        row = QFrame()
+        row.setProperty("optionrow", "true")
+        rows.append(row)
+    card = _card_with(*rows)
+    qtbot.addWidget(card)
+
+    spacing.tidy_card(card)
+
+    group = card.layout().itemAt(0).widget()
+    assert card.layout().count() == 1
+    assert all(row.parentWidget() is group for row in rows)
+    assert _gaps(group.layout()) == [0, 0]
+
+
+def test_tidy_card_twice_changes_nothing(qtbot):
+    from PyQt5.QtWidgets import QLineEdit
+    from pymdwizard.gui.styles import spacing
+
+    card = _card_with(_label("Name", "bold"), QLineEdit())
+    qtbot.addWidget(card)
+    spacing.tidy_card(card)
+    first = [card.layout().itemAt(i).widget() for i in range(card.layout().count())]
+
+    spacing.tidy_card(card)
+
+    assert [card.layout().itemAt(i).widget()
+            for i in range(card.layout().count())] == first

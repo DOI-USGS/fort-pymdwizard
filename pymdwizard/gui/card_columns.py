@@ -51,11 +51,18 @@ try:
 except ImportError as err:
     raise ImportError(err, __file__)
 
+# Custom import/libraries.
+try:
+    from pymdwizard.gui.styles import spacing
+except ImportError as err:
+    raise ImportError(err, __file__)
+
 TWO_COLUMN_MIN = 1060
 HYSTERESIS = 24
-GAP = 18
+# Between cards, across and down.
+GAP = spacing.CARD_GAP
 # Space around the cards and the jump bar of a page: left, top, right, bottom.
-PAGE_MARGINS = (12, 12, 12, 12)
+PAGE_MARGINS = (spacing.PAGE_MARGIN,) * 4
 
 
 def split_point(heights):
