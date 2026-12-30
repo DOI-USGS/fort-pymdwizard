@@ -158,3 +158,20 @@ def test_text_typed_in_the_other_method_box_survives_closing_it(page):
     page.ui.radio_otherdist.setChecked(True)
 
     assert page.ui.fgdc_custom.toPlainText() == "By courier."
+
+def test_the_ways_to_get_the_data_are_option_rows(qtbot, page):
+    from PyQt5.QtCore import QPoint, Qt
+    from pymdwizard.gui.option_rows import OptionRow
+
+    page.ui.radio_distyes.setChecked(True)
+    qtbot.wait(100)
+    rows = page.access_rows
+
+    assert [row.radio for row in rows] == [
+        page.ui.radio_online, page.ui.radio_dist, page.ui.radio_otherdist]
+    assert all(isinstance(row, OptionRow) for row in rows)
+
+    qtbot.mouseClick(rows[2], Qt.LeftButton, pos=QPoint(rows[2].width() - 5, 5))
+
+    assert page.ui.radio_otherdist.isChecked()
+    assert not page.ui.other_indent.isHidden()

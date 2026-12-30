@@ -37,6 +37,7 @@ try:
     from pymdwizard.gui.repeating_element import RepeatingElement
     from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import add_jump_bar
+    from pymdwizard.gui.option_rows import make_option_rows
     from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -120,6 +121,14 @@ class DistInfo(WizardWidget):
         # The box for another distribution method opens when that choice is
         # selected (other_dist_toggle).
         self.ui.other_indent.hide()
+
+        # The three ways to get the data are quiet option rows: a click
+        # anywhere on a row chooses it.
+        self.access_rows = make_option_rows(self.ui.verticalLayout, [
+            (self.ui.radio_online, [self.ui.online_indent]),
+            (self.ui.radio_dist, [self.ui.dist_indent]),
+            (self.ui.radio_otherdist, [self.ui.other_indent]),
+        ])
 
         # Create a vertical container for formname and networkr list
         from PyQt5.QtWidgets import QLabel, QLineEdit, QHBoxLayout, QVBoxLayout, QWidget

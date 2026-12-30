@@ -200,6 +200,31 @@ QRadioButton[segment]:focus {
     border: 2px solid $focus;
     padding: 5px 15px;
 }
+/* Quiet option rows (gui/option_rows.py): a choice and its own widgets as one
+   row that can be clicked anywhere. No box and no fill at rest, a thin line
+   between rows, a light tint under the pointer, and the title bold when the
+   choice is made. The fields inside a row are not indented with a line. */
+QFrame[optionrow="true"] {
+    background: transparent;
+    border: none;
+    border-top: 1px solid $border;
+}
+QFrame[optionrow="true"][first="true"] {
+    border-top: none;
+}
+QFrame[optionrow="true"][hover="true"] {
+    background: $bg;
+    border-radius: 6px;
+}
+QFrame[optionrow="true"] QFrame[indent="true"] {
+    border: none;
+}
+QRadioButton[class="rowtitle"] {
+    font-weight: normal;
+}
+QRadioButton[class="rowtitle"]:checked {
+    font-weight: bold;
+}
 /* The marker after the label of a required field ("*"). */
 QLabel[class="req"] {
     color: $accent;
