@@ -232,10 +232,10 @@ QFrame[optionrow="true"][hover="true"] {
 QFrame[optionrow="true"] QFrame[indent="true"] {
     border: none;
 }
-QRadioButton[class="rowtitle"] {
-    font-weight: normal;
-}
-QRadioButton[class="rowtitle"]:checked {
+/* The title of the chosen option row. option_rows sets "chosen"; Qt ignores
+   a font weight under :checked, and a font set in code is lost when a card
+   moves to the other column. */
+QRadioButton[class="rowtitle"][chosen="true"] {
     font-weight: bold;
 }
 /* The marker after the label of a required field ("*"). */

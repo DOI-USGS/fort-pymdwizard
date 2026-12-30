@@ -36,14 +36,13 @@ choice that is not chosen is usually disabled, and a disabled widget gets no
 click, so clicking it does nothing.
 
 The look is in light.qss: QFrame[optionrow="true"], with [hover="true"] and
-[first="true"]. The radio button gets the "rowtitle" class, which is bold when
-it is checked.
+[first="true"]. The radio button gets the "rowtitle" class and a "chosen"
+property, which makes it bold while it is checked.
 """
 
 # Non-standard python libraries.
 try:
     from PyQt5.QtCore import QEvent, QObject, Qt
-    from PyQt5.QtGui import QFont
     from PyQt5.QtWidgets import QButtonGroup, QFrame, QLabel, QVBoxLayout
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -96,11 +95,13 @@ class OptionRow(QFrame):
         layout.setContentsMargins(8, 10, 8, 10)
         layout.setSpacing(8)
         radio.setProperty("class", "rowtitle")
-        # The title is bold while the choice is made. A stylesheet cannot do
-        # this (Qt ignores a font weight under :checked), so only the weight
-        # is set on the widget; family and size still follow the settings.
-        radio.toggled.connect(lambda on, button=radio: _set_bold(button, on))
-        _set_bold(radio, radio.isChecked())
+        # The title is bold while the choice is made. Qt ignores a font weight
+        # under :checked, and a font set in code is replaced by the stylesheet
+        # whenever the widget is styled again (a card moved to the other
+        # column), so a "chosen" property carries the state and the
+        # stylesheet makes the title bold.
+        radio.toggled.connect(lambda on, button=radio: _set_chosen(button, on))
+        _set_chosen(radio, radio.isChecked())
         layout.addWidget(radio)
         for widget in self.widgets:
             layout.addWidget(widget)
@@ -121,11 +122,14 @@ class OptionRow(QFrame):
             self.update()
 
 
-def _set_bold(widget, on):
-    """Sets only the weight of a widget's font; the rest is inherited."""
-    font = QFont()
-    font.setBold(on)
-    widget.setFont(font)
+def _set_chosen(widget, on):
+    """Sets the "chosen" property and styles the widget again."""
+    value = "true" if on else "false"
+    if widget.property("chosen") != value:
+        widget.setProperty("chosen", value)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
+        widget.update()
 
 
 def make_option_rows(layout, rows):

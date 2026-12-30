@@ -7,6 +7,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+from pymdwizard.gui import styles
 from pymdwizard.gui.option_rows import OptionRow, make_option_rows
 
 
@@ -138,11 +139,16 @@ def test_radio_buttons_without_a_group_stay_exclusive_in_their_rows(qtbot):
 
 
 def test_the_chosen_title_is_bold_and_keeps_the_font_size(qtbot, card):
-    _widget, rows, _parts = card
+    widget, rows, _parts = card
+    # The bold comes from the stylesheet. It is set on the card, not the
+    # application, so it does not reach other tests.
+    widget.setStyleSheet(styles.build_stylesheet())
     size = rows[1].radio.font().pointSize()
 
     rows[1].radio.setChecked(True)
 
+    assert rows[1].radio.property("chosen") == "true"
+    assert rows[0].radio.property("chosen") == "false"
     assert rows[1].radio.font().bold()
     assert not rows[0].radio.font().bold()
     assert rows[1].radio.font().pointSize() == size
