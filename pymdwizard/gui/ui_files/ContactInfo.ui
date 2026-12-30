@@ -80,12 +80,15 @@ color: rgb(50, 50, 50);
          <enum>QLayout::SetNoConstraint</enum>
         </property>
         <property name="leftMargin">
-         <number>9</number>
+         <number>0</number>
         </property>
         <item>
          <widget class="QRadioButton" name="rbtn_orgp">
           <property name="text">
            <string>Organization</string>
+          </property>
+          <property name="segment" stdset="0">
+           <string notr="true">first</string>
           </property>
          </widget>
         </item>
@@ -93,6 +96,9 @@ color: rgb(50, 50, 50);
          <widget class="QRadioButton" name="rbtn_perp">
           <property name="text">
            <string>Person</string>
+          </property>
+          <property name="segment" stdset="0">
+           <string notr="true">last</string>
           </property>
           <property name="checked">
            <bool>true</bool>

@@ -312,3 +312,20 @@ def test_the_form_can_get_narrow(qtbot):
     qtbot.addWidget(widget)
 
     assert widget.minimumSizeHint().width() < 450
+
+def test_organization_and_person_are_a_segmented_control(qtbot):
+    """They are drawn as two joined buttons, and they are still the radio
+    buttons the XML code and switch_primary read."""
+    from PyQt5.QtWidgets import QRadioButton
+
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    assert isinstance(widget.ui.rbtn_orgp, QRadioButton)
+    assert widget.ui.rbtn_orgp.property("segment") == "first"
+    assert widget.ui.rbtn_perp.property("segment") == "last"
+    assert widget.ui.horizontalLayout_17.spacing() == 0
+
+    widget.ui.rbtn_orgp.click()
+    assert widget.ui.rbtn_orgp.isChecked() and not widget.ui.rbtn_perp.isChecked()
+    assert widget.ui.primary_cell.indexOf(widget.ui.fgdc_cntorg) >= 0

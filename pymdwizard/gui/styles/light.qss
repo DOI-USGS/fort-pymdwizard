@@ -143,6 +143,42 @@ QLabel[class="legend"] {
     color: $accent;
     font-weight: bold;
 }
+/* A segmented control: two radio buttons with the "segment" property (first,
+   last) drawn as joined buttons, the chosen one filled with the accent. They
+   stay radio buttons, so arrow keys and the code that reads them work as
+   before. The circle is hidden. */
+QRadioButton[segment] {
+    background: $surface;
+    color: $text;
+    border: 1px solid $input_border;
+    padding: 6px 16px;
+    spacing: 0px;
+}
+QRadioButton[segment="first"] {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+QRadioButton[segment="last"] {
+    border-left: none;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+QRadioButton[segment]::indicator {
+    width: 0px;
+    height: 0px;
+}
+QRadioButton[segment]:hover {
+    background: $accent_soft;
+}
+QRadioButton[segment]:checked {
+    background: $accent;
+    color: $on_accent;
+    border-color: $accent;
+}
+QRadioButton[segment]:focus {
+    border: 2px solid $focus;
+    padding: 5px 15px;
+}
 /* The marker after the label of a required field ("*"). */
 QLabel[class="req"] {
     color: $accent;
