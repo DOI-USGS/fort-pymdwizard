@@ -353,6 +353,48 @@ QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled {
     color: $disabled;
     border-color: $border;
 }
+/* Scroll bars in text boxes. Fusion draws the handle in the Button color,
+   which the palette makes white, so on a white box the handle could not be
+   seen and only the empty track showed. A grey handle on a clear track,
+   with no arrow buttons; the wheel, a drag and a click on the track scroll. */
+QTextEdit QScrollBar:vertical, QPlainTextEdit QScrollBar:vertical {
+    background: transparent;
+    border: none;
+    width: 12px;
+    margin: 0px;
+}
+QTextEdit QScrollBar:horizontal, QPlainTextEdit QScrollBar:horizontal {
+    background: transparent;
+    border: none;
+    height: 12px;
+    margin: 0px;
+}
+QTextEdit QScrollBar::handle:vertical, QPlainTextEdit QScrollBar::handle:vertical {
+    background: $scroll_handle;
+    border-radius: 4px;
+    min-height: 24px;
+    margin: 2px;
+}
+QTextEdit QScrollBar::handle:horizontal, QPlainTextEdit QScrollBar::handle:horizontal {
+    background: $scroll_handle;
+    border-radius: 4px;
+    min-width: 24px;
+    margin: 2px;
+}
+QTextEdit QScrollBar::handle:hover, QPlainTextEdit QScrollBar::handle:hover {
+    background: $muted;
+}
+QTextEdit QScrollBar::add-line, QTextEdit QScrollBar::sub-line,
+QPlainTextEdit QScrollBar::add-line, QPlainTextEdit QScrollBar::sub-line {
+    width: 0px;
+    height: 0px;
+    border: none;
+    background: none;
+}
+QTextEdit QScrollBar::add-page, QTextEdit QScrollBar::sub-page,
+QPlainTextEdit QScrollBar::add-page, QPlainTextEdit QScrollBar::sub-page {
+    background: none;
+}
 
 /* Validation. The state is the "validation" property of the widget, set by
    styles.validation.set_validation; this is the only place it is styled. Its
