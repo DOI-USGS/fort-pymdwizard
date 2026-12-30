@@ -88,9 +88,6 @@ class ContactInfo(WizardWidget):
         # Connect the import button to the lookup function.
         self.ui.btn_import_contact.clicked.connect(self.find_usgs_contact)
 
-        # Store a reference to the layout that holds the person/org.
-        self.per_or_org = self.ui.fgdc_cntperp
-
         # Connect the person radio button to the primary switch.
         self.ui.rbtn_perp.toggled.connect(self.switch_primary)
 
@@ -233,40 +230,30 @@ class ContactInfo(WizardWidget):
             None
 
         Workflow:
-            Dynamically moves QLabel and QLineEdit widgets within the
-            required and optional layout containers to reflect the
-            selected primary entity.
+            Moves the label and the field of the person and of the
+            organization between the first (required) cell of the form
+            and the second one, to reflect the selected primary entity.
 
         Notes:
-            Relies on PyQt's layout insertWidget method.
+            Relies on PyQt's layout insertWidget method. Each cell is a
+            vertical layout of a label row (the label and its asterisk)
+            above the field.
         """
 
-        # If 'Person' radio button is checked, make person primary
+        # The first cell has the asterisk. Put the person there when
+        # "Person" is chosen, the organization otherwise.
         if self.ui.rbtn_perp.isChecked():
-            # Move Person label and field to required layout.
-            self.per_or_org.layout().insertWidget(0, self.ui.lbl_cntper)
-            self.ui.required_horizontal_layout.insertWidget(
-                0, self.ui.fgdc_cntper
-            )
-
-            # Move Organization label and field to optional layout.
-            self.per_or_org.layout().insertWidget(2, self.ui.lbl_cntorg)
-            self.ui.optional_horizontal_layout.insertWidget(
-                0, self.ui.fgdc_cntorg
-            )
-
-        # If "Organization" radio button is checked, make organization primary.
+            first = (self.ui.lbl_cntper, self.ui.fgdc_cntper)
+            second = (self.ui.lbl_cntorg, self.ui.fgdc_cntorg)
         else:
-            # Move Organization label and field to required layout.
-            self.per_or_org.layout().insertWidget(0, self.ui.lbl_cntorg)
-            self.ui.required_horizontal_layout.insertWidget(
-                0, self.ui.fgdc_cntorg
-            )
-            # Move Person label and field to optional layout.
-            self.per_or_org.layout().insertWidget(2, self.ui.lbl_cntper)
-            self.ui.optional_horizontal_layout.insertWidget(
-                0, self.ui.fgdc_cntper
-            )
+            first = (self.ui.lbl_cntorg, self.ui.fgdc_cntorg)
+            second = (self.ui.lbl_cntper, self.ui.fgdc_cntper)
+
+        # A widget that is added to a layout leaves the layout it was in.
+        self.ui.primary_cell_label_row.insertWidget(0, first[0])
+        self.ui.primary_cell.insertWidget(1, first[1])
+        self.ui.secondary_cell_label_row.insertWidget(0, second[0])
+        self.ui.secondary_cell.insertWidget(1, second[1])
 
     def to_xml(self):
         """

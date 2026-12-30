@@ -502,7 +502,7 @@ Controlled Vocabularies</string>
                   <property name="maximumSize">
                    <size>
                     <width>16777215</width>
-                    <height>20</height>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="toolTip">

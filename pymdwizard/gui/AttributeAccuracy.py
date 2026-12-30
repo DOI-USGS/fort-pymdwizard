@@ -89,7 +89,7 @@ class AttributeAccuracy(WizardWidget):
         self.setup_dragdrop(self)
 
         # Adjust the height of the attribute accuracy report text box.
-        self.ui.fgdc_attraccr.setFixedHeight(55)
+        self.ui.fgdc_attraccr.setFixedHeight(63)
 
     def to_xml(self):
         """

@@ -82,7 +82,7 @@ class Citeinfo(WizardWidget):  #
         # Initialize components for title widget.
         self.highlighter = Highlighter(self.ui.fgdc_title.document())
         self.ui.fgdc_title.textChanged.connect(self.remove_returns)
-        self.ui.fgdc_title.setMaximumHeight(30)
+        self.ui.fgdc_title.setMaximumHeight(42)
 
         # Override mouse move event for single-line behavior.
         self.ui.fgdc_title.mouseMoveEvent = self.mouse_move

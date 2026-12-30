@@ -2,7 +2,7 @@
 import types
 
 from lxml import etree
-from PyQt5.QtWidgets import QLabel, QLineEdit
+from PyQt5.QtWidgets import QLabel, QLineEdit, QWidget
 
 from pymdwizard.gui import ContactInfo
 
@@ -168,12 +168,12 @@ def test_cntinst_is_not_marked_required(qtbot):
     widget = ContactInfo.ContactInfo()
     qtbot.addWidget(widget)
 
-    row = widget.ui.horizontalLayout_cntinst
+    row = widget.ui.cell_cntinst_label_row
     row_widgets = [row.itemAt(i).widget() for i in range(row.count())]
-    assert not any(isinstance(w, QLabel) for w in row_widgets)
+    assert [w for w in row_widgets if w is not None] == [widget.ui.label_cntinst]
     # Same single-line box as Email Address, not a taller multi-line one.
     assert isinstance(widget.ui.fgdc_cntinst, QLineEdit)
-    assert widget.ui.label_cntinst.text() == "Contact Instructions"
+    assert widget.ui.label_cntinst.text() == "Contact instructions"
     assert "*" not in widget.ui.label_cntinst.text()
 
 
@@ -217,3 +217,98 @@ def test_cntinst_survives_in_every_place_a_contact_appears(qtbot):
     )
     meta.from_xml(metainfo)
     assert meta.to_xml().find("metc/cntinfo/cntinst").text == CNTINST_TEXT
+
+# ---------------------------------------------------------------------------
+# The form: label above field, in two columns
+# ---------------------------------------------------------------------------
+
+def _cell_of(widget, field):
+    """The cell layout (label row above the field) that holds a field."""
+    for name in ("primary_cell", "secondary_cell"):
+        cell = getattr(widget.ui, name)
+        if cell.indexOf(field) >= 0:
+            return name
+    return None
+
+
+def test_person_is_the_first_cell_when_person_is_chosen(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    widget.ui.rbtn_perp.setChecked(True)
+
+    assert _cell_of(widget, widget.ui.fgdc_cntper) == "primary_cell"
+    assert _cell_of(widget, widget.ui.fgdc_cntorg) == "secondary_cell"
+    assert widget.ui.primary_cell_label_row.indexOf(widget.ui.lbl_cntper) == 0
+    assert widget.ui.primary_cell_label_row.indexOf(widget.ui.label_3) >= 0
+
+
+def test_organization_is_the_first_cell_when_organization_is_chosen(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    widget.ui.rbtn_orgp.setChecked(True)
+
+    assert _cell_of(widget, widget.ui.fgdc_cntorg) == "primary_cell"
+    assert _cell_of(widget, widget.ui.fgdc_cntper) == "secondary_cell"
+    assert widget.ui.primary_cell_label_row.indexOf(widget.ui.lbl_cntorg) == 0
+    assert widget.ui.secondary_cell_label_row.indexOf(widget.ui.lbl_cntper) == 0
+
+
+def test_switching_back_and_forth_keeps_one_field_in_each_cell(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    for _ in range(3):
+        widget.ui.rbtn_orgp.setChecked(True)
+        widget.ui.rbtn_perp.setChecked(True)
+
+    for cell in (widget.ui.primary_cell, widget.ui.secondary_cell):
+        fields = [cell.itemAt(i).widget() for i in range(cell.count())
+                  if cell.itemAt(i).widget() is not None]
+        assert len(fields) == 1
+
+
+def test_every_label_belongs_to_its_field(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+    pairs = {
+        "lbl_cntper": "fgdc_cntper", "lbl_cntorg": "fgdc_cntorg",
+        "label_5": "fgdc_cntpos", "label_8": "fgdc_cntvoice",
+        "label_9": "fgdc_cntfax", "label_18": "fgdc_cntemail",
+        "label_cntinst": "fgdc_cntinst", "label_19": "fgdc_address",
+        "label_21": "fgdc_address2", "label_22": "fgdc_address3",
+        "label_23": "fgdc_city", "label_27": "fgdc_state",
+        "label_30": "fgdc_postal", "label_31": "fgdc_country",
+        "label_33": "fgdc_addrtype",
+    }
+    for label, field in pairs.items():
+        assert getattr(widget.ui, label).buddy() is getattr(widget.ui, field), label
+
+
+def test_required_markers_are_styled_as_required(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+    stars = ["label_3", "label_7", "label_20", "label_24", "label_28", "label_29", "label_34"]
+    for name in stars:
+        label = getattr(widget.ui, name)
+        assert label.text() == "*", name
+        assert label.property("class") == "req", name
+
+
+def test_the_containers_the_xml_code_looks_up_are_still_there(qtbot):
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    assert widget.findChild(QWidget, "fgdc_cntperp") is not None
+    assert widget.findChild(QWidget, "fgdc_cntaddr") is not None
+    assert widget.ui.fgdc_cntperp.isAncestorOf(widget.ui.fgdc_cntper)
+    assert widget.ui.fgdc_cntaddr.isAncestorOf(widget.ui.fgdc_postal)
+
+
+def test_the_form_can_get_narrow(qtbot):
+    """It had a minimum of 562 px, which made cards too wide."""
+    widget = ContactInfo.ContactInfo()
+    qtbot.addWidget(widget)
+
+    assert widget.minimumSizeHint().width() < 450

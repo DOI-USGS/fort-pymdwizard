@@ -262,7 +262,7 @@ class DefaultWidget(QWidget):
         self.added_line = QPlainTextEdit()
 
         # Set max height to emulate a single QLineEdit.
-        max_line_height = self.added_line.fontMetrics().height() + 10
+        max_line_height = self.added_line.fontMetrics().height() + 20
         self.added_line.setMaximumHeight(max_line_height)
 
         # Disable vertical scrolling to enforce single-line behavior.

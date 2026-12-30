@@ -31,7 +31,7 @@ class Ui_Form(object):
         sizePolicy.setHeightForWidth(self.fgdc_themekt.sizePolicy().hasHeightForWidth())
         self.fgdc_themekt.setSizePolicy(sizePolicy)
         self.fgdc_themekt.setMinimumSize(QtCore.QSize(125, 0))
-        self.fgdc_themekt.setMaximumSize(QtCore.QSize(16777215, 20))
+        self.fgdc_themekt.setMaximumSize(QtCore.QSize(16777215, 16777215))
         self.fgdc_themekt.setText("")
         self.fgdc_themekt.setPlaceholderText("")
         self.fgdc_themekt.setObjectName("fgdc_themekt")

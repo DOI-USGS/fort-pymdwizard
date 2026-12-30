@@ -80,6 +80,59 @@ QLabel[class="italic"] {
 QLabel[class="bold"] {
     font-weight: bold;
 }
+/* Secondary text: the help under a field or a card title. */
+QLabel[class="muted"] {
+    color: $muted;
+}
+/* A radio button that names a choice, with its own fields indented below it. */
+QRadioButton[class="bold"] {
+    font-weight: bold;
+}
+/* The fields that belong to a choice, drawn with a line along their left edge. */
+QFrame[indent="true"] {
+    background: transparent;
+    border: none;
+    border-left: 2px solid $border;
+}
+/* An action that sits in the text of a card: a link, not a button. */
+QPushButton[class="link"] {
+    background: transparent;
+    border: none;
+    color: $accent;
+    text-decoration: underline;
+    padding: 4px 2px;
+}
+QPushButton[class="link"]:hover {
+    color: $accent_hover;
+}
+QPushButton[class="link"]:focus {
+    border: 2px solid $focus;
+    border-radius: 4px;
+    padding: 2px 0px;
+}
+/* A drop-down has the border and padding of a text field, so it is as tall
+   (about 30 px) and looks the same. The drop-down area itself is not styled
+   (see the note on validation below), so the arrow stays. */
+QComboBox {
+    background: $surface;
+    border: 1px solid $input_border;
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+QComboBox:focus {
+    border: 2px solid $focus;
+    padding: 4px 7px;
+}
+QComboBox:disabled {
+    background: $bg;
+    color: $disabled;
+    border-color: $border;
+}
+/* The marker after the label of a required field ("*"). */
+QLabel[class="req"] {
+    color: $accent;
+    font-weight: bold;
+}
 .QFrame {
     color: rgba(90, 90, 90, 225);
     border: 1px solid gray;
@@ -123,14 +176,14 @@ QGroupBox[card="true"] {
     background: $surface;
     border: 1px solid $border;
     border-radius: 10px;
-    padding: 38px 14px 14px 14px;
+    padding: 54px 18px 18px 18px;
     color: $text;
 }
 QGroupBox[card="true"]::title {
     subcontrol-origin: padding;
     subcontrol-position: top left;
-    left: 14px;
-    top: 10px;
+    left: 18px;
+    top: 16px;
     padding: 0;
 }
 QGroupBox[card="true"] QGroupBox {
@@ -171,18 +224,19 @@ QToolButton[class="jump"]:focus {
    is about 2.2:1 against white, below the 3:1 needed for a control edge, so
    the border is drawn here. A stylesheet border replaces Fusion's own focus
    ring, so the focus state is drawn here too. The focus border is 1 px wider
-   and the padding 1 px smaller, so the field keeps its size. */
+   and the padding 1 px smaller, so the field keeps its size. The padding
+   makes a field about 30 px high, so the text has room. */
 QLineEdit, QTextEdit, QPlainTextEdit {
     background: $surface;
     border: 1px solid $input_border;
     border-radius: 4px;
-    padding: 1px 3px;
+    padding: 5px 8px;
     selection-background-color: $accent;
     selection-color: $on_accent;
 }
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
     border: 2px solid $focus;
-    padding: 0px 2px;
+    padding: 4px 7px;
 }
 QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled {
     background: $bg;
@@ -198,7 +252,7 @@ QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled {
 
    A text field keeps its size in every state: a wider left edge takes the
    place of the same amount of padding (the resting field has a 1 px border
-   and 3 px of padding on the left, and 1 px of padding above and below).
+   and 8 px of padding on the left, and 5 px of padding above and below).
    A field with the focus keeps the accent bar and shows the focus color on
    its other edges. The rules for a widget type come after the general rule,
    so they win where both set a property. */
@@ -217,21 +271,21 @@ QPlainTextEdit[validation="error"] {
     background: $error_bg;
     border: 1px solid $error;
     border-left: 4px solid $error;
-    padding: 1px 3px 1px 0px;
+    padding: 5px 8px 5px 5px;
 }
 QLineEdit[validation="warning"], QTextEdit[validation="warning"],
 QPlainTextEdit[validation="warning"] {
     background: $warning_bg;
     border: 1px solid $warning;
     border-left: 4px solid $warning;
-    padding: 1px 3px 1px 0px;
+    padding: 5px 8px 5px 5px;
 }
 QLineEdit[validation="active-error"], QTextEdit[validation="active-error"],
 QPlainTextEdit[validation="active-error"] {
     background: $error_bg_active;
     border: 2px solid $error;
     border-left: 4px solid $error;
-    padding: 0px 2px 0px 0px;
+    padding: 4px 7px 4px 5px;
 }
 QLineEdit[validation="error"]:focus, QTextEdit[validation="error"]:focus,
 QPlainTextEdit[validation="error"]:focus,
@@ -240,13 +294,13 @@ QTextEdit[validation="active-error"]:focus,
 QPlainTextEdit[validation="active-error"]:focus {
     border: 2px solid $focus;
     border-left: 4px solid $error;
-    padding: 0px 2px 0px 0px;
+    padding: 4px 7px 4px 5px;
 }
 QLineEdit[validation="warning"]:focus, QTextEdit[validation="warning"]:focus,
 QPlainTextEdit[validation="warning"]:focus {
     border: 2px solid $focus;
     border-left: 4px solid $warning;
-    padding: 0px 2px 0px 0px;
+    padding: 4px 7px 4px 5px;
 }
 
 /* A combo box with a state is drawn by the stylesheet. Its drop-down area is

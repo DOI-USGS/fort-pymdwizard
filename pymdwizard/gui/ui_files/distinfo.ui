@@ -72,7 +72,7 @@
          <string>Required</string>
         </property>
         <property name="text">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic; color:#55aaff;&quot;&gt;Provide information about access to the data, the data distribution format, and the data distributor.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-style:italic; color:#55aaff;"&gt;Provide information about access to the data, the data distribution format, and the data distributor.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="textFormat">
          <enum>Qt::RichText</enum>
@@ -176,7 +176,7 @@
               <string>Required</string>
              </property>
              <property name="text">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:15pt; color:#55aaff;&quot;&gt;*&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:15pt; color:#55aaff;"&gt;*&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="textFormat">
               <enum>Qt::RichText</enum>
@@ -220,7 +220,7 @@
               <string>Required</string>
              </property>
              <property name="text">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic; color:#55aaff;&quot;&gt;= Required&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-style:italic; color:#55aaff;"&gt;= Required&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="textFormat">
               <enum>Qt::RichText</enum>
@@ -248,133 +248,6 @@
     </widget>
    </item>
    <item>
-    <layout class="QVBoxLayout" name="verticalLayout_2">
-     <item>
-      <widget class="QRadioButton" name="radio_distno">
-       <property name="text">
-        <string>Dataset is for internal use only and will NOT be shared or distributed. The metadata record does not need distribution information.</string>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <layout class="QHBoxLayout" name="horizontalLayout_9">
-       <property name="sizeConstraint">
-        <enum>QLayout::SetMaximumSize</enum>
-       </property>
-       <item>
-        <widget class="Line" name="line">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>100</height>
-          </size>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Raised</enum>
-         </property>
-         <property name="lineWidth">
-          <number>3</number>
-         </property>
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_10">
-         <item>
-          <spacer name="horizontalSpacer_2">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Fixed</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QLabel" name="label">
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>100</height>
-            </size>
-           </property>
-           <property name="text">
-            <string>OR</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_7">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Fixed</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="Line" name="line_2">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>100</height>
-          </size>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Raised</enum>
-         </property>
-         <property name="lineWidth">
-          <number>3</number>
-         </property>
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item>
-      <widget class="QRadioButton" name="radio_distyes">
-       <property name="text">
-        <string>Details on how to acquire/access the data are described below.</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
     <widget class="QScrollArea" name="scrollArea">
      <property name="font">
       <font>
@@ -398,29 +271,29 @@
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <property name="spacing">
-        <number>0</number>
+        <number>18</number>
        </property>
        <property name="leftMargin">
-        <number>0</number>
+        <number>12</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>12</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>12</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>12</number>
        </property>
        <item>
-        <widget class="QWidget" name="widget_distinfo" native="true">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>0</height>
-          </size>
+        <widget class="QGroupBox" name="group_shared">
+         <property name="title">
+          <string>Will this dataset be shared?</string>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <layout class="QVBoxLayout" name="verticalLayout_shared">
+          <property name="spacing">
+           <number>8</number>
+          </property>
           <property name="leftMargin">
            <number>0</number>
           </property>
@@ -434,10 +307,91 @@
            <number>0</number>
           </property>
           <item>
-           <widget class="QWidget" name="two_column" native="true">
-            <layout class="QHBoxLayout" name="horizontalLayout_4">
+           <widget class="QRadioButton" name="radio_distyes">
+            <property name="text">
+             <string>Yes. Details on how to get the data are described below.</string>
+            </property>
+            <property name="class" stdset="0">
+             <string notr="true">bold</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radio_distno">
+            <property name="text">
+             <string>No. Internal use only.</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+            <property name="class" stdset="0">
+             <string notr="true">bold</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="no_note_indent">
+            <property name="indent" stdset="0">
+             <string notr="true">true</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_no_note">
+             <property name="leftMargin">
+              <number>18</number>
+             </property>
+             <property name="topMargin">
+              <number>2</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>2</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="label_no_note">
+               <property name="text">
+                <string>The metadata record does not need distribution information.</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">muted</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QWidget" name="widget_distinfo" native="true">
+         <layout class="QVBoxLayout" name="verticalLayout_cards">
+          <property name="spacing">
+           <number>18</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QGroupBox" name="fgdc_distrib">
+            <property name="title">
+             <string>Distributor</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_4">
              <property name="spacing">
-              <number>3</number>
+              <number>10</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -452,418 +406,297 @@
               <number>0</number>
              </property>
              <item>
-              <widget class="QWidget" name="two_column_left" native="true">
-               <layout class="QVBoxLayout" name="verticalLayout_5">
-                <property name="spacing">
-                 <number>1</number>
-                </property>
+              <widget class="QLabel" name="label_2">
+               <property name="text">
+                <string>The person or organization responsible for distributing the data.</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">muted</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_8">
+               <property name="leftMargin">
+                <number>0</number>
+               </property>
+               <property name="topMargin">
+                <number>0</number>
+               </property>
+               <property name="rightMargin">
+                <number>0</number>
+               </property>
+               <property name="bottomMargin">
+                <number>0</number>
+               </property>
+               <item>
+                <spacer name="spacer_sb">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QPushButton" name="button_use_sb">
+                 <property name="text">
+                  <string>Fill in USGS ScienceBase details</string>
+                 </property>
+                 <property name="toolTip">
+                  <string>Use this when the dataset is distributed on the USGS ScienceBase system.</string>
+                 </property>
+                 <property name="class" stdset="0">
+                  <string notr="true">link</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="groupBox_3">
+            <property name="title">
+             <string>How can others get the data?</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QRadioButton" name="radio_online">
+               <property name="text">
+                <string>Available online</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="online_indent">
+               <property name="indent" stdset="0">
+                <string notr="true">true</string>
+               </property>
+               <layout class="QHBoxLayout" name="horizontalLayout_6">
                 <property name="leftMargin">
-                 <number>1</number>
+                 <number>18</number>
                 </property>
                 <property name="topMargin">
-                 <number>1</number>
+                 <number>4</number>
                 </property>
                 <property name="rightMargin">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>1</number>
+                 <number>4</number>
+                </property>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QRadioButton" name="radio_dist">
+               <property name="text">
+                <string>Not available online</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="dist_indent">
+               <property name="indent" stdset="0">
+                <string notr="true">true</string>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_dist">
+                <property name="leftMargin">
+                 <number>18</number>
+                </property>
+                <property name="topMargin">
+                 <number>2</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>2</number>
                 </property>
                 <item>
-                 <widget class="QGroupBox" name="fgdc_distrib">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
+                 <widget class="QLabel" name="label_dist_note">
+                  <property name="text">
+                   <string>Interested parties should contact the distributor for details on acquiring the data. Fill in the distributor information.</string>
                   </property>
-                  <property name="title">
-                   <string>Distribution Contact</string>
+                  <property name="class" stdset="0">
+                   <string notr="true">muted</string>
                   </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_4">
-                   <item>
-                    <widget class="QLabel" name="label_2">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                     <property name="class" stdset="0">
-                      <string notr="true">italic</string>
-                     </property>
-                     <property name="text">
-                      <string>Contact information for the person or organization responsible for the distribution of the data.</string>
-                     </property>
-                     <property name="wordWrap">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QFrame" name="frame">
-                     <property name="sizePolicy">
-                      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                       <horstretch>0</horstretch>
-                       <verstretch>0</verstretch>
-                      </sizepolicy>
-                     </property>
-                     <property name="styleSheet">
-                      <string notr="true">QFrame#frame{ 
-font-weight: bold;
-border: 1px solid black;
-border-radius: 3px;
-background: QLinearGradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 #eef, stop: 1 #ccf);
-}
-</string>
-                     </property>
-                     <property name="frameShape">
-                      <enum>QFrame::StyledPanel</enum>
-                     </property>
-                     <property name="frameShadow">
-                      <enum>QFrame::Raised</enum>
-                     </property>
-                     <layout class="QHBoxLayout" name="horizontalLayout_8">
-                      <property name="spacing">
-                       <number>0</number>
-                      </property>
-                      <property name="leftMargin">
-                       <number>0</number>
-                      </property>
-                      <property name="topMargin">
-                       <number>0</number>
-                      </property>
-                      <property name="rightMargin">
-                       <number>0</number>
-                      </property>
-                      <property name="bottomMargin">
-                       <number>0</number>
-                      </property>
-                      <item>
-                       <layout class="QVBoxLayout" name="verticalLayout_11">
-                        <property name="leftMargin">
-                         <number>9</number>
-                        </property>
-                        <property name="topMargin">
-                         <number>9</number>
-                        </property>
-                        <property name="rightMargin">
-                         <number>9</number>
-                        </property>
-                        <property name="bottomMargin">
-                         <number>9</number>
-                        </property>
-                        <item>
-                         <layout class="QHBoxLayout" name="horizontalLayout_5">
-                          <property name="spacing">
-                           <number>0</number>
-                          </property>
-                          <property name="leftMargin">
-                           <number>6</number>
-                          </property>
-                          <item>
-                           <widget class="QLabel" name="label_6">
-                            <property name="sizePolicy">
-                             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                              <horstretch>0</horstretch>
-                              <verstretch>0</verstretch>
-                             </sizepolicy>
-                            </property>
-                            <property name="minimumSize">
-                             <size>
-                              <width>0</width>
-                              <height>20</height>
-                             </size>
-                            </property>
-                            <property name="class" stdset="0">
-                             <string notr="true">italic</string>
-                            </property>
-                            <property name="text">
-                             <string>Will this dataset be distributed on the USGS ScienceBase System?</string>
-                            </property>
-                            <property name="wordWrap">
-                             <bool>true</bool>
-                            </property>
-                           </widget>
-                          </item>
-                          <item>
-                           <spacer name="horizontalSpacer_4">
-                            <property name="orientation">
-                             <enum>Qt::Horizontal</enum>
-                            </property>
-                            <property name="sizeHint" stdset="0">
-                             <size>
-                              <width>0</width>
-                              <height>20</height>
-                             </size>
-                            </property>
-                           </spacer>
-                          </item>
-                          <item>
-                           <widget class="QPushButton" name="button_use_sb">
-                            <property name="minimumSize">
-                             <size>
-                              <width>150</width>
-                              <height>0</height>
-                             </size>
-                            </property>
-                            <property name="text">
-                             <string>Add ScienceBase Info</string>
-                            </property>
-                           </widget>
-                          </item>
-                         </layout>
-                        </item>
-                       </layout>
-                      </item>
-                     </layout>
-                    </widget>
-                   </item>
-                  </layout>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
                  </widget>
-                </item>
-                <item>
-                 <spacer name="verticalSpacer">
-                  <property name="orientation">
-                   <enum>Qt::Vertical</enum>
-                  </property>
-                  <property name="sizeType">
-                   <enum>QSizePolicy::Expanding</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>20</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                 </spacer>
                 </item>
                </layout>
               </widget>
              </item>
              <item>
-              <widget class="QWidget" name="two_column_right" native="true">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
+              <widget class="QRadioButton" name="radio_otherdist">
+               <property name="text">
+                <string>Another distribution method</string>
                </property>
-               <layout class="QVBoxLayout" name="verticalLayout_6">
-                <property name="spacing">
-                 <number>1</number>
-                </property>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="other_indent">
+               <property name="indent" stdset="0">
+                <string notr="true">true</string>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_other">
                 <property name="leftMargin">
-                 <number>1</number>
+                 <number>18</number>
                 </property>
                 <property name="topMargin">
-                 <number>1</number>
+                 <number>4</number>
                 </property>
                 <property name="rightMargin">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="bottomMargin">
-                 <number>1</number>
+                 <number>4</number>
                 </property>
                 <item>
-                 <widget class="QGroupBox" name="groupBox_3">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
+                 <widget class="QPlainTextEdit" name="fgdc_custom">
+                  <property name="enabled">
+                   <bool>false</bool>
                   </property>
-                  <property name="title">
-                   <string>How Can Others Access the Data?</string>
-                  </property>
-                  <layout class="QVBoxLayout" name="verticalLayout">
-                   <item>
-                    <widget class="QRadioButton" name="radio_online">
-                     <property name="text">
-                      <string>The dataset is available online.</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <layout class="QHBoxLayout" name="horizontalLayout_7">
-                     <item>
-                      <spacer name="horizontalSpacer_8">
-                       <property name="orientation">
-                        <enum>Qt::Horizontal</enum>
-                       </property>
-                       <property name="sizeType">
-                        <enum>QSizePolicy::Fixed</enum>
-                       </property>
-                       <property name="sizeHint" stdset="0">
-                        <size>
-                         <width>20</width>
-                         <height>20</height>
-                        </size>
-                       </property>
-                      </spacer>
-                     </item>
-                     <item>
-                      <!-- Empty on purpose: distinfo.py adds the Data Format
-                           field and the repeating URL (networkr) list here. -->
-                      <layout class="QHBoxLayout" name="horizontalLayout_6"/>
-                     </item>
-                    </layout>
-                   </item>
-                   <item>
-                    <widget class="QRadioButton" name="radio_dist">
-                     <property name="text">
-                      <string>The dataset is not available online. Interested parties should contact the distributor for details on 
-acquiring the data. (Provide 'Distributor Contact' information.)</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QRadioButton" name="radio_otherdist">
-                     <property name="text">
-                      <string>Other distribution method (describe below).</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPlainTextEdit" name="fgdc_custom">
-                     <property name="enabled">
-                      <bool>false</bool>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>16777215</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QGroupBox" name="groupBox">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
+                  <property name="placeholderText">
+                   <string>Describe the distribution method.</string>
                   </property>
                   <property name="maximumSize">
                    <size>
                     <width>16777215</width>
-                    <height>16777215</height>
+                    <height>110</height>
                    </size>
                   </property>
-                  <property name="title">
-                   <string>Distribution Liability</string>
-                  </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_8">
-                   <item>
-                    <widget class="QLabel" name="label_10">
-                     <property name="sizePolicy">
-                      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                       <horstretch>0</horstretch>
-                       <verstretch>0</verstretch>
-                      </sizepolicy>
-                     </property>
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                     <property name="class" stdset="0">
-                      <string notr="true">italic</string>
-                     </property>
-                     <property name="text">
-                      <string>List any distribution disclaimers or limitations of liability.</string>
-                     </property>
-                     <property name="wordWrap">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="GrowingTextEdit" name="fgdc_distliab">
-                     <property name="sizePolicy">
-                      <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
-                       <horstretch>0</horstretch>
-                       <verstretch>0</verstretch>
-                      </sizepolicy>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
                  </widget>
-                </item>
-                <item>
-                 <widget class="QGroupBox" name="group_datafees">
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="title">
-                   <string>Data Fees</string>
-                  </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_9">
-                   <item>
-                    <widget class="QLabel" name="label_12">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                     <property name="class" stdset="0">
-                      <string notr="true">italic</string>
-                     </property>
-                     <property name="text">
-                      <string>Describe any fees associated with this data.</string>
-                     </property>
-                     <property name="wordWrap">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPlainTextEdit" name="fgdc_fees">
-                     <property name="enabled">
-                      <bool>false</bool>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>16777215</width>
-                       <height>50</height>
-                      </size>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="verticalSpacer_2">
-                  <property name="orientation">
-                   <enum>Qt::Vertical</enum>
-                  </property>
-                  <property name="sizeType">
-                   <enum>QSizePolicy::Expanding</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>20</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                 </spacer>
                 </item>
                </layout>
-               <zorder>groupBox_3</zorder>
-               <zorder>groupBox</zorder>
-               <zorder>group_datafees</zorder>
-               <zorder>verticalSpacer_2</zorder>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="group_terms">
+            <property name="title">
+             <string>Liability and fees</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_terms">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="lbl_distliab">
+               <property name="text">
+                <string>Distribution liability</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
+               </property>
+               <property name="buddy">
+                <cstring>fgdc_distliab</cstring>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_10">
+               <property name="text">
+                <string>List any distribution disclaimers or limitations of liability.</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">muted</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="GrowingTextEdit" name="fgdc_distliab">
+                     </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="lbl_fees">
+               <property name="text">
+                <string>Data fees</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">bold</string>
+               </property>
+               <property name="buddy">
+                <cstring>fgdc_fees</cstring>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_12">
+               <property name="text">
+                <string>Describe any fees associated with this data.</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">muted</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPlainTextEdit" name="fgdc_fees">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>70</height>
+                </size>
+               </property>
               </widget>
              </item>
             </layout>
@@ -871,6 +704,19 @@ acquiring the data. (Provide 'Distributor Contact' information.)</string>
           </item>
          </layout>
         </widget>
+       </item>
+       <item>
+        <spacer name="spacer_page">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>

@@ -1158,3 +1158,27 @@ def test_the_other_jump_buttons_are_plain(jump_look):
 def test_jump_buttons_follow_the_font_size_setting(jump_look):
     assert jump_look["resting_size"] == platform_font_pt(styles.DEFAULT_FONT_SIZE)
 
+# ---------------------------------------------------------------------------
+# Field size and card spacing (the redesign)
+# ---------------------------------------------------------------------------
+
+def test_a_field_has_room_above_and_below_its_text(isolated_settings):
+    sheet = styles.build_stylesheet()
+
+    assert "padding: 5px 8px;" in sheet
+    # the focus border is 1 px wider and the padding 1 px smaller
+    assert "padding: 4px 7px;" in sheet
+
+
+def test_a_card_title_has_room_before_the_first_line(isolated_settings):
+    sheet = styles.build_stylesheet()
+
+    assert "padding: 54px 18px 18px 18px;" in sheet
+
+
+def test_the_link_style_is_in_the_stylesheet(isolated_settings):
+    sheet = styles.build_stylesheet()
+
+    assert 'QPushButton[class="link"]' in sheet
+    assert 'QLabel[class="muted"]' in sheet
+    assert 'QFrame[indent="true"]' in sheet

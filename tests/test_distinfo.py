@@ -7,7 +7,7 @@ from pymdwizard.gui.card_columns import CardColumns
 from pymdwizard.gui.jump_bar import JumpBar
 from pymdwizard.gui.styles import cards
 
-CARD_LABELS = ["Distribution Contact", "Access to the Data", "Liability", "Data Fees"]
+CARD_LABELS = ["Distributor", "How others get the data", "Liability and fees"]
 
 
 @pytest.fixture
@@ -58,3 +58,103 @@ def test_the_jump_bar_is_above_the_scroll_area(page):
         bar.mapTo(page, QPoint(0, bar.height())).y()
         <= scroll.mapTo(page, QPoint(0, 0)).y()
     )
+
+# ---------------------------------------------------------------------------
+# The redesigned page
+# ---------------------------------------------------------------------------
+
+def test_the_sharing_card_is_above_the_columns_and_not_one_of_them(page):
+    shared = page.ui.group_shared
+
+    assert cards.is_card(shared)
+    assert shared not in page.card_columns.cards
+    assert not page.card_columns.isAncestorOf(shared)
+    assert shared.isAncestorOf(page.ui.radio_distyes)
+    assert shared.isAncestorOf(page.ui.radio_distno)
+
+
+def test_the_distributor_is_on_the_left_and_the_rest_on_the_right(page):
+    page.card_columns.set_columns(2)
+
+    assert page.card_columns.cards_in_column(0) == [page.ui.fgdc_distrib]
+    assert page.card_columns.cards_in_column(1) == [page.ui.groupBox_3, page.ui.group_terms]
+
+
+def test_liability_and_fees_are_in_one_card(page):
+    terms = page.ui.group_terms
+
+    assert terms.title() == "Liability and fees"
+    assert terms.isAncestorOf(page.ui.fgdc_distliab)
+    assert terms.isAncestorOf(page.ui.fgdc_fees)
+    assert not hasattr(page.ui, "group_datafees")
+
+
+def test_each_way_to_get_the_data_is_a_radio_with_its_fields_indented(page):
+    access = page.ui.groupBox_3
+
+    for name in ("radio_online", "radio_dist", "radio_otherdist"):
+        assert access.isAncestorOf(getattr(page.ui, name))
+    assert page.ui.online_indent.isAncestorOf(page.networkr_list)
+    assert page.ui.online_indent.isAncestorOf(page.fgdc_formname)
+    assert page.ui.other_indent.isAncestorOf(page.ui.fgdc_custom)
+
+
+def test_sciencebase_is_a_link_style_action_in_the_distributor_card(page):
+    button = page.ui.button_use_sb
+
+    assert page.ui.fgdc_distrib.isAncestorOf(button)
+    assert button.property("class") == "link"
+    assert button.toolTip()
+
+
+def test_choosing_to_share_shows_the_cards_and_their_jump_bar_entries(qtbot, page):
+    assert page.ui.widget_distinfo.isHidden()
+
+    page.ui.radio_distyes.setChecked(True)
+
+    assert not page.ui.widget_distinfo.isHidden()
+    assert all(not button.isHidden() for button in page.jump_bar.buttons)
+
+    page.ui.radio_distno.setChecked(True)
+
+    assert page.ui.widget_distinfo.isHidden()
+    assert all(button.isHidden() for button in page.jump_bar.buttons)
+
+
+def test_the_page_still_round_trips_through_xml(page):
+    from lxml import etree
+
+    record = etree.parse("tests/data/USGS_ASC_PolarBears_FGDC.xml")
+    xml = record.xpath("distinfo")
+    if not xml:
+        pytest.skip("the record has no distribution information")
+    page.from_xml(xml[0])
+
+    node = page.to_xml()
+
+    assert node.xpath("distrib/cntinfo") or node.xpath("distrib")
+
+def test_the_box_for_another_method_opens_only_when_that_choice_is_selected(page):
+    page.ui.radio_distyes.setChecked(True)
+
+    assert page.ui.other_indent.isHidden()
+
+    page.ui.radio_otherdist.setChecked(True)
+
+    assert not page.ui.other_indent.isHidden()
+    assert page.ui.fgdc_custom.isEnabled()
+
+    page.ui.radio_online.setChecked(True)
+
+    assert page.ui.other_indent.isHidden()
+
+
+def test_text_typed_in_the_other_method_box_survives_closing_it(page):
+    page.ui.radio_distyes.setChecked(True)
+    page.ui.radio_otherdist.setChecked(True)
+    page.ui.fgdc_custom.setPlainText("By courier.")
+
+    page.ui.radio_online.setChecked(True)
+    page.ui.radio_otherdist.setChecked(True)
+
+    assert page.ui.fgdc_custom.toPlainText() == "By courier."

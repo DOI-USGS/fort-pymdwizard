@@ -117,6 +117,10 @@ class DistInfo(WizardWidget):
         # Hide the main distribution section by default.
         self.ui.widget_distinfo.hide()
 
+        # The box for another distribution method opens when that choice is
+        # selected (other_dist_toggle).
+        self.ui.other_indent.hide()
+
         # Create a vertical container for formname and networkr list
         from PyQt5.QtWidgets import QLabel, QLineEdit, QHBoxLayout, QVBoxLayout, QWidget
         online_container = QWidget()
@@ -125,22 +129,30 @@ class DistInfo(WizardWidget):
 
         # Add formname input field
         self.formname_widget = QWidget()
-        formname_layout = QHBoxLayout(self.formname_widget)
+        formname_layout = QVBoxLayout(self.formname_widget)
         formname_layout.setContentsMargins(0, 0, 0, 0)
-        formname_label = QLabel("Data Format:")
+        formname_layout.setSpacing(4)
+        formname_label = QLabel("Data format")
+        formname_label.setProperty("class", "bold")
         self.fgdc_formname = QLineEdit()
         self.fgdc_formname.setEnabled(False)
         self.fgdc_formname.setObjectName("fgdc_formname")
+        formname_label.setBuddy(self.fgdc_formname)
         formname_layout.addWidget(formname_label)
         formname_layout.addWidget(self.fgdc_formname)
         online_vlayout.addWidget(self.formname_widget)
 
         # Initialize the RepeatingElement for distribution URLs (networkr).
+        # The URL list gets a label above it like every other field; its own
+        # row then holds only the add and remove buttons, and each URL field
+        # has no label of its own beside it.
+        networkr_label = QLabel("URL of the website or GIS service")
+        networkr_label.setProperty("class", "bold")
+        online_vlayout.addWidget(networkr_label)
         self.networkr_list = RepeatingElement(
-            add_text="Add URL",
+            add_text="Add another URL",
             remove_text="Remove last",
-            italic_text="URL(s) of website or GIS service",
-            widget_kwargs={"label": "URL", "line_name": "fgdc_networkr"},
+            widget_kwargs={"label": "", "line_name": "fgdc_networkr"},
         )
         self.networkr_list.add_another()
         online_vlayout.addWidget(self.networkr_list)
@@ -148,24 +160,28 @@ class DistInfo(WizardWidget):
         # Add the container to the layout.
         self.ui.horizontalLayout_6.addWidget(online_container)
 
-        # The group boxes are the cards, in page order: in one column on a
-        # narrow window and two columns on a wide one. They move out of the
-        # fixed two-column block of the .ui file, which is then removed.
+        # The three cards of the distribution details, in the order they have
+        # had: the distributor on the left on a wide window, the ways to get
+        # the data and the liability and fees on the right. They are in one
+        # column on a narrow window. The "Will this dataset be shared?" card
+        # stays above them, always visible, and is not part of the columns.
         self.card_entries = [
-            ("Distribution Contact", self.ui.fgdc_distrib),
-            ("Access to the Data", self.ui.groupBox_3),
-            ("Liability", self.ui.groupBox),
-            ("Data Fees", self.ui.group_datafees),
+            ("Distributor", self.ui.fgdc_distrib),
+            ("How others get the data", self.ui.groupBox_3),
+            ("Liability and fees", self.ui.group_terms),
         ]
+        cards.set_cards([self.ui.group_shared])
         cards.set_cards([card for _label, card in self.card_entries])
         self.card_columns = CardColumns(
             [card for _label, card in self.card_entries],
             parent=self.ui.widget_distinfo,
         )
-        page = self.ui.widget_distinfo.layout()
-        page.setContentsMargins(*PAGE_MARGINS)
-        page.replaceWidget(self.ui.two_column, self.card_columns)
-        self.ui.two_column.deleteLater()
+        cards_layout = self.ui.widget_distinfo.layout()
+        cards_layout.setContentsMargins(0, 0, 0, 0)
+        while cards_layout.count():
+            cards_layout.takeAt(0)      # the cards stay alive, children of the widget
+        cards_layout.addWidget(self.card_columns)
+        self.ui.verticalLayout_3.setContentsMargins(*PAGE_MARGINS)
         self.jump_bar = add_jump_bar(
             self.ui.verticalLayout_10, self.ui.scrollArea,
             self.card_entries, parent=self, margins=PAGE_MARGINS,
@@ -247,6 +263,7 @@ class DistInfo(WizardWidget):
             None
         """
 
+        self.ui.other_indent.setVisible(b)
         if b:
             self.ui.fgdc_custom.setEnabled(True)
             self.ui.fgdc_fees.setEnabled(False)
@@ -301,6 +318,8 @@ class DistInfo(WizardWidget):
             self.ui.widget_distinfo.show()
         else:
             self.ui.widget_distinfo.hide()
+        # The jump bar lists only the cards that are shown.
+        self.jump_bar.refresh()
 
     def pull_datasetcontact(self):
         """
