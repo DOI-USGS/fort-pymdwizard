@@ -23,6 +23,8 @@ try:
                                  QLayout, QToolButton, QWidgetItem)
     from PyQt5 import QtCore
     from PyQt5.QtCore import QPoint, QRect, QSize, Qt
+    from PyQt5.QtGui import QColor
+    from PyQt5.QtWidgets import QStyle, QTabBar
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -38,6 +40,8 @@ except ImportError as err:
 
 # Narrowest width, in pixels, that the description may get beside the buttons.
 LABEL_MIN_WIDTH = 120
+# Space, in pixels, between a tab's title and its "x" (tab style).
+TAB_X_GAP = 10
 
 
 def _row_layout(widget):
@@ -515,9 +519,16 @@ class RepeatingElement(QWidget):
         add_another=None,
         parent=None,
         link_style=False,
+        tab_style=False,
     ):
         """
         Initialize the RepeatingElement container.
+
+        link_style (bool): Vertical lists only. The add action is a link
+            under the rows and each row has a "×".
+        tab_style (bool): Tabs only. There are no add and remove buttons: a
+            "+" tab after the last tab adds one, and the chosen tab has a "×"
+            that removes it.
         """
 
         # Call the base class constructor.
@@ -533,6 +544,8 @@ class RepeatingElement(QWidget):
         # Link style (vertical lists only): the add action is a link under the
         # rows, each row has a "×" to remove it, and there is no "Remove last".
         self.link_style = bool(link_style) and which == "vertical"
+        # Tab style (tabs only): a "+" tab adds, the chosen tab has a "×".
+        self.tab_style = bool(tab_style) and which == "tab"
 
         self.build_ui()
 
@@ -551,6 +564,11 @@ class RepeatingElement(QWidget):
         elif which == "tab":
             self.content_widget = self.ui.tab_widget
             self.tab = True
+            # A tab widget does not pass a size change of its page on, so a
+            # page that grows (a form that opens) would be clipped. Each page
+            # is watched (add_another, eventFilter) and fitted (fit_tab_page),
+            # and the tab widget follows the chosen page.
+            self.ui.tab_widget.currentChanged.connect(self.fit_current_tab)
             # Remove the unused vertical container from the UI.
             self.ui.vertical_widget.deleteLater()
 
@@ -578,6 +596,9 @@ class RepeatingElement(QWidget):
         # Set button texts.
         self.ui.addAnother.setText(add_text)
         self.ui.popOff.setText(remove_text)
+
+        if self.tab_style:
+            self.prepare_tab_style()
 
         # Set parent context for child widget instantiation.
         self.widget_kwargs["parent"] = self
@@ -633,6 +654,152 @@ class RepeatingElement(QWidget):
         # Ensure no gap between vertically stacked widgets.
         self.ui.vertical_widget.layout().setSpacing(0)
 
+    def eventFilter(self, watched, event):
+        """
+        Description:
+            Tells the layout around the tabs when the chosen page changes its
+            size hint.
+
+        Passed arguments:
+            watched (QObject): The object the event is for.
+            event (QEvent): The event.
+
+        Returned objects:
+            bool: False; the event is not consumed.
+
+        Workflow:
+            A page that grows or shrinks makes the tab widget get a layout
+            request, which a QTabWidget ignores, so the widgets around it
+            keep their old size. Calling updateGeometry() on the tab widget
+            passes the change up.
+
+        Notes:
+            Only the tab widget is watched (see __init__).
+        """
+
+        if (event.type() == QtCore.QEvent.LayoutRequest
+                and watched in self.widgets):
+            self.fit_tab_page(watched)
+        return False
+
+    def fit_tab_page(self, page):
+        """
+        Description:
+            Makes the tab widget as tall as a page needs (tabs only).
+
+        Passed arguments:
+            page (QWidget): A page of the tab widget.
+
+        Returned objects:
+            None
+
+        Workflow:
+            Gives the page a minimum height equal to the height its content
+            needs at its width (at least its minimum from the .ui file). The
+            tab widget's own size hint keeps an old value when a page grows,
+            but a minimum height always reaches the layouts above it.
+
+        Notes:
+            The height comes from the page's layout, which a minimum height on
+            the page does not change, so a page that gets shorter shrinks too.
+        """
+
+        layout = QWidget.layout(page)
+        if layout is None:
+            return
+        # The layout's minimum, not its height for width: that value lags
+        # behind a part that was just shown or hidden (seen: 558 px for a step
+        # whose layout needs 1171 px), which clipped a page that grew and kept
+        # a page that shrank too tall.
+        needed = layout.totalMinimumSize().height()
+        needed = max(needed, getattr(page, "ui_minimum_height", 0))
+        if page.minimumHeight() != needed:
+            page.setMinimumHeight(needed)
+        # A QTabWidget places its tab bar and pages by hand, not with a
+        # layout, so a page's minimum does not reach the layouts above it.
+        # The tab widget gets the chosen page's height plus its tab bar.
+        tabs = self.ui.tab_widget
+        if page is tabs.currentWidget():
+            bar = tabs.tabBar().sizeHint().height()
+            frame = 2 * tabs.style().pixelMetric(
+                QStyle.PM_DefaultFrameWidth, None, tabs)
+            tabs.setMinimumHeight(needed + bar + frame)
+
+    def fit_current_tab(self, _index=None):
+        """Fits the tab widget to the page that is now chosen (tabs only)."""
+        page = self.ui.tab_widget.currentWidget()
+        if page in self.widgets:
+            self.fit_tab_page(page)
+
+    def prepare_tab_style(self):
+        """
+        Description:
+            Sets up tab style: no add and remove buttons, a "+" tab after
+            the last tab, and a "×" on the chosen tab.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. Hides the two buttons. The description stays above the tabs
+               (as muted text) if there is one, otherwise the row is hidden.
+            2. Adds the "+" tab, which holds an empty page and is never in
+               self.widgets. Choosing it adds a tab (see tab_changed).
+
+        Notes:
+            The tabs of the widgets come before the "+" tab, so the index of
+            a tab is the index of its widget in self.widgets.
+        """
+
+        self.ui.addAnother.hide()
+        self.ui.popOff.hide()
+        if self.ui.italic_label.text():
+            self.ui.italic_label.setProperty("class", "muted")
+        else:
+            self.ui.button_widget.hide()
+
+        tabs = self.ui.tab_widget
+        self.plus_page = QWidget()
+        tabs.addTab(self.plus_page, "")
+        bar = tabs.tabBar()
+        bar.setTabToolTip(0, self.ui.addAnother.text())
+        # The "+" is a label in the tab, so it can be as large as the "x"
+        # (a tab's own text cannot be styled on its own). Clicks pass
+        # through it to the tab.
+        self.plus_label = QLabel("+")
+        self.plus_label.setProperty("class", "tabplus")
+        self.plus_label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        bar.setTabButton(0, QTabBar.LeftSide, self.plus_label)
+        # Connected after the "+" tab exists, so adding it adds nothing.
+        tabs.currentChanged.connect(self.tab_changed)
+
+    def tab_changed(self, index):
+        """
+        Description:
+            Adds a tab when the "+" tab is chosen, and shows the "×" on the
+            chosen tab only.
+
+        Passed arguments:
+            index (int): The tab now chosen.
+
+        Returned objects:
+            None
+
+        Workflow:
+            add_another inserts the new tab before the "+" tab and chooses it.
+
+        Notes:
+            Only used when tab_style is True.
+        """
+
+        tabs = self.ui.tab_widget
+        if index >= 0 and index == tabs.indexOf(self.plus_page):
+            self.add_another()
+        self.update_remove_buttons()
+
     def connect_events(self):
         """
         Description:
@@ -684,25 +851,77 @@ class RepeatingElement(QWidget):
         # Instantiate the widget.
         widget = self.widget(**self.widget_kwargs)
         self.widgets.append(widget)
+        if self.tab:
+            # Its minimum from the .ui file, kept by fit_tab_page.
+            widget.ui_minimum_height = widget.minimumHeight()
+            widget.installEventFilter(self)
 
         if self.tab:
             # Handle tab layout.
             if not tab_label:
                 # Generate a default tab label.
                 tab_label = " ".join([self.tab_label, str(len(self.widgets))])
-            self.ui.tab_widget.addTab(widget, tab_label)
+            if self.tab_style:
+                # Before the "+" tab, which stays last.
+                at = self.ui.tab_widget.indexOf(self.plus_page)
+                self.ui.tab_widget.insertTab(at, widget, tab_label)
+                self.add_tab_remove_button(widget)
+                self.ui.tab_widget.setCurrentIndex(at)
+            else:
+                self.ui.tab_widget.addTab(widget, tab_label)
 
-            # Switch to the newly added tab.
-            self.ui.tab_widget.setCurrentIndex(self.ui.tab_widget.count() - 1)
+                # Switch to the newly added tab.
+                self.ui.tab_widget.setCurrentIndex(
+                    self.ui.tab_widget.count() - 1)
         else:
             # Handle vertical layout (insert before the last item).
             self.content_layout.insertWidget(len(self.widgets) - 1, widget)
 
         if self.link_style:
             self.prepare_link_row(widget)
+        if self.link_style or self.tab_style:
             self.update_remove_buttons()
 
         return widget
+
+    def add_tab_remove_button(self, widget):
+        """
+        Description:
+            Puts a "×" at the right end of the tab of a widget. Tab style only.
+
+        Passed arguments:
+            widget (QWidget): The page whose tab gets the button.
+
+        Returned objects:
+            None
+
+        Workflow:
+            The button removes this page. update_remove_buttons shows it only
+            on the chosen tab, and only when there is more than one tab.
+
+        Notes:
+            The button is the same "rowremove" control as in a link style list.
+        """
+
+        tabs = self.ui.tab_widget
+        # A holder with a left margin keeps the "x" clear of the title, so
+        # "Source 4" does not read as "Source 4x".
+        holder = QWidget()
+        holder_layout = QHBoxLayout(holder)
+        holder_layout.setContentsMargins(TAB_X_GAP, 0, 0, 0)
+        holder_layout.setSpacing(0)
+        button = QToolButton(holder)
+        holder_layout.addWidget(button)
+        button.setProperty("class", "rowremove")
+        button.setText("×")
+        button.setToolTip(self.ui.popOff.text() or "Remove this one")
+        button.setCursor(QtCore.Qt.PointingHandCursor)
+        button.clicked.connect(
+            lambda _checked=False, w=widget: self.remove_widget(w)
+        )
+        tabs.tabBar().setTabButton(
+            tabs.indexOf(widget), QTabBar.RightSide, holder)
+        widget.tab_remove_button = button
 
     def prepare_link_row(self, widget):
         """
@@ -769,6 +988,18 @@ class RepeatingElement(QWidget):
         """
 
         show = len(self.widgets) > 1
+        if self.tab_style:
+            # Only the chosen tab has its "×".
+            tabs = self.ui.tab_widget
+            chosen = tabs.currentWidget()
+            for widget in self.widgets:
+                button = getattr(widget, "tab_remove_button", None)
+                if button is not None:
+                    visible = show and widget is chosen
+                    button.setVisible(visible)
+                    # The holder too, so a hidden "x" leaves no gap.
+                    button.parentWidget().setVisible(visible)
+            return
         for widget in self.widgets:
             button = getattr(widget, "remove_button", None)
             if button is not None:
@@ -800,8 +1031,45 @@ class RepeatingElement(QWidget):
         if len(self.widgets) == 1:
             self.clear_widgets()
             return
+        if self.tab_style:
+            self.remove_tab(widget)
+            return
         self.widgets.remove(widget)
         widget.deleteLater()
+        self.update_remove_buttons()
+
+    def remove_tab(self, widget):
+        """
+        Description:
+            Removes one tab and its page. Tab style only.
+
+        Passed arguments:
+            widget (QWidget): The page to remove. It is not the only one.
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. Takes the tab out at once (not after the event loop), so the
+               "+" tab can never be chosen by accident.
+            2. If the removed tab was the chosen one, chooses the tab that
+               took its place, or the one before it if it was the last.
+
+        Notes:
+            Signals are blocked while the tabs change, so removing a tab
+            never counts as choosing the "+" tab.
+        """
+
+        tabs = self.ui.tab_widget
+        index = tabs.indexOf(widget)
+        was_chosen = tabs.currentIndex() == index
+        tabs.blockSignals(True)
+        tabs.removeTab(index)
+        self.widgets.remove(widget)
+        widget.deleteLater()
+        if was_chosen:
+            tabs.setCurrentIndex(min(index, len(self.widgets) - 1))
+        tabs.blockSignals(False)
         self.update_remove_buttons()
 
     def pop_off(self):
@@ -826,7 +1094,9 @@ class RepeatingElement(QWidget):
         """
 
         if self.widgets and len(self.widgets) > 1:
-            if self.which == "tab":
+            if self.tab_style:
+                self.remove_tab(self.widgets[self.ui.tab_widget.currentIndex()])
+            elif self.which == "tab":
                 # Remove the currently selected tab.
                 current_tab = self.ui.tab_widget.currentIndex()
                 current_widget = self.widgets[current_tab]
@@ -881,6 +1151,14 @@ class RepeatingElement(QWidget):
         """
 
         # Delete all UI elements.
+        if self.tab_style:
+            # Take the tabs out at once, leaving only the "+" tab. Signals are
+            # blocked: the "+" tab becoming the chosen one adds nothing.
+            tabs = self.ui.tab_widget
+            tabs.blockSignals(True)
+            for widget in self.widgets:
+                tabs.removeTab(tabs.indexOf(widget))
+            tabs.blockSignals(False)
         for widget in self.widgets:
             widget.deleteLater()
 

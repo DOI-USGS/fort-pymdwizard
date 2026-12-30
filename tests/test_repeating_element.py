@@ -1,6 +1,7 @@
 """Unittests for gui.repeating_element"""
 import pytest
-from PyQt5.QtWidgets import QPushButton
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QPushButton, QTabBar
 
 from pymdwizard.gui.repeating_element import (
     LABEL_MIN_WIDTH,
@@ -297,3 +298,147 @@ def test_link_style_is_ignored_for_tabs(qtbot):
     element = RepeatingElement(which="tab", link_style=True)
     qtbot.addWidget(element)
     assert element.link_style is False
+
+
+# ---------------------------------------------------------------------------
+# Tab style: a "+" tab adds, the chosen tab has a "x"
+# ---------------------------------------------------------------------------
+
+
+def _tab_element(qtbot, steps=1):
+    element = RepeatingElement(
+        which="tab", tab_label="Step", add_text="Additional Step",
+        remove_text="Remove Step", tab_style=True,
+    )
+    qtbot.addWidget(element)
+    element.show()
+    for _ in range(steps):
+        element.add_another()
+    return element
+
+
+def _tab_texts(element):
+    tabs = element.ui.tab_widget
+    return [tabs.tabText(i) for i in range(tabs.count())]
+
+
+def test_tab_style_has_a_plus_tab_after_the_last_step(qtbot):
+    element = _tab_element(qtbot, steps=2)
+    assert _tab_texts(element) == ["Step 1", "Step 2", ""]
+    assert len(element.get_widgets()) == 2
+
+
+def test_tab_style_hides_the_add_and_remove_buttons(qtbot):
+    element = _tab_element(qtbot)
+    assert element.ui.addAnother.isHidden()
+    assert element.ui.popOff.isHidden()
+
+
+def test_choosing_the_plus_tab_adds_a_step_and_chooses_it(qtbot):
+    element = _tab_element(qtbot, steps=2)
+    tabs = element.ui.tab_widget
+    tabs.setCurrentIndex(tabs.count() - 1)
+    assert _tab_texts(element) == ["Step 1", "Step 2", "Step 3", ""]
+    assert tabs.currentWidget() is element.get_widgets()[2]
+    assert len(element.get_widgets()) == 3
+
+
+def test_the_x_shows_only_on_the_chosen_tab_when_there_are_several(qtbot):
+    element = _tab_element(qtbot, steps=1)
+    first = element.get_widgets()[0]
+    assert first.tab_remove_button.isHidden()
+    element.add_another()
+    second = element.get_widgets()[1]
+    assert first.tab_remove_button.isHidden()
+    assert not second.tab_remove_button.isHidden()
+    element.ui.tab_widget.setCurrentWidget(first)
+    assert not first.tab_remove_button.isHidden()
+    assert second.tab_remove_button.isHidden()
+
+
+def test_the_x_removes_its_own_step_and_never_chooses_the_plus_tab(qtbot):
+    element = _tab_element(qtbot, steps=3)
+    tabs = element.ui.tab_widget
+    first, second, third = element.get_widgets()
+    tabs.setCurrentWidget(third)
+    third.tab_remove_button.click()
+    assert element.get_widgets() == [first, second]
+    assert _tab_texts(element) == ["Step 1", "Step 2", ""]
+    assert tabs.currentWidget() is second
+    assert len(element.get_widgets()) == 2
+
+
+def test_removing_a_step_that_is_not_chosen_keeps_the_chosen_step(qtbot):
+    element = _tab_element(qtbot, steps=3)
+    tabs = element.ui.tab_widget
+    first, second, third = element.get_widgets()
+    tabs.setCurrentWidget(third)
+    element.remove_widget(first)
+    assert tabs.currentWidget() is third
+    assert element.get_widgets() == [second, third]
+
+
+def test_the_x_on_the_only_step_clears_it_and_keeps_one_step(qtbot):
+    element = _tab_element(qtbot, steps=1)
+    element.remove_widget(element.get_widgets()[0])
+    assert len(element.get_widgets()) == 1
+    assert _tab_texts(element)[-1] == ""
+    assert element.ui.tab_widget.count() == 2
+
+
+def test_clearing_leaves_only_the_plus_tab_and_adds_nothing_by_itself(qtbot):
+    element = _tab_element(qtbot, steps=3)
+    element.clear_widgets(add_another=False)
+    assert element.get_widgets() == []
+    assert _tab_texts(element) == [""]
+    element.add_another()
+    assert _tab_texts(element) == ["Step 1", ""]
+
+
+def test_the_description_stays_above_the_tabs_as_muted_text(qtbot):
+    element = RepeatingElement(which="tab", tab_style=True, italic_text="Help")
+    qtbot.addWidget(element)
+    element.show()
+    assert element.ui.italic_label.property("class") == "muted"
+    assert not element.ui.button_widget.isHidden()
+    element = _tab_element(qtbot)
+    assert element.ui.button_widget.isHidden()
+
+
+def test_tabs_without_tab_style_are_unchanged(qtbot):
+    element = RepeatingElement(which="tab", tab_label="Step")
+    qtbot.addWidget(element)
+    element.show()
+    element.add_another()
+    assert element.tab_style is False
+    assert _tab_texts(element) == ["Step 1"]
+    assert not element.ui.addAnother.isHidden()
+    assert not hasattr(element.get_widgets()[0], "tab_remove_button")
+
+
+def test_tab_style_is_ignored_for_vertical_lists(qtbot):
+    element = RepeatingElement(which="vertical", tab_style=True)
+    qtbot.addWidget(element)
+    assert element.tab_style is False
+
+def test_the_plus_is_a_large_label_in_the_last_tab(qtbot):
+    element = _tab_element(qtbot, steps=2)
+    bar = element.ui.tab_widget.tabBar()
+    last = element.ui.tab_widget.count() - 1
+    label = bar.tabButton(last, QTabBar.LeftSide)
+    assert label is element.plus_label
+    assert label.text() == "+"
+    assert label.property("class") == "tabplus"
+    assert label.testAttribute(Qt.WA_TransparentForMouseEvents)
+    assert bar.tabToolTip(last) == "Additional Step"
+
+
+def test_the_x_is_set_apart_from_the_tab_title(qtbot):
+    from pymdwizard.gui.repeating_element import TAB_X_GAP
+    element = _tab_element(qtbot, steps=2)
+    button = element.get_widgets()[1].tab_remove_button
+    holder = button.parentWidget()
+    assert holder.layout().contentsMargins().left() == TAB_X_GAP
+    assert not holder.isHidden()
+    element.ui.tab_widget.setCurrentIndex(0)
+    assert holder.isHidden()
