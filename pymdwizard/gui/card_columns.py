@@ -39,6 +39,12 @@ The gap keeps the layout from flipping
 back and forth when the page height changes and a scroll bar appears or
 disappears, which changes the width by about 15 pixels.
 
+A card that is too wide for half the page (a card with tabs that hold a long
+form) can be passed in full_width. Those cards must be the last cards of the
+page. They sit under the columns and span the whole width, so the other cards
+still get two columns, and the page order is the same in both layouts. They
+are left out of the threshold above.
+
 The change is applied by a zero-delay timer, after the resize that asked for
 it, because moving widgets while a resize is being handled can trigger another
 resize.
@@ -102,25 +108,49 @@ class CardColumns(QWidget):
         two_column_min (int, optional): The width at which two columns start.
     """
 
-    def __init__(self, cards, parent=None, two_column_min=TWO_COLUMN_MIN):
+    def __init__(self, cards, parent=None, two_column_min=TWO_COLUMN_MIN,
+                 full_width=()):
         super().__init__(parent)
         self.setObjectName("card_columns")
         self.cards = list(cards)
+        # Cards that span the whole width, below the columns. They are the
+        # last cards of the page, so the page order is the same in one column
+        # and in two.
+        self.full_width = [card for card in self.cards if card in list(full_width)]
+        self.flow_cards = [
+            card for card in self.cards if card not in self.full_width]
+        if self.cards[len(self.flow_cards):] != self.full_width:
+            raise ValueError("Full width cards must be the last cards")
         self.two_column_min = two_column_min
         self.column_count = 0
         self._apply_scheduled = False
 
-        row = QHBoxLayout(self)
+        page = QVBoxLayout(self)
+        page.setContentsMargins(0, 0, 0, 0)
+        page.setSpacing(GAP)
+        self.flow = QWidget(self)
+        row = QHBoxLayout(self.flow)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(GAP)
+        page.addWidget(self.flow)
         self.columns = []
         for _ in range(2):
-            column = QWidget(self)
+            column = QWidget(self.flow)
             layout = QVBoxLayout(column)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(GAP)
             row.addWidget(column, 1, Qt.AlignTop)
             self.columns.append(column)
+        # The full width cards, one above the other, under the columns.
+        self.bottom = QWidget(self)
+        bottom = QVBoxLayout(self.bottom)
+        bottom.setContentsMargins(0, 0, 0, 0)
+        bottom.setSpacing(GAP)
+        for card in self.full_width:
+            bottom.addWidget(card)
+        page.addWidget(self.bottom)
+        self.bottom.setVisible(bool(self.full_width))
+        page.addStretch(1)
 
         self.set_columns(1)
 
@@ -151,11 +181,12 @@ class CardColumns(QWidget):
             while layout.count():
                 layout.takeAt(0)    # the card stays alive, a child of column
 
+        flow = self.flow_cards
         if count == 1:
-            groups = [self.cards, []]
+            groups = [flow, []]
         else:
-            point = split_point([card.sizeHint().height() for card in self.cards])
-            groups = [self.cards[:point], self.cards[point:]]
+            point = split_point([card.sizeHint().height() for card in flow])
+            groups = [flow[:point], flow[point:]]
 
         for column, group in zip(self.columns, groups):
             for card in group:
@@ -164,7 +195,8 @@ class CardColumns(QWidget):
         self.columns[1].setVisible(count == 2)
 
     def cards_in_column(self, index):
-        """The cards in a column (0 left, 1 right), in page order."""
+        """The cards in a column (0 left, 1 right), in page order. The full
+        width cards are in neither column."""
         layout = self.columns[index].layout()
         return [
             layout.itemAt(i).widget()
@@ -196,7 +228,7 @@ class CardColumns(QWidget):
         widest = max(
             (
                 max(card.minimumSizeHint().width(), card.minimumWidth())
-                for card in self.cards
+                for card in self.flow_cards     # full width cards span both
                 if not card.isHidden()
             ),
             default=0,

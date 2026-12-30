@@ -253,3 +253,65 @@ def test_the_tab_order_stays_in_page_order(qtbot, columns):
     after = chain()
 
     assert before == after == ["field_%d" % n for n in range(6)]
+
+
+# ---------------------------------------------------------------------------
+# Full width cards
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def with_full_width(qtbot):
+    cards = _make_cards([60, 120, 80, 200, 90, 60])
+    widget = CardColumns(cards, full_width=[cards[-1]])
+    qtbot.addWidget(widget)
+    widget.resize(800, 600)
+    widget.show()
+    return widget
+
+
+def test_a_full_width_card_is_in_neither_column(with_full_width):
+    widget = with_full_width
+    last = widget.cards[-1]
+    widget.set_columns(2)
+    assert last not in widget.cards_in_column(0) + widget.cards_in_column(1)
+    assert widget.cards_in_column(0) + widget.cards_in_column(1) == widget.cards[:-1]
+    assert widget.bottom.isAncestorOf(last)
+
+
+def test_a_full_width_card_is_below_the_columns_and_as_wide_as_the_page(
+        qtbot, with_full_width):
+    widget = with_full_width
+    _resize_and_wait(qtbot, widget, 1400, 2)
+    qtbot.wait(50)
+    last = widget.cards[-1]
+    top_left = last.mapTo(widget, last.rect().topLeft())
+    assert top_left.y() >= widget.flow.geometry().bottom()
+    assert top_left.x() == 0
+    assert last.width() == widget.width()
+
+
+def test_a_full_width_card_is_after_the_other_cards_in_one_column(
+        qtbot, with_full_width):
+    widget = with_full_width
+    qtbot.wait(50)
+    ys = [card.mapTo(widget, card.rect().topLeft()).y() for card in widget.cards]
+    assert ys == sorted(ys)
+
+
+def test_a_wide_full_width_card_does_not_raise_the_two_column_threshold(
+        with_full_width):
+    widget = with_full_width
+    widget.cards[-1].setMinimumWidth(1200)
+    assert widget.two_column_threshold() == widget.two_column_min
+
+
+def test_full_width_cards_must_be_the_last_cards(qtbot):
+    cards = _make_cards([60, 60, 60])
+    with pytest.raises(ValueError):
+        CardColumns(cards, full_width=[cards[0]])
+
+
+def test_without_full_width_cards_the_bottom_row_is_hidden(columns):
+    assert columns.full_width == []
+    assert columns.bottom.isHidden()
