@@ -30,6 +30,7 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_proccont
     from pymdwizard.gui import ContactInfo
+    from pymdwizard.gui.styles import spacing
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -97,6 +98,17 @@ class ProcessContact(WizardWidget):
         self.cntinfo = ContactInfo.ContactInfo()
         self.ui.main_layout.addWidget(self.cntinfo)
 
+        # The gaps (styles/spacing.py): above the divider, divider to the
+        # subheading, subheading to the question, question to the toggle. The
+        # form is set off from the toggle by a margin on the form, so the
+        # gap goes when the form is hidden.
+        section = self.ui.verticalLayout_3
+        section.insertSpacing(0, spacing.BETWEEN_FIELDS)
+        section.insertSpacing(2, spacing.SUBHEAD_ABOVE)
+        section.insertSpacing(4, spacing.LABEL_TO_HELP)
+        self.ui.main_layout.insertSpacing(2, spacing.HELP_TO_FIELD)
+        self.cntinfo.setContentsMargins(0, spacing.BETWEEN_FIELDS, 0, 0)
+
         # Define QSize objects for the collapsed and expanded states.
         self.collaped_size = QSize(self.WIDGET_WIDTH,
                                    self.COLLAPSED_HEIGHT)
@@ -156,6 +168,8 @@ class ProcessContact(WizardWidget):
         else:
             # Hide the contact information section.
             self.cntinfo.hide()
+        # The step is a tab page; the layouts above it must measure again.
+        self.refresh_layouts()
 
     def to_xml(self):
         """

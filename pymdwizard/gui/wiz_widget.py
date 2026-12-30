@@ -745,6 +745,36 @@ class WizardWidget(QWidget):
             if isinstance(widget, WizardWidget):
                 widget.clear_widget()
 
+    def refresh_layouts(self):
+        """
+        Description:
+            Makes the layouts of this widget and of every widget above it
+            measure their contents again.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            Invalidates the layout of this widget and of each parent in turn.
+            Each one then lays out again when the event loop next runs.
+
+        Notes:
+            Call it after a part of the widget is shown or hidden (a form that
+            opens when a Yes / No choice is made). Inside a tab widget the
+            layout above the page keeps its old size otherwise, and the page
+            is drawn taller than the card around it, which clips it.
+        """
+
+        widget = self
+        while widget is not None:
+            layout = QWidget.layout(widget)
+            if layout is not None:
+                layout.invalidate()
+            widget = widget.parentWidget()
+
     def has_content(self):
         """
         Description:

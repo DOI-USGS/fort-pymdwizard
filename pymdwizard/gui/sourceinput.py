@@ -25,6 +25,7 @@ try:
     from pymdwizard.gui.ui_files import UI_sourceinput
     from pymdwizard.gui.srcinfo import SRCInfo
     from pymdwizard.gui.repeating_element import RepeatingElement
+    from pymdwizard.gui.option_rows import make_option_rows
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -96,7 +97,7 @@ class SourceInput(WizardWidget):
             add_text="Add Source",
             widget=SRCInfo,
             remove_text="Remove Source",
-            italic_text="Source",
+            tab_style=True,
         )
 
         # Add an initial source tab.
@@ -107,6 +108,14 @@ class SourceInput(WizardWidget):
 
         # Hide the source info frame by default.
         self.ui.frame_sourceinfo.hide()
+
+        # The two choices are quiet option rows: a click anywhere on a row
+        # chooses it. The sources open inside the second row.
+        self.option_rows = make_option_rows(self.ui.verticalLayout_2, [
+            (self.ui.radio_sourceno_2, [self.ui.label_sourceno_note]),
+            (self.ui.radio_sourceyes,
+             [self.ui.label_sourceyes_note, self.ui.frame_sourceinfo]),
+        ])
 
     def connect_events(self):
         """

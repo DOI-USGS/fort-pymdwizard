@@ -27,16 +27,16 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="topMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="rightMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="bottomMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <item>
     <widget class="QGroupBox" name="fg_dc_possacc">
@@ -44,49 +44,63 @@
       <string>Positional Accuracy</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_3">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
-       <layout class="QVBoxLayout" name="verticalLayout_2">
-        <item>
-         <widget class="QLabel" name="label">
-          <property name="text">
-           <string>Horizontal Accuracy Report</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="GrowingTextEdit" name="fgdc_horizpa">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="plainText">
-           <string>A formal accuracy assessment of the horizontal positional information in the dataset has not been conducted.</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="label_2">
-          <property name="text">
-           <string>Vertical Accuracy Report</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="GrowingTextEdit" name="fgdc_vertacc">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="plainText">
-           <string>A formal accuracy assessment of the vertical positional information in the dataset has either not been conducted, or is not applicable.</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
+       <widget class="QLabel" name="label">
+        <property name="text">
+         <string>Horizontal Accuracy Report</string>
+        </property>
+        <property name="class" stdset="0">
+         <string notr="true">bold</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="GrowingTextEdit" name="fgdc_horizpa">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="plainText">
+         <string>A formal accuracy assessment of the horizontal positional information in the dataset has not been conducted.</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="label_2">
+        <property name="text">
+         <string>Vertical Accuracy Report</string>
+        </property>
+        <property name="class" stdset="0">
+         <string notr="true">bold</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="GrowingTextEdit" name="fgdc_vertacc">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="plainText">
+         <string>A formal accuracy assessment of the vertical positional information in the dataset has either not been conducted, or is not applicable.</string>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>

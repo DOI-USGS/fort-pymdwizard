@@ -27,16 +27,16 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="topMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="rightMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="bottomMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <item>
     <widget class="QGroupBox" name="fgdc_attracc">
@@ -56,15 +56,22 @@
       <string>Attribute Accuracy Report</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
        <widget class="QLabel" name="label">
-        <property name="font">
-         <font>
-          <italic>true</italic>
-         </font>
-        </property>
         <property name="class" stdset="0">
-         <string notr="true">italic</string>
+         <string notr="true">muted</string>
         </property>
         <property name="text">
          <string>How accurate are the values in the dataset relative to &quot;true&quot; values? Were any tests performed to assess the accuracy of values? Please describe any methods used to ensure quality / accuracy in the data. See help for more info.</string>

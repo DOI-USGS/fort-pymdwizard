@@ -138,7 +138,7 @@ def test_radio_buttons_without_a_group_stay_exclusive_in_their_rows(qtbot):
     assert radios[0].group() is radios[2].group() is not None
 
 
-def test_the_chosen_title_is_bold_and_keeps_the_font_size(qtbot, card):
+def test_every_title_is_bold_and_keeps_the_font_size(qtbot, card):
     widget, rows, _parts = card
     # The bold comes from the stylesheet. It is set on the card, not the
     # application, so it does not reach other tests.
@@ -149,8 +149,9 @@ def test_the_chosen_title_is_bold_and_keeps_the_font_size(qtbot, card):
 
     assert rows[1].radio.property("chosen") == "true"
     assert rows[0].radio.property("chosen") == "false"
+    # Every title is bold, chosen or not; the "chosen" property is kept.
     assert rows[1].radio.font().bold()
-    assert not rows[0].radio.font().bold()
+    assert rows[0].radio.font().bold()
     assert rows[1].radio.font().pointSize() == size
 
 

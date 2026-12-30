@@ -13,7 +13,7 @@
   <property name="minimumSize">
    <size>
     <width>0</width>
-    <height>175</height>
+    <height>0</height>
    </size>
   </property>
   <property name="maximumSize">
@@ -24,45 +24,6 @@
   </property>
   <property name="windowTitle">
    <string>Form</string>
-  </property>
-  <property name="styleSheet">
-   <string notr="true">QGroupBox{
-    background-color: transparent;
-     subcontrol-position: top left; /* position at the top left*/
-     padding-top: 20px;
-    font: bold 12px;
-    color: rgba(90, 90, 90, 225);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 40);
-}
-QGroupBox::title {
-text-align: left;
-subcontrol-origin: padding;
-subcontrol-position: top left; /* position at the top center */padding: 3 3px;
-}
-QLabel{
-color: rgb(90, 90, 90);
-}
-QLineEdit, QComboBox {
-color: rgb(50, 50, 50);
-}
-
-QGroupBox:Hover {
-    border-color: rgba(90, 90, 90, 240);
-}
-
-QHBoxLayout#import_doi_layout{
-subcontrol-position: top left; /* position at the top left*/
-     padding-top: 200px;
-}
-
-.QFrame {
-    color: rgba(90, 90, 90, 225);
-    border: 1px solid gray;
-    border-radius: 2px;
-    border-color: rgba(90, 90, 90, 75);
-}</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_3">
    <item>
@@ -76,6 +37,9 @@ subcontrol-position: top left; /* position at the top left*/
           <verstretch>0</verstretch>
          </sizepolicy>
         </property>
+        <property name="class" stdset="0">
+         <string notr="true">bold</string>
+        </property>
         <property name="text">
          <string>Describe the processing step or method below:</string>
         </property>
@@ -86,80 +50,48 @@ subcontrol-position: top left; /* position at the top left*/
       </item>
       <item>
        <widget class="GrowingTextEdit" name="fgdc_procdesc">
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>155</height>
-         </size>
-        </property>
         <property name="plainText">
          <string>Development of the dataset by the agency / individuals identified in the 'Originator' element in the Identification Info section of the record.</string>
         </property>
        </widget>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout">
+       <layout class="QHBoxLayout" name="label_row_procdate">
+        <property name="spacing">
+         <number>4</number>
+        </property>
         <item>
-         <layout class="QVBoxLayout" name="verticalLayout_2">
-          <property name="spacing">
-           <number>0</number>
+         <widget class="QLabel" name="label_37">
+          <property name="class" stdset="0">
+           <string notr="true">bold</string>
           </property>
-          <item>
-           <widget class="QLabel" name="label_37">
-            <property name="text">
-             <string>Process Date (YYYYMMDD)</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QWidget" name="fgdc_procdate" native="true">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>221</width>
-              <height>100</height>
-             </size>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <spacer name="verticalSpacer">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
-            </property>
-            <property name="sizeType">
-             <enum>QSizePolicy::Preferred</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>0</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
+          <property name="text">
+           <string>Process Date (YYYYMMDD)</string>
+          </property>
+         </widget>
         </item>
         <item>
-         <spacer name="horizontalSpacer">
+         <widget class="QLabel" name="req_procdate">
+          <property name="toolTip">
+           <string>Required</string>
+          </property>
+          <property name="class" stdset="0">
+           <string notr="true">req</string>
+          </property>
+          <property name="text">
+           <string notr="true">*</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacer_procdate">
           <property name="orientation">
            <enum>Qt::Horizontal</enum>
           </property>
           <property name="sizeHint" stdset="0">
            <size>
-            <width>40</width>
-            <height>20</height>
+            <width>0</width>
+            <height>0</height>
            </size>
           </property>
          </spacer>
@@ -167,113 +99,139 @@ subcontrol-position: top left; /* position at the top left*/
        </layout>
       </item>
       <item>
+       <widget class="QWidget" name="fgdc_procdate" native="true">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QWidget" name="src_widget" native="true">
-        <layout class="QHBoxLayout" name="src_layout">
-         <item>
-          <widget class="QFrame" name="srcused_groupbox">
+        <layout class="QGridLayout" name="src_layout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="lbl_dataset_title">
+           <property name="class" stdset="0">
+            <string notr="true">bold</string>
+           </property>
+           <property name="text">
+            <string>Source Used Citation Abbreviation(s)</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QLabel" name="lbl_dataset_title_2">
+           <property name="class" stdset="0">
+            <string notr="true">bold</string>
+           </property>
+           <property name="text">
+            <string>Source Produced Citation Abbreviation(s)</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_34">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">muted</string>
+           </property>
+           <property name="text">
+            <string>List any data sources used in this step. These can be listed in the sources section below.</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QLabel" name="label_35">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">muted</string>
+           </property>
+           <property name="text">
+            <string>List data produced from this step that was used in a subsequent step. These must also be added to the source inputs below. </string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QWidget" name="srcused_groupbox" native="true">
            <layout class="QVBoxLayout" name="srcused_layout">
-            <item>
-             <widget class="QLabel" name="lbl_dataset_title">
-              <property name="class" stdset="0">
-               <string notr="true">bold</string>
-              </property>
-              <property name="text">
-               <string>Source Used Citation Abbreviation(s)</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-              </property>
-              <property name="wordWrap">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="label_34">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="class" stdset="0">
-               <string notr="true">italic</string>
-              </property>
-              <property name="text">
-               <string>List any data sources used in this step. These can be listed in the sources section below.</string>
-              </property>
-              <property name="wordWrap">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="verticalSpacer_4">
-              <property name="orientation">
-               <enum>Qt::Vertical</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>20</width>
-                <height>0</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
            </layout>
           </widget>
          </item>
-         <item>
-          <widget class="QFrame" name="srcprod_groupbox">
+         <item row="2" column="1">
+          <widget class="QWidget" name="srcprod_groupbox" native="true">
            <layout class="QVBoxLayout" name="srcprod_layout">
-            <item>
-             <widget class="QLabel" name="lbl_dataset_title_2">
-              <property name="class" stdset="0">
-               <string notr="true">bold</string>
-              </property>
-              <property name="text">
-               <string>Source Produced Citation Abbreviation(s)</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-              </property>
-              <property name="wordWrap">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="label_35">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="class" stdset="0">
-               <string notr="true">italic</string>
-              </property>
-              <property name="text">
-               <string>List data produced from this step that was used in a subsequent step. These must also be added to the source inputs below. </string>
-              </property>
-              <property name="wordWrap">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="verticalSpacer_3">
-              <property name="orientation">
-               <enum>Qt::Vertical</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>20</width>
-                <height>0</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
            </layout>
           </widget>
          </item>

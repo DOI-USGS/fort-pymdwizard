@@ -32,8 +32,12 @@ try:
     from pymdwizard.gui.fgdc_date import FGDCDate
     from pymdwizard.gui.repeating_element import RepeatingElement
     from pymdwizard.gui.proccont import ProcessContact
+    from pymdwizard.gui.styles import spacing
 except ImportError as err:
     raise ImportError(err, __file__)
+
+# Width of the process date field: an eight-digit date with room to spare.
+DATE_FIELD_WIDTH = 180
 
 
 class ProcessStep(WizardWidget):  #
@@ -93,18 +97,23 @@ class ProcessStep(WizardWidget):  #
         self.setup_dragdrop(self)
 
         # Initialize process date widget.
+        # The label row above it has the "*", so the widget shows only its
+        # field, as wide as a date with room to spare.
         self.single_date = FGDCDate(
             show_format=False,
-            required=True,
+            required=False,
             label="",
             fgdc_name="fgdc_procdate",
         )
+        self.single_date.ui.label.hide()
+        self.single_date.ui.fgdc_caldate.setFixedWidth(DATE_FIELD_WIDTH)
 
         # Initialize process contact widget.
         self.proccont = ProcessContact()
 
         # Place child widgets into the UI layouts.
         self.ui.fgdc_procdate.setLayout(QVBoxLayout())
+        self.ui.fgdc_procdate.layout().setContentsMargins(0, 0, 0, 0)
         self.ui.fgdc_procdate.layout().insertWidget(0, self.single_date)
         self.ui.widget_proccont.layout().insertWidget(0, self.proccont)
 
@@ -112,7 +121,8 @@ class ProcessStep(WizardWidget):  #
         self.srcused_list = RepeatingElement(
             add_text="Add another",
             remove_text="Remove last",
-            widget_kwargs={"label": "Source used",
+            link_style=True,
+            widget_kwargs={"label": "",
                            "line_name": "fgdc_srcused"},
         )
         self.srcused_list.add_another()
@@ -122,11 +132,24 @@ class ProcessStep(WizardWidget):  #
         self.srcprod_list = RepeatingElement(
             add_text="Add another",
             remove_text="Remove last",
-            widget_kwargs={"label": "Source produced",
+            link_style=True,
+            widget_kwargs={"label": "",
                            "line_name": "fgdc_srcprod"},
         )
         self.srcprod_list.add_another()
         self.ui.srcprod_groupbox.layout().addWidget(self.srcprod_list)
+
+        # The gaps (styles/spacing.py). The two lists share a grid, so their
+        # titles, help lines and fields line up whatever the help wraps to.
+        self.ui.src_layout.setHorizontalSpacing(spacing.GRID_COLUMN_GAP)
+        self.ui.src_layout.setVerticalSpacing(0)
+        for title in (self.ui.lbl_dataset_title, self.ui.lbl_dataset_title_2):
+            title.setContentsMargins(0, 0, 0, spacing.LABEL_TO_HELP)
+        for note in (self.ui.label_34, self.ui.label_35):
+            note.setContentsMargins(0, 0, 0, spacing.HELP_TO_FIELD)
+        spacing.tidy_card(self.ui.fgdc_procstep)
+        # The step is a tab page, not a card: no space above the first label.
+        self.ui.verticalLayout_5.setContentsMargins(0, 0, 0, 0)
 
         self.clear_widget()
 

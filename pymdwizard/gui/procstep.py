@@ -100,10 +100,10 @@ class ProcStep(WizardWidget):  #
             add_text="Additional Step",
             widget=ProcessStep,
             remove_text="Remove Step",
-            # Descriptive text for the section
-            italic_text=("Describe the methods performed to collect "
-                         "or generate the data.\n Provide as much "
-                         "detail as possible."),
+            # A "+" tab adds a step and the chosen step's tab has a "×"; the
+            # two texts are their tooltips. The description is the card's
+            # help line (label_procstep_help in the .ui file).
+            tab_style=True,
         )
 
         # Add an initial process step tab.

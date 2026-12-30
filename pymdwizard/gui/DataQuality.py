@@ -34,7 +34,7 @@ try:
     from pymdwizard.gui.procstep import ProcStep
     from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import add_jump_bar
-    from pymdwizard.gui.styles import cards
+    from pymdwizard.gui.styles import cards, spacing
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -131,10 +131,17 @@ class DataQuality(WizardWidget):
             ("Source Inputs", self.sourceinput),
         ]
         for _label, section in self.card_entries:
-            cards.set_cards(cards.top_level_group_boxes(section))
+            boxes = cards.top_level_group_boxes(section)
+            cards.set_cards(boxes)
+            # The gaps inside the cards (labels, help lines, fields).
+            for box in boxes:
+                spacing.tidy_card(box)
+        # Source Inputs holds a full citation for each source, too wide for
+        # half the page, so it spans the page under the other cards.
         self.card_columns = CardColumns(
             [section for _label, section in self.card_entries],
             parent=self.ui.dataqual_main_widget,
+            full_width=[self.sourceinput],
         )
         page = self.ui.dataqual_main_widget.layout()
         page.setContentsMargins(*PAGE_MARGINS)

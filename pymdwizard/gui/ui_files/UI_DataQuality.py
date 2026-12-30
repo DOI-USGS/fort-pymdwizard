@@ -102,7 +102,7 @@ class Ui_fgdc_dataqual(object):
         self.fgdc_lineage = QtWidgets.QWidget(self.two_column)
         self.fgdc_lineage.setObjectName("fgdc_lineage")
         self.verticalLayout_4 = QtWidgets.QVBoxLayout(self.fgdc_lineage)
-        self.verticalLayout_4.setContentsMargins(3, 3, 0, 3)
+        self.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
         self.verticalLayout_4.setObjectName("verticalLayout_4")
         self.verticalLayout_6.addWidget(self.fgdc_lineage)
         spacerItem1 = QtWidgets.QSpacerItem(20, 0, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.MinimumExpanding)
