@@ -466,6 +466,8 @@ for cls in (QLabel, QLineEdit, QPushButton, QGroupBox, QComboBox,
         total[cls.__name__] += 1
         font = widget.font()
         size = wanted["box_size"] if cls is QGroupBox else wanted["size"]
+        if widget.objectName() == "page_title":
+            size = wanted["size"] + 7   # the page title is larger, on purpose
         if font.family() != "Courier New" or font.pointSize() != size:
             wrong[cls.__name__].append("%s %s %s" % (
                 widget.objectName() or "?", font.family(), font.pointSize()))

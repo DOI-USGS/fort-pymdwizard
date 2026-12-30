@@ -142,8 +142,9 @@ def build_stylesheet(fname=None):
             cannot be read. A warning is logged in that case.
 
     Notes:
-        The template can use $font_pt (the font size) and $font_pt_plus (the
-        size plus 3, for group box titles). Sizes go through
+        The template can use $font_pt (the font size), $font_pt_plus (the
+        size plus 3, for group box titles) and $font_pt_title (the size plus
+        7, for the page title). Sizes go through
         platform_font_pt(), so they are scaled on macOS. The font family is
         not in the stylesheet; apply_font sets it on the application.
     """
@@ -166,6 +167,7 @@ def build_stylesheet(fname=None):
     values = dict(TOKENS)
     values["font_pt"] = platform_font_pt(size)
     values["font_pt_plus"] = platform_font_pt(size + 3)
+    values["font_pt_title"] = platform_font_pt(size + 7)
 
     return Template(template).safe_substitute(values)
 

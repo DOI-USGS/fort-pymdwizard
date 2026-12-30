@@ -128,6 +128,21 @@ QComboBox:disabled {
     color: $disabled;
     border-color: $border;
 }
+/* The page header: the section name as the title, the intro line below it in
+   the muted text color, and the "* Required" legend in the color of the
+   required markers. */
+QLabel[class="pagetitle"] {
+    font-size: ${font_pt_title}pt;
+    font-weight: bold;
+    color: $text;
+}
+QLabel[class="pageintro"] {
+    color: $muted;
+}
+QLabel[class="legend"] {
+    color: $accent;
+    font-weight: bold;
+}
 /* The marker after the label of a required field ("*"). */
 QLabel[class="req"] {
     color: $accent;

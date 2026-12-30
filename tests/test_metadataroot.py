@@ -312,3 +312,28 @@ def test_right_click_on_the_sidebar_does_not_open_the_whole_record_menu(root, mo
 )
 def test_section_index_for_xpath(xpath, index):
     assert MetadataRoot.section_index_for_xpath(xpath) == index
+
+# ---------------------------------------------------------------------------
+# The page header: title, intro line and "* Required" legend
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "attr, title",
+    [
+        ("idinfo", "Identification"),
+        ("dataqual", "Data Quality"),
+        ("spatial_tab", "Spatial"),
+        ("distinfo", "Distribution"),
+        ("metainfo", "Metadata Reference"),
+    ],
+)
+def test_each_page_header_has_a_title_an_intro_and_the_legend(root, attr, title):
+    ui = getattr(root, attr).ui
+
+    assert ui.page_title.text() == title
+    assert ui.page_title.property("class") == "pagetitle"
+    assert ui.label_5.property("class") == "pageintro"
+    assert "<" not in ui.label_5.text()          # plain text, no inline colors
+    assert ui.label_5.text().startswith("Provide")
+    assert (ui.label_4.text(), ui.label_3.text()) == ("*", "Required")
+    assert ui.label_4.property("class") == ui.label_3.property("class") == "legend"
