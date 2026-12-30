@@ -105,6 +105,19 @@ QPushButton[class="link"] {
 QPushButton[class="link"]:hover {
     color: $accent_hover;
 }
+/* The "×" that removes one row of a repeating list (RepeatingElement link_style). */
+QToolButton[class="rowremove"] {
+    background: transparent;
+    border: none;
+    color: $muted;
+    font-size: 14pt;
+    padding: 0px;
+    min-width: 22px;
+    max-width: 22px;
+}
+QToolButton[class="rowremove"]:hover {
+    color: $accent_hover;
+}
 QPushButton[class="link"]:focus {
     border: 2px solid $focus;
     border-radius: 4px;

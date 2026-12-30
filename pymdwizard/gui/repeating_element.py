@@ -20,7 +20,7 @@ None
 # Non-standard python libraries.
 try:
     from PyQt5.QtWidgets import (QWidget, QPlainTextEdit, QHBoxLayout, QLabel,
-                                 QLayout, QWidgetItem)
+                                 QLayout, QToolButton, QWidgetItem)
     from PyQt5 import QtCore
     from PyQt5.QtCore import QPoint, QRect, QSize, Qt
 except ImportError as err:
@@ -38,6 +38,33 @@ except ImportError as err:
 
 # Narrowest width, in pixels, that the description may get beside the buttons.
 LABEL_MIN_WIDTH = 120
+
+
+def _row_layout(widget):
+    """
+    Description:
+        Returns the layout of a repeated row. DefaultWidget stores its layout
+        in an attribute named "layout", which hides QWidget.layout(), so both
+        forms are checked.
+
+    Passed arguments:
+        widget (QWidget): A repeated row.
+
+    Returned objects:
+        QLayout or None.
+
+    Workflow:
+        Returns the "layout" attribute if it is a QLayout, else calls
+        widget.layout().
+
+    Notes:
+        None
+    """
+
+    attr = getattr(widget, "layout", None)
+    if isinstance(attr, QLayout):
+        return attr
+    return widget.layout()
 
 
 class ButtonRowLayout(QLayout):
@@ -487,6 +514,7 @@ class RepeatingElement(QWidget):
         show_buttons=True,
         add_another=None,
         parent=None,
+        link_style=False,
     ):
         """
         Initialize the RepeatingElement container.
@@ -501,6 +529,10 @@ class RepeatingElement(QWidget):
         self.tab_label = tab_label
         self.widget = widget
         self.widget_kwargs = widget_kwargs
+
+        # Link style (vertical lists only): the add action is a link under the
+        # rows, each row has a "×" to remove it, and there is no "Remove last".
+        self.link_style = bool(link_style) and which == "vertical"
 
         self.build_ui()
 
@@ -531,6 +563,17 @@ class RepeatingElement(QWidget):
         # Hide buttons if not requested.
         if not show_buttons:
             self.ui.button_widget.hide()
+
+        if self.link_style:
+            # Keep the italic row only when it has text; the link is below the rows.
+            if not self.ui.italic_label.text():
+                self.ui.button_widget.hide()
+            # Rows line up with the fields around them, so the list has no
+            # inner margins.
+            self.ui.vertical_widget.layout().setContentsMargins(0, 0, 0, 0)
+            # The outer layout of the .ui file adds a 3 px left margin, which
+            # would move the rows right of the fields above them.
+            self.ui.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
 
         # Set button texts.
         self.ui.addAnother.setText(add_text)
@@ -571,8 +614,18 @@ class RepeatingElement(QWidget):
         QWidget().setLayout(old)    # a throw-away widget deletes the old layout
         layout = ButtonRowLayout(row, spacing)
         layout.setContentsMargins(margins)
-        for widget in (self.ui.italic_label, self.ui.addAnother, self.ui.popOff):
-            layout.addWidget(widget)
+        if self.link_style:
+            # The add link goes under the rows (see below); "Remove last" is
+            # not used, each row has its own "×" instead.
+            layout.addWidget(self.ui.italic_label)
+            self.ui.popOff.hide()
+            self.ui.addAnother.setProperty("class", "link")
+            self.ui.verticalLayout_2.addWidget(
+                self.ui.addAnother, 0, QtCore.Qt.AlignLeft
+            )
+        else:
+            for widget in (self.ui.italic_label, self.ui.addAnother, self.ui.popOff):
+                layout.addWidget(widget)
         # Code that adds a button to the row (the theme keywords) finds the
         # layout under the name the .ui file gave to the one it replaces.
         self.ui.horizontalLayout = layout
@@ -645,7 +698,111 @@ class RepeatingElement(QWidget):
             # Handle vertical layout (insert before the last item).
             self.content_layout.insertWidget(len(self.widgets) - 1, widget)
 
+        if self.link_style:
+            self.prepare_link_row(widget)
+            self.update_remove_buttons()
+
         return widget
+
+    def prepare_link_row(self, widget):
+        """
+        Description:
+            Sets up one row for link style: hides its empty label, removes
+            its margins, and adds the "×" button that removes it.
+
+        Passed arguments:
+            widget (QWidget): The row just created by "add_another".
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. A hidden label takes no width, so the field starts at the
+               left edge of the list (the empty label was the offset).
+            2. The row's own layout margins are zeroed.
+            3. A "×" button is added at the right end of the row.
+
+        Notes:
+            Only used when link_style is True. The "×" button is shown
+            by update_remove_buttons, and only when there is more than
+            one row.
+        """
+
+        qlbl = getattr(widget, "qlbl", None)
+        if qlbl is not None and not qlbl.text():
+            qlbl.hide()
+
+        row_layout = _row_layout(widget)
+        if row_layout is not None:
+            row_layout.setContentsMargins(0, 0, 0, 0)
+
+        remove_button = QToolButton(widget)
+        remove_button.setProperty("class", "rowremove")
+        remove_button.setText("×")
+        remove_button.setToolTip("Remove this one")
+        remove_button.setCursor(QtCore.Qt.PointingHandCursor)
+        remove_button.clicked.connect(
+            lambda _checked=False, w=widget: self.remove_widget(w)
+        )
+        if row_layout is not None:
+            row_layout.addWidget(remove_button, 0, QtCore.Qt.AlignTop)
+        widget.remove_button = remove_button
+
+    def update_remove_buttons(self):
+        """
+        Description:
+            Shows the "×" button on each row only when there is more than
+            one row.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            Sets the visibility of each row's remove_button.
+
+        Notes:
+            With one row, the row is kept (its "×" is hidden), so the list
+            always has at least one field, as "Remove last" did.
+        """
+
+        show = len(self.widgets) > 1
+        for widget in self.widgets:
+            button = getattr(widget, "remove_button", None)
+            if button is not None:
+                button.setVisible(show)
+
+    def remove_widget(self, widget):
+        """
+        Description:
+            Removes one row, the one whose "×" was clicked.
+
+        Passed arguments:
+            widget (QWidget): The row to remove.
+
+        Returned objects:
+            None
+
+        Workflow:
+            1. If the row is not in the list, do nothing.
+            2. If it is the only row, clear it with clear_widgets().
+            3. Otherwise remove it from the list, delete it, and update
+               the "×" buttons.
+
+        Notes:
+            None
+        """
+
+        if widget not in self.widgets:
+            return
+        if len(self.widgets) == 1:
+            self.clear_widgets()
+            return
+        self.widgets.remove(widget)
+        widget.deleteLater()
+        self.update_remove_buttons()
 
     def pop_off(self):
         """

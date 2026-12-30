@@ -141,7 +141,7 @@ def test_the_row_layout_is_still_reachable_as_horizontal_layout(qtbot):
     assert element.ui.horizontalLayout is element.ui.button_widget.layout()
 
 
-def test_a_button_inserted_before_the_add_button_is_laid_out_with_them(qtbot):
+def test_inserted_button_sits_left_of_add_and_remove_at_the_right_edge(qtbot):
     element = _element(qtbot, width=900)
     row, label, add, pop = _row(element)
     layout = row.layout()
@@ -194,3 +194,106 @@ def test_the_button_texts_are_set(qtbot):
     assert element.ui.addAnother.text() == "Add originator"
     assert element.ui.popOff.text() == "Remove last"
     assert element.ui.italic_label.text() == TEXT
+
+
+# ---------------------------------------------------------------------------
+# Link style (used by the Distribution URL list)
+# ---------------------------------------------------------------------------
+
+
+def _link_element(qtbot, width=600):
+    from pymdwizard.gui.repeating_element import DefaultWidget
+
+    element = RepeatingElement(
+        widget=DefaultWidget,
+        widget_kwargs={"label": "", "line_name": "fgdc_networkr"},
+        add_text="Add another URL",
+        link_style=True,
+    )
+    qtbot.addWidget(element)
+    element.add_another()
+    element.resize(width, 300)
+    element.show()
+    qtbot.wait(30)
+    return element
+
+
+def test_link_style_puts_the_add_link_under_the_rows(qtbot):
+    element = _link_element(qtbot)
+    add = element.ui.addAnother
+    assert add.property("class") == "link"
+    assert add.parent() is element
+    assert element.ui.verticalLayout_2.indexOf(add) > element.ui.verticalLayout_2.indexOf(
+        element.ui.vertical_widget
+    )
+    assert element.ui.popOff.isHidden()
+
+
+def test_link_style_hides_the_empty_label_so_the_field_starts_at_the_left(qtbot):
+    element = _link_element(qtbot)
+    row = element.get_widgets()[0]
+    assert row.qlbl.isHidden()
+    assert row.layout.contentsMargins().left() == 0
+
+
+def test_link_style_keeps_a_label_that_has_text(qtbot):
+    from pymdwizard.gui.repeating_element import DefaultWidget
+
+    element = RepeatingElement(
+        widget=DefaultWidget,
+        widget_kwargs={"label": "URL", "line_name": "fgdc_networkr"},
+        link_style=True,
+    )
+    qtbot.addWidget(element)
+    element.add_another()
+    assert not element.get_widgets()[0].qlbl.isHidden()
+
+
+def test_link_style_shows_the_x_only_when_there_is_more_than_one_row(qtbot):
+    element = _link_element(qtbot)
+    first = element.get_widgets()[0]
+    assert first.remove_button.isHidden()
+    element.add_another()
+    assert not first.remove_button.isHidden()
+    assert not element.get_widgets()[1].remove_button.isHidden()
+
+
+def test_the_x_removes_only_its_own_row(qtbot):
+    element = _link_element(qtbot)
+    first = element.get_widgets()[0]
+    first.setText("one")
+    second = element.add_another()
+    second.setText("two")
+    third = element.add_another()
+    third.setText("three")
+
+    middle = element.get_widgets()[1]
+    middle.remove_button.click()
+
+    assert element.get_widgets() == [first, third]
+    assert [w.text() for w in element.get_widgets()] == ["one", "three"]
+    assert element.get_widgets()[0].remove_button.isHidden() is False
+
+
+def test_the_x_on_the_only_row_clears_it_and_keeps_one_row(qtbot):
+    element = _link_element(qtbot)
+    row = element.get_widgets()[0]
+    row.setText("only")
+    row.remove_button.click()
+    assert len(element.get_widgets()) == 1
+    assert element.get_widgets()[0].text() == ""
+
+
+def test_default_style_is_unchanged(qtbot):
+    element = _element(qtbot)
+    assert element.link_style is False
+    assert not element.ui.popOff.isHidden()
+    assert element.ui.addAnother.property("class") != "link"
+    element.add_another()
+    assert all(not hasattr(w, "remove_button") for w in element.get_widgets())
+
+
+def test_link_style_is_ignored_for_tabs(qtbot):
+    element = RepeatingElement(which="tab", link_style=True)
+    qtbot.addWidget(element)
+    assert element.link_style is False

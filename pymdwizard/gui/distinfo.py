@@ -155,16 +155,23 @@ class DistInfo(WizardWidget):
         # The URL list gets a label above it like every other field; its own
         # row then holds only the add and remove buttons, and each URL field
         # has no label of its own beside it.
+        # The label and the list use the same spacing as the Data format
+        # label and field above.
+        networkr_widget = QWidget()
+        networkr_layout = QVBoxLayout(networkr_widget)
+        networkr_layout.setContentsMargins(0, 0, 0, 0)
+        networkr_layout.setSpacing(4)
         networkr_label = QLabel("URL of the website or GIS service")
         networkr_label.setProperty("class", "bold")
-        online_vlayout.addWidget(networkr_label)
+        networkr_layout.addWidget(networkr_label)
         self.networkr_list = RepeatingElement(
             add_text="Add another URL",
-            remove_text="Remove last",
+            link_style=True,
             widget_kwargs={"label": "", "line_name": "fgdc_networkr"},
         )
         self.networkr_list.add_another()
-        online_vlayout.addWidget(self.networkr_list)
+        networkr_layout.addWidget(self.networkr_list)
+        online_vlayout.addWidget(networkr_widget)
 
         # Add the container to the layout.
         self.ui.horizontalLayout_6.addWidget(online_container)
