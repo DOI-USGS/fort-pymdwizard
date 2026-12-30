@@ -1184,3 +1184,32 @@ def test_the_link_style_is_in_the_stylesheet(isolated_settings):
     assert 'QPushButton[class="link"]' in sheet
     assert 'QLabel[class="muted"]' in sheet
     assert 'QFrame[indent="true"]' in sheet
+
+# ---------------------------------------------------------------------------
+# The drop-down chevron
+# ---------------------------------------------------------------------------
+
+def test_the_drop_down_has_a_wide_button_and_a_chevron_image(qtbot, isolated_settings):
+    from PyQt5.QtGui import QPixmap
+
+    sheet = styles.build_stylesheet()
+
+    assert "QComboBox::drop-down" in sheet
+    assert "width: 28px;" in sheet
+    paths = re.findall(r"image: url\(([^)]+chevron-down-[0-9a-f]+\.png)\)", sheet)
+    assert len(paths) == 2      # normal and disabled
+    for path in paths:
+        assert not QPixmap(path).isNull(), path
+
+
+def test_colored_icon_writes_the_color_into_the_file_name(qtbot):
+    first = styles.colored_icon("chevron-down", "#123456")
+    second = styles.colored_icon("chevron-down", "#654321")
+
+    assert first.endswith("chevron-down-123456.png")
+    assert second.endswith("chevron-down-654321.png")
+    assert os.path.exists(first) and os.path.exists(second)
+
+
+def test_colored_icon_returns_nothing_for_a_missing_icon(qtbot, caplog):
+    assert styles.colored_icon("no-such-icon", "#123456") == ""

@@ -168,8 +168,68 @@ def build_stylesheet(fname=None):
     values["font_pt"] = platform_font_pt(size)
     values["font_pt_plus"] = platform_font_pt(size + 3)
     values["font_pt_title"] = platform_font_pt(size + 7)
+    values["chevron"] = colored_icon("chevron-down", TOKENS["muted"])
+    values["chevron_disabled"] = colored_icon("chevron-down", TOKENS["disabled"])
 
     return Template(template).safe_substitute(values)
+
+
+ICON_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "resources", "icons", "lucide")
+
+
+def colored_icon(name, color):
+    """
+    Description:
+        Writes a copy of a Lucide icon in one color, for a stylesheet image.
+
+    Passed arguments:
+        name (str): The icon's file name without ".svg".
+        color (str): A color such as "#4B5A68".
+
+    Returned objects:
+        str: The path of the copy with forward slashes, for url() in a
+            stylesheet, or an empty string if the icon cannot be read.
+
+    Notes:
+        Lucide icons use stroke="currentColor", which a stylesheet image does
+        not resolve, so the color is written into the SVG. The SVG is then
+        drawn into a PNG with QSvgRenderer (QtSvg), because a stylesheet
+        loads its image through Qt's image plugins and the SVG plugin needs
+        DLLs that are not always found. PNG support is built into Qt. The
+        PNG is 2x the 14 px the stylesheet shows, so it is sharp on a high
+        DPI screen. The file goes in the temporary folder; its name holds
+        the color, so a theme with other colors gets its own file.
+    """
+    import tempfile
+
+    from PyQt5.QtCore import QByteArray, Qt
+    from PyQt5.QtGui import QImage, QPainter
+    from PyQt5.QtSvg import QSvgRenderer
+
+    source = os.path.join(ICON_DIR, name + ".svg")
+    folder = os.path.join(tempfile.gettempdir(), "pymdwizard_icons")
+    target = os.path.join(folder, "%s-%s.png" % (name, color.lstrip("#").lower()))
+    try:
+        if not os.path.exists(target):
+            with open(source, encoding="utf-8") as icon_file:
+                svg = icon_file.read().replace("currentColor", color)
+            renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
+            if not renderer.isValid():
+                raise OSError("not a valid SVG")
+            image = QImage(28, 28, QImage.Format_ARGB32_Premultiplied)
+            image.fill(Qt.transparent)
+            painter = QPainter(image)
+            renderer.render(painter)
+            painter.end()
+            os.makedirs(folder, exist_ok=True)
+            if not image.save(target, "PNG"):
+                raise OSError("could not save the PNG")
+    except OSError as err:
+        logger.warning("Could not write the icon %s (%s).", target, err)
+        return ""
+    return target.replace("\\", "/")
 
 
 def apply_font(app):

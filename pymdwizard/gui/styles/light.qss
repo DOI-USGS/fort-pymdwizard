@@ -111,22 +111,43 @@ QPushButton[class="link"]:focus {
     padding: 2px 0px;
 }
 /* A drop-down has the border and padding of a text field, so it is as tall
-   (about 30 px) and looks the same. The drop-down area itself is not styled
-   (see the note on validation below), so the arrow stays. */
+   (about 30 px) and looks the same. The drop-down button is a 28 px wide area
+   at the right with a thin line before it and a chevron (the Lucide
+   chevron-down icon, colored by styles.colored_icon). Once ::drop-down has a
+   rule Qt no longer draws its own arrow, so ::down-arrow must have an image.
+   The right padding keeps the text clear of the button. */
 QComboBox {
     background: $surface;
     border: 1px solid $input_border;
     border-radius: 4px;
-    padding: 5px 8px;
+    padding: 5px 34px 5px 8px;
 }
 QComboBox:focus {
     border: 2px solid $focus;
-    padding: 4px 7px;
+    padding: 4px 33px 4px 7px;
 }
 QComboBox:disabled {
     background: $bg;
     color: $disabled;
     border-color: $border;
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    width: 28px;
+    border: none;
+    border-left: 1px solid $border;
+}
+QComboBox::drop-down:hover {
+    background: $accent_soft;
+}
+QComboBox::down-arrow {
+    image: url($chevron);
+    width: 14px;
+    height: 14px;
+}
+QComboBox::down-arrow:disabled {
+    image: url($chevron_disabled);
 }
 /* The page header: the section name as the title, the intro line below it in
    the muted text color, and the "* Required" legend in the color of the
@@ -354,11 +375,8 @@ QPlainTextEdit[validation="warning"]:focus {
     padding: 4px 7px 4px 5px;
 }
 
-/* A combo box with a state is drawn by the stylesheet. Its drop-down area is
-   deliberately not styled: any rule for ::drop-down makes Qt drop the arrow,
-   which a combo box needs. The cost is a small dark mark by the arrow, where
-   the style's own drop-down frame meets the box. A clean look needs a chevron
-   icon file for ::down-arrow (phase 8 of the UI modernization spec). */
+/* A combo box with a state is drawn by the stylesheet. Its drop-down area and
+   chevron are set with the other combo box rules near the top. */
 QComboBox[validation="error"] {
     background: $error_bg;
     border: 1px solid $error;
