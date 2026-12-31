@@ -23,7 +23,7 @@ import sys
 
 # Non-standard python libraries.
 try:
-    from PyQt5.QtWidgets import (QMessageBox, QDialog, QPlainTextEdit)
+    from PyQt5.QtWidgets import (QMessageBox, QDialog)
     from PyQt5.QtCore import Qt
 except ImportError as err:
     raise ImportError(err, __file__)
@@ -36,9 +36,17 @@ try:
     from pymdwizard.gui.fgdc_date import FGDCDate
     from pymdwizard.gui.repeating_element import RepeatingElement
     from pymdwizard.gui.ui_files import UI_DOICiteinfoImporter
-    from pymdwizard.gui.ui_files.spellinghighlighter import Highlighter
+    from pymdwizard.gui.info_icon import attach_info, fit_to_text
+    from pymdwizard.gui.styles import spacing
 except ImportError as err:
     raise ImportError(err, __file__)
+
+# Width of the publication date field: an eight-digit date with room to spare.
+DATE_FIELD_WIDTH = 180
+
+# Below this width the two columns of the form (the title and the date, the
+# two questions) are stacked in one column.
+STACK_BELOW = 760
 
 
 class Citeinfo(WizardWidget):  #
@@ -51,75 +59,49 @@ class Citeinfo(WizardWidget):  #
         parent (QWidget, optional): Parent widget. Defaults to None.
         include_lwork (bool, optional): If True, includes fields for a
             larger work citation. Defaults to True.
+        nested (bool, optional): If True, the form sits inside another form
+            (the larger work, a source citation, a cross reference), so its
+            group box has no title, frame or padding. Defaults to False, the
+            citation card of the Identification page.
+        doi_import (bool, optional): If True, the "Import from DOI" button
+            is shown. Defaults to True.
 
     Returned objects:
         None
 
     Workflow:
         Manages UI elements for citation (title, originator, links,
-        date), handles specialized mouse events for title, supports
-        DOI lookup, and performs XML conversion.
+        date), supports DOI lookup, and performs XML conversion.
 
     Notes:
-        The "mouse_move" method overrides standard behavior to simulate
-        a QLineEdit for the QPlainTextEdit title field.
+        The title is a growing text box that is kept to one paragraph:
+        "remove_returns" turns a line return into a space.
+        Under 760 px wide the two columns of the form are stacked in one
+        column (see "resizeEvent").
     """
 
     # Class attributes.
     drag_label = "Citation information <citeinfo>"
     acceptable_tags = ["citation", "citeinfo"]
+    nested = False
 
-    def __init__(self, parent=None, include_lwork=True):
+    def __init__(self, parent=None, include_lwork=True, nested=None,
+                 doi_import=True):
         # Set instance attributes.
         self.origin_hint = 'Suggested format "First M. Last"'
         self.include_lwork = include_lwork
         self.schema = "bdp"
+        if nested is not None:
+            self.nested = nested
+        self.doi_import = doi_import
+        self._stacked = False
 
         # Initialize the base class.
         WizardWidget.__init__(self, parent=parent)
         self.doi_lookup = None
 
-        # Initialize components for title widget.
-        self.highlighter = Highlighter(self.ui.fgdc_title.document())
+        # The title is one paragraph.
         self.ui.fgdc_title.textChanged.connect(self.remove_returns)
-        self.ui.fgdc_title.setMaximumHeight(42)
-
-        # Override mouse move event for single-line behavior.
-        self.ui.fgdc_title.mouseMoveEvent = self.mouse_move
-
-    def mouse_move(self, e):
-        """
-        Description:
-            Override the mouse move event to ignore vertical scrolling,
-            making QPlainTextEdit behave like a QLineEdit.
-
-        Passed arguments:
-            e (QEvent): The PyQt mouse event object.
-
-        Returned objects:
-            None
-
-        Workflow:
-            1. If the mouse is within the main text area, call the
-               default handler.
-            2. Force the vertical scroll bar to its minimum value.
-
-        Notes:
-            None
-        """
-
-        # Check if mouse is within the primary text area.
-        if (
-                e.y() < self.ui.fgdc_title.height() - 3
-                and e.x() < self.ui.fgdc_title.width() - 3
-        ):
-            QPlainTextEdit.mouseMoveEvent(self.ui.fgdc_title, e)
-
-        # Force scrollbar to the top (minimum value).
-        self.ui.fgdc_title.verticalScrollBar().setValue(
-            self.ui.fgdc_title.verticalScrollBar().minimum()
-        )
-
     def remove_returns(self):
         """
         Description:
@@ -173,11 +155,14 @@ class Citeinfo(WizardWidget):  #
 
         Workflow:
             Initializes the main UI, conditionally adds the Larger Work
-            widget, sets up date and repeating link/originator widgets,
-            and initializes drag-and-drop.
+            widget, sets up the date and the repeating link and originator
+            lists, turns the explaining help lines into info icons, spaces
+            the form and initializes drag-and-drop.
 
         Notes:
-            None
+            The help that says how to fill a field in (the date format, the
+            publisher and place hint) stays printed; the help that explains a
+            field is in an info icon (see info_icon.py).
         """
 
         # Instantiate the main UI elements.
@@ -187,7 +172,8 @@ class Citeinfo(WizardWidget):  #
         # Conditionally include Larger Work Citation widget.
         if self.include_lwork:
             # Create a nested Citeinfo widget for larger work.
-            self.lworkcit_widget = Citeinfo(parent=self, include_lwork=False)
+            self.lworkcit_widget = Citeinfo(
+                parent=self, include_lwork=False, nested=True)
 
             # Set a custom label for the nested widget's title field.
             self.lworkcit_widget.ui.lbl_dataset_title.setText(
@@ -201,30 +187,34 @@ class Citeinfo(WizardWidget):  #
         else:
             # Hide the larger work section if not included.
             self.ui.fgdc_lworkcit.hide()
+            self.ui.divider_lwork.hide()
 
         # Initial call to update visibility of larger work fields.
         self.include_lworkext_change(self.ui.radio_lworkyes.isChecked())
 
-        # Hide extended sections initially.
-        self.ui.series_ext.hide()
-        self.ui.pub_ext.hide()
+        # The series fields open with "Yes"; the publication fields are
+        # open until the user says "No" (the choice is "Yes" by default).
+        self.ui.series_ext.setVisible(self.ui.radio_seriesyes.isChecked())
+        self.ui.pub_ext.setVisible(self.ui.radio_pubinfoyes.isChecked())
 
-        # Initialize and add the publication date widget.
+        # Initialize and add the publication date widget. The label row above
+        # it has the "*" and the format hint, so the widget shows only its
+        # field.
         self.ui.pubdate_widget = FGDCDate(
-            label="YYYYMMDD  ",
+            label="",
             show_format=False,
-            required=True,
+            required=False,
             fgdc_name="fgdc_pubdate",
         )
+        self.ui.pubdate_widget.ui.label.hide()
+        self.ui.pubdate_widget.ui.fgdc_caldate.setFixedWidth(DATE_FIELD_WIDTH)
         self.ui.pubdate_layout.addWidget(self.ui.pubdate_widget)
 
         # Initialize and add the RepeatingElement for Online Links.
         self.onlink_list = RepeatingElement(
             add_text="Add online link",
-            remove_text="Remove last",
-            italic_text="Is there a link to the data or the agency "
-                        "that produced it? If so, provide the URL(s).",
-            widget_kwargs={"label": "Link", "line_name": "fgdc_onlink"},
+            link_style=True,
+            widget_kwargs={"label": "", "line_name": "fgdc_onlink"},
         )
         self.onlink_list.add_another()
         self.ui.onlink_layout.addWidget(self.onlink_list)
@@ -232,13 +222,10 @@ class Citeinfo(WizardWidget):  #
         # Initialize and add the RepeatingElement for Originators.
         self.fgdc_origin = RepeatingElement(
             add_text="Add originator",
-            remove_text="Remove last",
-            italic_text="Who created the dataset? List the organization "
-                        "and/or person(s)",
+            link_style=True,
             widget_kwargs={
-                "label": "Originator",
+                "label": "",
                 "line_name": "fgdc_origin",
-                "required": True,
                 "placeholder_text": self.origin_hint,
                 "spellings": False,
             },
@@ -246,9 +233,139 @@ class Citeinfo(WizardWidget):  #
         self.ui.originator_layout.addWidget(self.fgdc_origin)
         self.fgdc_origin.add_another()
 
+        # The help that explains a field is in an info icon next to its label.
+        self.help_icons = {
+            key: attach_info(head, note) for key, head, note in (
+                ("title", self.ui.head_title, self.ui.label_34),
+                ("pubdate", self.ui.head_pubdate, self.ui.label_38),
+                ("origin", self.ui.head_origin, self.ui.label_origin_help),
+                ("onlink", self.ui.head_onlink, self.ui.label_onlink_help),
+                ("geoform", self.ui.head_geoform, self.ui.label_36),
+                ("series", self.ui.head_series, self.ui.label_44),
+                ("lwork", self.ui.head_lwork, self.ui.label_66),
+            )
+        }
+        self.fit_questions()
+
+        self.space_form()
+
         # Setup drag-and-drop functionality for the main widget.
         self.setup_dragdrop(self)
 
+    def fit_questions(self):
+        """
+        Description:
+            Lets each question take the room of its row and wrap, but no more
+            than its text needs, so the info icon after it stays next to it.
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Notes:
+            Call it again after a question gets new text.
+        """
+
+        for head, question in (
+                (self.ui.head_series, self.ui.label_43),
+                (self.ui.head_pubinfo, self.ui.label_49),
+                (self.ui.head_lwork, self.ui.label_65)):
+            fit_to_text(question)
+            head.setStretch(0, 100)
+            head.setStretch(head.count() - 1, 1)
+
+    def space_form(self):
+        """
+        Description:
+            Sets the gaps of the form: label to help to field inside each
+            group, between the groups and between the rows (styles/spacing.py).
+
+        Passed arguments:
+            None
+
+        Returned objects:
+            None
+
+        Workflow:
+            The two columns of a row are separate groups, so each starts right
+            under its own label row, whatever the other column holds. The
+            groups that are in the grids are spaced one by one.
+        """
+
+        ui = self.ui
+        for head in (
+                ui.head_title, ui.head_pubdate, ui.head_origin, ui.head_onlink,
+                ui.head_geoform, ui.head_series, ui.head_pubinfo,
+                ui.head_lwork, ui.head_sername, ui.head_issue,
+                ui.head_publish, ui.head_pubplace):
+            head.setSpacing(4)
+        for group in (
+                ui.help_title, ui.help_pubdate, ui.help_origin, ui.help_onlink,
+                ui.help_geoform, ui.help_edition, ui.help_othercit,
+                ui.series_name_box, ui.series_issue_box, ui.pub_publish_box,
+                ui.pub_place_box, ui.fgdc_serinfo, ui.fgdc_pubinfo,
+                ui.fgdc_lworkcit):
+            spacing.tidy_container(group)
+        for ext in (ui.series_ext, ui.pub_ext):
+            ext.layout().setSpacing(spacing.BETWEEN_FIELDS)
+        ui.doi_layout.setSpacing(12)
+
+        # The grids: a gap between the columns and, when the columns are
+        # stacked, between the groups.
+        self._second_stretch = {}
+        for grid in (ui.grid_title, ui.grid_lists, ui.grid_format,
+                     ui.grid_questions):
+            grid.setHorizontalSpacing(spacing.GRID_COLUMN_GAP)
+            grid.setVerticalSpacing(spacing.BETWEEN_FIELDS)
+            self._second_stretch[grid] = grid.columnStretch(1)
+        self._stackable = [
+            (ui.grid_title, ui.help_pubdate),
+            (ui.grid_questions, ui.fgdc_pubinfo),
+        ]
+
+        # The rows of the card, and the room under its title.
+        card = ui.verticalLayout_4
+        card.setSpacing(spacing.BETWEEN_FIELDS)
+        if self.nested:
+            ui.fgdc_citeinfo.setTitle("")
+            ui.fgdc_citeinfo.setProperty("plain", "true")
+            card.setContentsMargins(0, 0, 0, 0)
+        else:
+            card.setContentsMargins(
+                0, spacing.TITLE_TO_CONTENT - spacing.TITLE_TO_HELP, 0, 0)
+        ui.doi_row.setVisible(self.doi_import)
+
+    def resizeEvent(self, event):
+        """Stacks the two columns of the form when it gets narrow."""
+        super().resizeEvent(event)
+        self.stack_columns(self.width() < STACK_BELOW)
+
+    def stack_columns(self, stacked):
+        """
+        Description:
+            Puts the second group of the title row and of the question row
+            under the first group, or back beside it.
+
+        Passed arguments:
+            stacked (bool): True for one column.
+
+        Returned objects:
+            None
+        """
+
+        if stacked == self._stacked or not hasattr(self, "_stackable"):
+            return
+        self._stacked = stacked
+        for grid, second in self._stackable:
+            grid.removeWidget(second)
+            if stacked:
+                grid.addWidget(second, 1, 0, Qt.AlignTop)
+            else:
+                grid.addWidget(second, 0, 1, Qt.AlignTop)
+            grid.setColumnStretch(
+                1, 0 if stacked else self._second_stretch[grid])
     def connect_events(self):
         """
         Description:
@@ -630,8 +747,9 @@ class Citeinfo(WizardWidget):  #
         # Call base class clear method.
         WizardWidget.clear_widget(self)
 
-        # Reset radio buttons to hide optional sections.
-        self.ui.radio_pubinfono.setChecked(True)
+        # Reset the questions: no series, and "Yes" for the publication
+        # information, which is the choice a new citation starts with.
+        self.ui.radio_pubinfoyes.setChecked(True)
         self.ui.radio_seriesno.setChecked(True)
 
     def to_xml(self):

@@ -325,6 +325,15 @@ QGroupBox[card="true"] QGroupBox {
     border-radius: 0;
     padding-top: 22px;
 }
+/* The citation form inside another form (the larger work, a source, a cross
+   reference): its group box has no title, no frame and no padding. */
+QGroupBox[plain="true"],
+QGroupBox[card="true"] QGroupBox[plain="true"] {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
 
 /* The jump bar buttons (gui/jump_bar.py): a pill per card. The one that is
    checked is the card in view. The size, weight and style are set here, as for

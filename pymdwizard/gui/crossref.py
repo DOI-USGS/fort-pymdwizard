@@ -52,6 +52,8 @@ class Crossref(Citeinfo):
     # Class attributes.
     drag_label = "Cross Reference <crossref>"
     acceptable_tags = ["crossref", "citeinfo"]
+    # The form sits in the Cross Reference card, so it has no card of its own.
+    nested = True
 
     def build_ui(self,):
         """
@@ -82,13 +84,13 @@ class Crossref(Citeinfo):
 
         # Hide the larger work citation section.
         self.ui.fgdc_lworkcit.hide()
+        self.ui.divider_lwork.hide()
 
-        # Rename the primary title label.
+        # Rename the primary title label, and drop the help of the title and
+        # of the date (a cross reference is a publication, not a dataset).
         self.ui.lbl_dataset_title.setText("Crossref Title")
-
-        # Hide internal labels (likely from parent Citeinfo).
-        self.ui.label_34.hide()
-        self.ui.label_38.hide()
+        self.help_icons["title"].hide()
+        self.help_icons["pubdate"].hide()
 
         # Rename other specific labels.
         self.ui.label_47.setText("Author/Originator")
@@ -97,11 +99,11 @@ class Crossref(Citeinfo):
         # Set a default geoform value.
         self.ui.fgdc_geoform.setCurrentText("publication")
         self.ui.label_51.setText("Online Link to the Publication")
-        self.ui.label_53.setText(
+        self.ui.label_49.setText(
             "Can you provide more publication information?"
         )
         self.ui.label_43.setText("Is this publication part of a series?")
-
+        self.fit_questions()
     def connect_events(self):
         """
         Description:

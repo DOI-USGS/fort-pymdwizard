@@ -60,11 +60,21 @@ def test_group_boxes_inside_a_card_are_not_cards(idinfo):
 
 
 def test_the_cards_are_in_one_card_container(idinfo):
-    assert isinstance(idinfo.card_columns, CardColumns)
-    shown = idinfo.card_columns.cards_in_column(0) + idinfo.card_columns.cards_in_column(1)
+    columns = idinfo.card_columns
+    assert isinstance(columns, CardColumns)
+    shown = (columns.top_cards + columns.cards_in_column(0)
+             + columns.cards_in_column(1) + columns.bottom_cards)
     assert sorted(card.objectName() for card in shown) == sorted(
         section.objectName() for _label, section in idinfo.card_entries
     )
+
+
+def test_the_citation_is_a_full_width_card_above_the_columns(idinfo):
+    columns = idinfo.card_columns
+    assert columns.top_cards == [idinfo.citation]
+    assert columns.top.isAncestorOf(idinfo.citation)
+    assert idinfo.citation not in (
+        columns.cards_in_column(0) + columns.cards_in_column(1))
 
 
 def test_no_section_has_a_fixed_width(idinfo):

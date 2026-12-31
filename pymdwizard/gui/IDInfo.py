@@ -127,10 +127,9 @@ class IdInfo(WizardWidget):
         self.useconst = Useconst(parent=self)
         self.status = Status(parent=self)
         self.timeperd = Timeperd(parent=self)
-        self.citation = Citeinfo(parent=self)
-
-        # Hide DOI import button for now.
-        self.citation.ui.btn_import_doi.hide()
+        # The dataset's own citation has no "Import from DOI" button; the
+        # larger work and the other citations do.
+        self.citation = Citeinfo(parent=self, doi_import=False)
 
         # Initialize other information, such as data credit, abstract, purpose,
         # supplemental, and native environment.
@@ -166,9 +165,12 @@ class IdInfo(WizardWidget):
 
         page = self.ui.verticalLayout_3
         page.setContentsMargins(*PAGE_MARGINS)
+        # The citation is the first card and spans the page: it is taller
+        # than the other cards, and its rows use the whole width.
         self.card_columns = CardColumns(
             [section for _label, section in self.card_entries],
             parent=self.ui.idinfo_main_widget,
+            full_width=[self.citation],
         )
         page.addWidget(self.card_columns)
         page.addStretch(1)

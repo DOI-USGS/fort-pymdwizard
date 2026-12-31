@@ -92,7 +92,8 @@ class SRCInfo(WizardWidget):  #
 
         # Initialize child widgets.
         self.timeinfo = Timeinfo()
-        self.citation = Citeinfo(parent=self, include_lwork=False)
+        self.citation = Citeinfo(
+            parent=self, include_lwork=False, nested=True)
 
         # Place citation widget in its frame.
         self.ui.fgdc_srccite.layout().addWidget(self.citation)
