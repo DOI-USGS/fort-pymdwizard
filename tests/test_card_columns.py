@@ -306,10 +306,55 @@ def test_a_wide_full_width_card_does_not_raise_the_two_column_threshold(
     assert widget.two_column_threshold() == widget.two_column_min
 
 
-def test_full_width_cards_must_be_the_last_cards(qtbot):
-    cards = _make_cards([60, 60, 60])
+def test_full_width_cards_must_be_the_first_or_the_last_cards(qtbot):
+    cards = _make_cards([60, 60, 60, 60])
     with pytest.raises(ValueError):
-        CardColumns(cards, full_width=[cards[0]])
+        CardColumns(cards, full_width=[cards[1]])
+    with pytest.raises(ValueError):
+        CardColumns(cards, full_width=[cards[0], cards[2]])
+
+
+@pytest.fixture
+def with_first_full_width(qtbot):
+    cards = _make_cards([300, 60, 120, 80])
+    widget = CardColumns(cards, full_width=[cards[0]])
+    qtbot.addWidget(widget)
+    widget.resize(800, 600)
+    widget.show()
+    return widget
+
+
+def test_a_first_full_width_card_is_in_neither_column(with_first_full_width):
+    widget = with_first_full_width
+    first = widget.cards[0]
+    widget.set_columns(2)
+    assert first not in widget.cards_in_column(0) + widget.cards_in_column(1)
+    assert (widget.cards_in_column(0) + widget.cards_in_column(1)
+            == widget.cards[1:])
+    assert widget.top.isAncestorOf(first)
+    assert widget.bottom.isHidden()
+
+
+def test_a_first_full_width_card_is_above_the_columns_and_as_wide_as_the_page(
+        qtbot, with_first_full_width):
+    widget = with_first_full_width
+    _resize_and_wait(qtbot, widget, 1400, 2)
+    qtbot.wait(50)
+    first = widget.cards[0]
+    top_left = first.mapTo(widget, first.rect().topLeft())
+    assert top_left.y() == 0
+    assert top_left.x() == 0
+    assert first.width() == widget.width()
+    assert first.geometry().bottom() <= widget.flow.geometry().top()
+
+
+def test_first_and_last_cards_can_both_be_full_width(qtbot):
+    cards = _make_cards([60, 60, 60, 60])
+    widget = CardColumns(cards, full_width=[cards[0], cards[-1]])
+    qtbot.addWidget(widget)
+    assert widget.top_cards == [cards[0]]
+    assert widget.flow_cards == cards[1:3]
+    assert widget.bottom_cards == [cards[-1]]
 
 
 def test_without_full_width_cards_the_bottom_row_is_hidden(columns):

@@ -40,10 +40,11 @@ back and forth when the page height changes and a scroll bar appears or
 disappears, which changes the width by about 15 pixels.
 
 A card that is too wide for half the page (a card with tabs that hold a long
-form) can be passed in full_width. Those cards must be the last cards of the
-page. They sit under the columns and span the whole width, so the other cards
-still get two columns, and the page order is the same in both layouts. They
-are left out of the threshold above.
+form) or too tall for one column (the citation) can be passed in full_width.
+Those cards must be the first cards of the page, the last cards, or both. The
+first ones sit above the columns and the last ones under them, and they span
+the whole width, so the other cards still get two columns, and the page order
+is the same in both layouts. They are left out of the threshold above.
 
 The change is applied by a zero-delay timer, after the resize that asked for
 it, because moving widgets while a resize is being handled can trigger another
@@ -113,14 +114,22 @@ class CardColumns(QWidget):
         super().__init__(parent)
         self.setObjectName("card_columns")
         self.cards = list(cards)
-        # Cards that span the whole width, below the columns. They are the
-        # last cards of the page, so the page order is the same in one column
-        # and in two.
+        # Cards that span the whole width: the first cards of the page sit
+        # above the columns and the last cards below them, so the page order
+        # is the same in one column and in two.
         self.full_width = [card for card in self.cards if card in list(full_width)]
-        self.flow_cards = [
-            card for card in self.cards if card not in self.full_width]
-        if self.cards[len(self.flow_cards):] != self.full_width:
-            raise ValueError("Full width cards must be the last cards")
+        first = 0
+        while first < len(self.cards) and self.cards[first] in self.full_width:
+            first += 1
+        last = len(self.cards)
+        while last > first and self.cards[last - 1] in self.full_width:
+            last -= 1
+        self.top_cards = self.cards[:first]
+        self.flow_cards = self.cards[first:last]
+        self.bottom_cards = self.cards[last:]
+        if self.top_cards + self.bottom_cards != self.full_width:
+            raise ValueError(
+                "Full width cards must be the first or the last cards")
         self.two_column_min = two_column_min
         self.column_count = 0
         self._apply_scheduled = False
@@ -128,6 +137,16 @@ class CardColumns(QWidget):
         page = QVBoxLayout(self)
         page.setContentsMargins(0, 0, 0, 0)
         page.setSpacing(GAP)
+        # The full width cards at the top, one above the other, over the
+        # columns.
+        self.top = QWidget(self)
+        top = QVBoxLayout(self.top)
+        top.setContentsMargins(0, 0, 0, 0)
+        top.setSpacing(GAP)
+        for card in self.top_cards:
+            top.addWidget(card)
+        page.addWidget(self.top)
+        self.top.setVisible(bool(self.top_cards))
         self.flow = QWidget(self)
         row = QHBoxLayout(self.flow)
         row.setContentsMargins(0, 0, 0, 0)
@@ -146,10 +165,10 @@ class CardColumns(QWidget):
         bottom = QVBoxLayout(self.bottom)
         bottom.setContentsMargins(0, 0, 0, 0)
         bottom.setSpacing(GAP)
-        for card in self.full_width:
+        for card in self.bottom_cards:
             bottom.addWidget(card)
         page.addWidget(self.bottom)
-        self.bottom.setVisible(bool(self.full_width))
+        self.bottom.setVisible(bool(self.bottom_cards))
         page.addStretch(1)
 
         self.set_columns(1)
