@@ -277,6 +277,29 @@ def _tidy_field_container(widget):
         layout.addStretch(1)
 
 
+def tidy_container(widget):
+    """
+    Description:
+        Spaces the label, help line and field inside one container, as
+        tidy_card does for the help_ containers of a card.
+
+    Passed arguments:
+        widget (QWidget): A container with a QVBoxLayout. Its items are a
+            label (a bold QLabel, or a QHBoxLayout that starts with one), an
+            optional help line and the field, or more fields.
+
+    Returned objects:
+        None
+
+    Notes:
+        For a form whose fields sit in rows of a grid, so tidy_card cannot
+        reach them. Call it once for each container, after the container has
+        its widgets.
+    """
+
+    _tidy_field_container(widget)
+
+
 def tidy_card(card):
     """
     Description:
