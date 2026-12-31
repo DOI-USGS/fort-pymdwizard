@@ -35,6 +35,7 @@ keep their insides until they are redesigned.
 
 # Non-standard python libraries.
 try:
+    from PyQt5 import sip
     from PyQt5.QtGui import QFont, QFontMetrics, QGuiApplication
     from PyQt5.QtWidgets import (
         QFrame, QGroupBox, QLabel, QRadioButton, QVBoxLayout, QWidget,
@@ -151,8 +152,8 @@ def _kind(widget):
 
 def _groups(entries):
     """
-    Splits the card's items into groups. entries: (item, widget or None,
-    kind). Returns a list of (kind of group, [entries]).
+    Splits the card's items into groups. entries: (alignment or layout,
+    widget or None, kind). Returns a list of (kind of group, [entries]).
       field:   a label, then a help line and one other item, if they follow
       help:    a help line on its own (the card's help line when first)
       choices: radio buttons, each with the indent under it
@@ -227,16 +228,24 @@ def _is_field_container(widget):
 
 def _take_entries(layout):
     """Empties a layout. Returns (entries, stretch_at_end); spacer items are
-    dropped, a stretch at the end is remembered."""
+    dropped, a stretch at the end is remembered.
+
+    An entry is (alignment, widget, kind) for a widget and (layout, None,
+    kind) for a layout. A widget's old layout item is deleted at once: Qt
+    tells only the first live item of a widget when the widget's size
+    changes, so a new item added while the old one lives keeps a cached
+    height-for-width that never updates (a form shown or hidden later left
+    the card at its old height until the window was resized)."""
     entries = []
     stretch_at_end = False
     while layout.count():
         item = layout.takeAt(0)
         widget = item.widget()
         if widget is not None:
-            entries.append((item, widget, _kind(widget)))
+            entries.append((item.alignment(), widget, _kind(widget)))
+            sip.delete(item)
         elif item.layout() is not None:
-            entries.append((item, None, _layout_kind(item.layout())))
+            entries.append((item.layout(), None, _layout_kind(item.layout())))
         else:
             stretch_at_end = not layout.count()
     return entries, stretch_at_end
@@ -245,13 +254,13 @@ def _take_entries(layout):
 def _add_members(layout, group_kind, members):
     """Adds the members of a group to a layout with the gaps between them."""
     previous = None
-    for item, widget, kind in members:
+    for placement, widget, kind in members:
         if previous is not None:
             layout.addSpacing(_inner_gap(group_kind, previous, kind))
         if widget is not None:
-            layout.addWidget(widget, 0, item.alignment())
+            layout.addWidget(widget, 0, placement)
         else:
-            layout.addLayout(item.layout())
+            layout.addLayout(placement)
         previous = kind
 
 
@@ -303,7 +312,7 @@ def tidy_card(card):
     card.setProperty("tidy", "true")
 
     entries, stretch_at_end = _take_entries(layout)
-    for _item, widget, _kind_of in entries:
+    for _placement, widget, _kind_of in entries:
         if widget is not None and _is_field_container(widget):
             _tidy_field_container(widget)
 

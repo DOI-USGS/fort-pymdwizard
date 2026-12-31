@@ -20,6 +20,7 @@ None
 
 # Non-standard python libraries.
 try:
+    from PyQt5 import sip
     from PyQt5.QtWidgets import (QDialog, QMessageBox, QLineEdit, QComboBox,
                                  QFrame, QRadioButton)
 except ImportError as err:
@@ -118,9 +119,18 @@ class ContactInfo(WizardWidget):
         ui.divider_mailing = divider
 
         layout = ui.verticalLayout_7
+        # (widget, alignment) or (None, layout). A widget's old layout item
+        # is deleted at once, or the new one never learns of size changes
+        # (see spacing._take_entries).
         items = []
         while layout.count():
-            items.append(layout.takeAt(0))
+            item = layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                items.append((widget, item.alignment()))
+                sip.delete(item)
+            else:
+                items.append((None, item.layout()))
         layout.setSpacing(0)
         # The gap above each block; the order is the .ui file's.
         gaps = {
@@ -130,18 +140,17 @@ class ContactInfo(WizardWidget):
             "fgdc_cntaddr": spacing.SUBHEAD_BELOW,
             "cell_cntinst": spacing.GRID_ROW_GAP,
         }
-        for item in items:
-            widget = item.widget()
-            name = widget.objectName() if widget else item.layout().objectName()
+        for widget, placement in items:
+            name = widget.objectName() if widget else placement.objectName()
             if name == "lbl_mailing":
                 layout.addSpacing(spacing.DIVIDER_ABOVE)
                 layout.addWidget(divider)
             if name in gaps:
                 layout.addSpacing(gaps[name])
             if widget is not None:
-                layout.addWidget(widget, 0, item.alignment())
+                layout.addWidget(widget, 0, placement)
             else:
-                layout.addLayout(item.layout())
+                layout.addLayout(placement)
 
     def connect_events(self):
         """

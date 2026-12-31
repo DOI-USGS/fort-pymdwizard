@@ -155,9 +155,7 @@ def test_choosing_no_sources_hides_the_sources_again(page):
     assert source.ui.frame_sourceinfo.isHidden()
     assert source.to_xml() is None or len(source.to_xml()) == 0
 
-@pytest.mark.xfail(reason="Flaky: passes on its own and fails in a longer run; "
-                          "the card does grow in the app (tab page sizing)",
-                   strict=False)
+
 def test_the_step_card_grows_when_the_contact_form_opens(page, qtbot):
     """A tab widget does not pass a size change of its page up, so the card
     around the steps was left too short and clipped the form."""
@@ -171,10 +169,10 @@ def test_the_step_card_grows_when_the_contact_form_opens(page, qtbot):
     assert card.height() >= card.sizeHint().height()
 
 
-@pytest.mark.xfail(reason="Known: after Yes then No the step card keeps the "
-                          "height of the open contact form (tab page sizing)",
-                   strict=False)
 def test_the_step_card_shrinks_when_the_contact_form_closes(page, qtbot):
+    """The step card's layout item kept a stale height-for-width (see
+    spacing._take_entries), so after Yes then No it stayed tall until the
+    window was resized."""
     card = cards.top_level_group_boxes(page.procstep)[0]
     contact = page.procstep.proc_step.get_widgets()[0].proccont
     qtbot.wait(100)
