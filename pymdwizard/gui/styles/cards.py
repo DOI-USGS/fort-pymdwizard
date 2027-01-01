@@ -29,9 +29,19 @@ the property changes, so the widget is unpolished and polished again after each
 change, as set_validation does.
 """
 
+# Standard python libraries.
+from html import escape
+
 # Non-standard python libraries.
 try:
+    from PyQt5.QtCore import Qt
     from PyQt5.QtWidgets import QGroupBox
+except ImportError as err:
+    raise ImportError(err, __file__)
+
+# Custom import/libraries.
+try:
+    from pymdwizard.gui.styles.tokens import TOKENS
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -67,6 +77,30 @@ def set_card(widget, on=True):
     style.unpolish(widget)
     style.polish(widget)
     widget.update()
+
+
+def mark_required(label):
+    """
+    Description:
+        Adds the required marker, a "*" in the accent color, at the end of the
+        help line of a card whose one field is required.
+
+    Passed arguments:
+        label (QLabel): The help line, the first item of the card. Its text is
+            plain text.
+
+    Returned objects:
+        None
+
+    Notes:
+        Call it once for a label. A card with several fields puts the marker
+        after the label of each field that is required instead.
+    """
+
+    label.setTextFormat(Qt.RichText)
+    label.setText(
+        '%s <b><font color="%s">*</font></b>'
+        % (escape(label.text(), quote=False), TOKENS["accent"]))
 
 
 def set_cards(widgets, on=True):

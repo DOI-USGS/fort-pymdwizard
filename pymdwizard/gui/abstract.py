@@ -29,6 +29,7 @@ try:
     from pymdwizard.core import (utils, xml_utils)
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_abstract
+    from pymdwizard.gui.styles import cards
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -81,6 +82,9 @@ class Abstract(WizardWidget):
 
         # Set up the instantiated UI.
         self.ui.setupUi(self)
+
+        # The abstract is required: the marker follows the help line.
+        cards.mark_required(self.ui.label)
 
         # Initialize drag-and-drop features for the widget.
         self.setup_dragdrop(self)

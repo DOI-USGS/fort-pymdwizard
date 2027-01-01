@@ -27,7 +27,7 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.card_columns import CardColumns, PAGE_MARGINS
     from pymdwizard.gui.jump_bar import JumpBar
-    from pymdwizard.gui.styles import cards
+    from pymdwizard.gui.styles import cards, spacing
     from pymdwizard.gui.ui_files import UI_IdInfo
     from pymdwizard.gui.PointOfContact import ContactInfoPointOfContact
     from pymdwizard.gui.Taxonomy import Taxonomy
@@ -162,6 +162,14 @@ class IdInfo(WizardWidget):
         ]
         for _label, section in self.card_entries:
             cards.set_cards(cards.top_level_group_boxes(section))
+        # The sections that are one text box under a help line are spaced as
+        # the report cards of the Data Quality page. The other sections keep
+        # their insides until they are redesigned.
+        for section in (self.descript, self.purpose, self.supplinf,
+                        self.accconst, self.useconst, self.datacredit,
+                        self.native):
+            for box in cards.top_level_group_boxes(section):
+                spacing.tidy_card(box)
 
         page = self.ui.verticalLayout_3
         page.setContentsMargins(*PAGE_MARGINS)

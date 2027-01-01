@@ -1,6 +1,7 @@
 """Unittests for gui.IDInfo (the Identification page)"""
 import pytest
-from PyQt5.QtWidgets import QGroupBox
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QGroupBox, QLabel
 
 from pymdwizard.gui import MetadataRoot
 from pymdwizard.gui.card_columns import CardColumns
@@ -130,3 +131,43 @@ def test_the_jump_bar_is_only_as_tall_as_its_rows(qtbot, idinfo):
     qtbot.waitUntil(
         lambda: bar.height() == bar.heightForWidth(bar.width()), timeout=2000
     )
+
+# ---------------------------------------------------------------------------
+# The text box cards
+# ---------------------------------------------------------------------------
+
+TEXT_SECTIONS = ("descript", "purpose", "supplinf", "accconst", "useconst",
+                 "datacredit", "native")
+
+
+def test_the_text_cards_are_spaced_like_the_report_cards(idinfo):
+    for name in TEXT_SECTIONS:
+        box = cards.top_level_group_boxes(getattr(idinfo, name))[0]
+        assert box.property("tidy") == "true", name
+        # The help line comes first, right under the title.
+        assert box.layout().contentsMargins().top() == 0, name
+
+
+def test_the_required_text_cards_have_a_marker_after_the_help_line(idinfo):
+    abstract = idinfo.descript.abstract.ui.label
+    purpose = idinfo.purpose.ui.label_2
+    for label in (abstract, purpose):
+        assert label.textFormat() == Qt.RichText
+        assert label.text().rstrip().endswith("*</font></b>")
+    assert "Provide a description of the dataset." in abstract.text()
+    # An optional card has none.
+    assert "*" not in idinfo.supplinf.ui.label.text()
+
+
+def test_mark_required_escapes_the_help_text(qtbot):
+    label = QLabel("Is a < b & c > d?")
+    qtbot.addWidget(label)
+    cards.mark_required(label)
+    assert "&lt; b &amp; c &gt; d?" in label.text()
+    assert label.text().endswith("*</font></b>")
+
+
+def test_the_text_cards_have_no_fixed_height(idinfo):
+    for name in TEXT_SECTIONS:
+        box = cards.top_level_group_boxes(getattr(idinfo, name))[0]
+        assert box.minimumHeight() == 0, name

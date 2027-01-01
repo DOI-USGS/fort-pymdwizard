@@ -33,16 +33,16 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="topMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="rightMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <property name="bottomMargin">
-    <number>3</number>
+    <number>0</number>
    </property>
    <item>
     <widget class="QGroupBox" name="groupBox">
@@ -56,24 +56,25 @@
       <string>Native Data Set Environment</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
        <widget class="QLabel" name="label">
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
-        </property>
-        <property name="font">
-         <font>
-          <italic>true</italic>
-         </font>
-        </property>
-        <property name="class" stdset="0">
-         <string notr="true">italic</string>
-        </property>
         <property name="text">
          <string>Describe the computer operating system and software (including version) used to produce this data set, in addition to file name and data size. Or, reference the software release and files that contain this information.</string>
+        </property>
+        <property name="class" stdset="0">
+         <string notr="true">muted</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -89,7 +90,7 @@
          </sizepolicy>
         </property>
         <property name="plainText">
-         <string/>
+         <string />
         </property>
        </widget>
       </item>
@@ -105,6 +106,6 @@
    <header>growingtextedit</header>
   </customwidget>
  </customwidgets>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>
