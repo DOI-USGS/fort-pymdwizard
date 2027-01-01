@@ -171,3 +171,28 @@ def test_the_text_cards_have_no_fixed_height(idinfo):
     for name in TEXT_SECTIONS:
         box = cards.top_level_group_boxes(getattr(idinfo, name))[0]
         assert box.minimumHeight() == 0, name
+
+# ---------------------------------------------------------------------------
+# The point of contact card
+# ---------------------------------------------------------------------------
+
+def test_the_contact_question_is_a_yes_no_toggle(idinfo):
+    ui = idinfo.ptcontac.ui
+    assert ui.rbtn_yes.property("segment") == "first"
+    assert ui.rbtn_no.property("segment") == "last"
+    assert ui.label.property("class") == "bold"
+    assert ui.label_2.property("class") == "muted"
+    layout = ui.main_layout
+    # The question, then its help line, then the toggle, then the form.
+    assert layout.indexOf(ui.label) < layout.indexOf(ui.label_2)
+    assert layout.indexOf(ui.label_2) < layout.indexOf(idinfo.ptcontac.cntinfo)
+
+
+def test_no_hides_the_contact_form_and_writes_no_contact(idinfo, qtbot):
+    contact = idinfo.ptcontac
+    contact.ui.rbtn_no.click()
+    assert contact.cntinfo.isHidden()
+    assert contact.to_xml() is None
+    contact.ui.rbtn_yes.click()
+    assert not contact.cntinfo.isHidden()
+    assert contact.to_xml().tag == "ptcontac"

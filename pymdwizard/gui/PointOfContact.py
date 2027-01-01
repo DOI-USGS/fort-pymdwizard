@@ -30,6 +30,7 @@ try:
     from pymdwizard.gui.wiz_widget import WizardWidget
     from pymdwizard.gui.ui_files import UI_PointOfContact
     from pymdwizard.gui import ContactInfo
+    from pymdwizard.gui.styles import spacing
 except ImportError as err:
     raise ImportError(err, __file__)
 
@@ -96,6 +97,18 @@ class ContactInfoPointOfContact(WizardWidget):
         self.cntinfo = ContactInfo.ContactInfo(parent=self)
         self.ui.main_layout.addWidget(self.cntinfo)
 
+        # The gaps (styles/spacing.py), as for the process step contact:
+        # question to help line, help line to the toggle. The form is set off
+        # from the toggle by a margin on the form, so the gap goes when the
+        # form is hidden. The card title to the question is the card's top
+        # margin.
+        self.ui.main_layout.setSpacing(0)
+        self.ui.main_layout.insertSpacing(1, spacing.LABEL_TO_HELP)
+        self.ui.main_layout.insertSpacing(3, spacing.HELP_TO_FIELD)
+        self.ui.verticalLayout_3.setContentsMargins(
+            0, spacing.TITLE_TO_CONTENT - spacing.TITLE_TO_HELP, 0, 0)
+        self.cntinfo.setContentsMargins(0, spacing.BETWEEN_FIELDS, 0, 0)
+
         # Define QSize objects for the collapsed and expanded states.
         self.collaped_size = QSize(self.WIDGET_WIDTH,
                                    self.COLLAPSED_HEIGHT)
@@ -155,6 +168,8 @@ class ContactInfoPointOfContact(WizardWidget):
         else:
             # Hide the contact information section.
             self.cntinfo.hide()
+        # The card is in a column of cards; the layouts above it measure again.
+        self.refresh_layouts()
 
     def has_content(self):
         """
